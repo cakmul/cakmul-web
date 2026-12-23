@@ -1,0 +1,81 @@
+/* Data menu Cak Mul. Dipakai halaman pembeli (index.html), kasir, dan pemilik.
+   Ubah harga, nama, atau menu di sini saja. */
+/* ====== UBAH DI SINI ====== */
+const WARUNG = {
+  nama: "Cak Mul",
+  logo: "",                     // nanti diisi file logo, mis. "logo cak mul.png" (kosong = pakai tulisan)
+  wa: "6289503664949",          // nomor WA admin, pakai 62 di depan (0895-0366-4949)
+  alamat: "Dekat Klinik Bahar Medika, Jl. Pitara Depan Perumahan Graha Citra Pitara, Rangkapan Jaya, Kec. Pancoran Mas, Kota Depok, Jawa Barat 16436",
+  telp: "0895-0366-4949",       // nomor telepon warung (dicetak di struk)
+  peta: "https://maps.google.com/?q=Jakarta",
+  buka: 11, tutup: 23,          // jam buka dan tutup
+  // Isi kode QRIS dari stand (dibaca dari fotonya). Web menambahkan nominal total otomatis.
+  // Kosongkan ("") kalau belum mau terima QRIS.
+  qris: "00020101021126670016COM.NOBUBANK.WWW01189360050322500000970214260331000001910303UMI51440014ID.CO.QRIS.WWW0215ID10264997617690303UMI5204581253033605802ID5915NASI  BEBEK MUL6005DEPOK61051640062070703A016304D93F",
+  namaQris: "NASI BEBEK MUL",             // nama yang muncul di aplikasi pembeli saat scan
+  // Antar gratis: jarak maksimal (km, garis lurus dari warung) dan minimal belanja.
+  // lat/lng = titik warung di Google Maps (tekan lama di peta → angka seperti -6.40, 106.81). null = jarak dicek kasir.
+  antar: {aktif: true, maksKm: 2, minimal: 50000, estimasi: "30 menit – 1 jam", lat: null, lng: null},  // estimasi sampai, dihitung dari pembayaran
+  // Info pesanan jumlah banyak (acara, kantor, hajatan): lewat WA, paling lambat H-berapa.
+  pesananBanyak: {aktif: true, hMin: 3}
+};
+// Kategori: urutan tombol di samping/atas (paling atas selalu "Semua Menu"). warna = warna kotak pengganti foto.
+const KATEGORI = [
+  {kode:"P", nama:"Paket",   sub:"Dengan nasi",                ikon:"mangkok", warna:["#D42518","#F86015"]},
+  {kode:"S", nama:"Satuan",  sub:"Tanpa nasi & lauk tambahan", ikon:"ayam",    warna:["#19532B","#9ABC04"]},
+  {kode:"M", nama:"Minum",   sub:"Dingin & hangat",            ikon:"gelas",   warna:["#F86015","#FFCA26"]}
+];
+// Sesuai menu asli Cak Mul (desain/menu asli Cak Mul.jpg).
+// ket = keterangan singkat di bawah nama (SEMENTARA, dibuat dari nama menu; ganti sesuai Cak Mul).
+// laris:true = diberi tanda jempol "Best Seller".
+// foto: nanti diisi nama file foto, mis. foto:"foto/P1.jpg" (kosong = gambar siluet)
+const MENU = [
+  {no:"P1",  nama:"Nasi Bebek Bumbu Hitam Sedang", harga:23000, ket:"Nasi putih + bebek bumbu hitam + sambel merah, porsi sedang"},
+  {no:"P2",  nama:"Nasi Bebek Bumbu Hitam Besar",  harga:38000, ket:"Nasi putih + bebek bumbu hitam + sambel merah, porsi besar", laris:true},
+  {no:"P3",  nama:"Nasi Ayam Bakar",               harga:22000, ket:"Nasi putih + ayam bakar + sambel merah"},
+  {no:"P4",  nama:"Nasi Ayam Kremes",              harga:22000, ket:"Nasi putih + ayam kremes + sambel merah"},
+  {no:"P5",  nama:"Nasi Ayam Bumbu Hitam",         harga:22000, ket:"Nasi putih + ayam bumbu hitam + sambel merah"},
+  {no:"P6",  nama:"Nasi Ayam Penyet Cabe Ijo",     harga:22000, ket:"Nasi putih + ayam penyet cabe ijo + sambel merah"},
+  {no:"P7",  nama:"Nasi Bebek Bakar Sedang",       harga:23000, ket:"Nasi putih + bebek bakar + sambel merah, porsi sedang"},
+  {no:"P8",  nama:"Nasi Bebek Bakar Besar",        harga:38000, ket:"Nasi putih + bebek bakar + sambel merah, porsi besar"},
+  {no:"P9",  nama:"Nasi Bebek Kremes Sedang",      harga:23000, ket:"Nasi putih + bebek kremes + sambel merah, porsi sedang"},
+  {no:"P10", nama:"Nasi Bebek Kremes Besar",       harga:38000, ket:"Nasi putih + bebek kremes + sambel merah, porsi besar", laris:true},
+  {no:"P11", nama:"Nasi Ayam Ketumbar",            harga:15000, ket:"Nasi putih + ayam ketumbar + sambel merah"},
+  {no:"P12", nama:"Nasi Ayam Kresjo",              harga:22000, ket:"Nasi putih + ayam kresjo (kremes ijo) + sambel merah"},
+
+  {no:"S1",  nama:"Bebek Bumbu Hitam Sedang",      harga:18000, ket:"Bebek bumbu hitam + sambel merah, tanpa nasi, porsi sedang"},
+  {no:"S2",  nama:"Bebek Bumbu Hitam Besar",       harga:33000, ket:"Bebek bumbu hitam + sambel merah, tanpa nasi, porsi besar"},
+  {no:"S3",  nama:"Ayam Bakar",                    harga:17000, ket:"Ayam bakar + sambel merah, tanpa nasi"},
+  {no:"S4",  nama:"Ayam Kremes",                   harga:17000, ket:"Ayam kremes + sambel merah, tanpa nasi"},
+  {no:"S5",  nama:"Ayam Bumbu Hitam",              harga:17000, ket:"Ayam bumbu hitam + sambel merah, tanpa nasi"},
+  {no:"S6",  nama:"Ayam Penyet Cabe Ijo",          harga:17000, ket:"Ayam penyet cabe ijo + sambel merah, tanpa nasi"},
+  {no:"S7",  nama:"Bebek Bakar Sedang",            harga:18000, ket:"Bebek bakar + sambel merah, tanpa nasi, porsi sedang"},
+  {no:"S8",  nama:"Bebek Bakar Besar",             harga:33000, ket:"Bebek bakar + sambel merah, tanpa nasi, porsi besar"},
+  {no:"S9",  nama:"Bebek Kremes Sedang",           harga:18000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi sedang"},
+  {no:"S10", nama:"Bebek Kremes Besar",            harga:33000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi besar"},
+  {no:"S11", nama:"Ayam Kresjo",                   harga:17000, ket:"Ayam kresjo (kremes ijo) + sambel merah, tanpa nasi"},
+  {no:"S12", nama:"Tempe",                         harga:2000, ket:"Lauk tambahan"},
+  {no:"S15", nama:"Tahu",                          harga:2000, ket:"Lauk tambahan"},
+  {no:"S16", nama:"Nasi Putih",                    harga:6000, ket:"Satu porsi nasi putih"},
+  {no:"S13", nama:"Ati Ampela Bebek",              harga:10000, ket:"Lauk tambahan"},
+  {no:"S14", nama:"Kepala Bebek",                  harga:10000, ket:"Lauk tambahan"},
+
+  {no:"M1",  nama:"Es Teh Manis",                  harga:5000, ket:"Teh manis dingin"},
+  {no:"M2",  nama:"Teh Manis Hangat",              harga:4000, ket:"Teh manis hangat"},
+  {no:"M3",  nama:"Es Teh Tawar / Hangat",         harga:2000, ket:"Teh tawar, dingin atau hangat"},
+  {no:"M4",  nama:"Es Jeruk",                      harga:7000, ket:"Jeruk dingin"},
+  {no:"M5",  nama:"Le Mineral",                    harga:5000, ket:"Air mineral botol"},
+  {no:"M6",  nama:"Teh Pucuk",                     harga:5000, ket:"Teh botol"}
+];
+// Pilihan di dalam menu (muncul saat tekan + di menu makanan)
+const OPSI = {
+  bagian: ["Paha", "Dada", "Sayap"],         // menu ayam & bebek: pembeli wajib pilih bagian
+  pisahBumbu: true,                 // menu "Bumbu Hitam": bumbu hitam dipisah atau tidak
+  extra: [
+    {nama:"Extra Bumbu Hitam", harga:5000, hanyaBumbuHitam:true},  // cuma muncul di menu "Bumbu Hitam"
+    {nama:"Extra Sambel",      harga:5000},
+    {nama:"Extra Nasi",        harga:6000}
+  ],
+  tanpaPilihan: ["S12","S13","S14","S15","S16"]  // langsung masuk tanpa pilihan (semua minuman juga)
+};
+/* ========================= */

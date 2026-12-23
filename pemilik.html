@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Pemilik · Cak Mul</title>
+<style>
+  :root{
+    --krem:#F3E8CC; --kertas:#FBF5E6; --tinta:#19532B; --abu:#4D6149; --merah:#D42518; --kuning:#FFCA26;
+    --garis:#E3D4AE; --wortel:#F86015; --kiwi:#9ABC04; --kiwi-tulisan:#0F2E18;
+    --f-judul:24px; --f-nama:16px; --f-isi:15px; --f-kecil:13px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--krem);color:var(--tinta);
+    font-size:var(--f-isi);line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  header{position:sticky;top:0;z-index:10;background:var(--tinta);color:#fff}
+  .kepala{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1100px;margin:0 auto}
+  .logo{font-weight:800;font-size:20px}
+  .logo span{color:var(--kuning)}
+  .logo small{font-size:var(--f-kecil);font-weight:700;opacity:.8;margin-left:6px}
+  .kepala a{margin-left:auto;color:#fff;font-weight:800;text-decoration:none;font-size:var(--f-kecil);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12)}
+  nav.tab{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;max-width:1100px;margin:0 auto;scrollbar-width:none}
+  nav.tab::-webkit-scrollbar{display:none}
+  nav.tab button{flex:none;border:0;border-radius:99px;padding:8px 16px;background:rgba(255,255,255,.12);color:#fff;font-weight:800}
+  nav.tab button.aktif{background:var(--kuning);color:var(--tinta)}
+  main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+  section{display:none}
+  section.aktif{display:block}
+  h2{margin:0 0 4px;font-size:var(--f-judul)}
+  h3{margin:22px 0 10px;font-size:18px}
+  .sub{margin:0 0 14px;color:var(--abu);font-size:var(--f-kecil)}
+  .periode{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;align-items:center}
+  .periode[hidden]{display:none}
+  .periode button{border:2px solid var(--garis);background:var(--kertas);border-radius:99px;padding:6px 12px;font-weight:700;font-size:var(--f-kecil)}
+  .periode button.aktif{border-color:var(--tinta);background:var(--tinta);color:#fff}
+  .periode input{border:2px solid var(--garis);border-radius:10px;padding:5px 8px;background:#fff;font-size:var(--f-kecil)}
+  .kotak-angka{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .angka{background:#fff;border:2px solid var(--garis);border-radius:16px;padding:12px 14px}
+  .angka span{display:block;color:var(--abu);font-size:var(--f-kecil);font-weight:700}
+  .angka b{display:block;font-size:22px;line-height:1.2;margin-top:2px}
+  .angka small{color:var(--abu);font-size:12px}
+  .angka.utama{background:var(--tinta);border-color:var(--tinta);color:#fff}
+  .angka.utama span,.angka.utama small{color:rgba(255,255,255,.8)}
+  .angka.rugi b{color:var(--merah)}
+  .kartu{background:#fff;border:2px solid var(--garis);border-radius:16px;padding:14px;margin-bottom:12px}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .batang{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;font-size:var(--f-kecil);margin:5px 0}
+  .batang .jalur{height:14px;background:var(--kertas);border-radius:4px;overflow:hidden}
+  .batang .isi{height:100%;background:var(--tinta);border-radius:4px}
+  .batang .nilai{font-weight:700;min-width:70px;text-align:right}
+  table{width:100%;border-collapse:collapse;font-size:var(--f-kecil)}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--garis);vertical-align:top}
+  th{color:var(--abu);font-weight:700}
+  td.kanan,th.kanan{text-align:right;white-space:nowrap}
+  .gulir{overflow-x:auto}
+  .label{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:800;white-space:nowrap}
+  .l-hijau{background:var(--kiwi);color:var(--kiwi-tulisan)}
+  .l-merah{background:var(--merah);color:#fff}
+  .l-kuning{background:var(--kuning)}
+  .l-abu{background:var(--krem)}
+  form.isian{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-items:end}
+  label{display:block;font-size:var(--f-kecil);font-weight:700;color:var(--abu)}
+  label input,label select{display:block;width:100%;margin-top:4px;padding:10px 12px;border:2px solid var(--garis);border-radius:10px;background:#fff;font-size:16px}
+  .tombol{border:0;border-radius:12px;padding:11px 16px;background:var(--merah);color:#fff;font-weight:800}
+  .tombol.hijau{background:var(--tinta)}
+  .tombol.tipis{background:#fff;color:var(--tinta);border:2px solid var(--garis)}
+  .kecil-btn{border:2px solid var(--garis);background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700}
+  .kecil-btn.merah{color:var(--merah)}
+  .tombol-bahan{text-align:right}
+  .tombol-bahan .kecil-btn{margin:0 0 4px 4px}
+  .kosong{padding:16px;text-align:center;color:var(--abu);border:2px dashed var(--garis);border-radius:14px}
+  .peringatan{background:#fdeceb;border:2px solid var(--merah);color:var(--merah);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+  .catatan{background:var(--kertas);border-radius:12px;padding:10px 12px;font-size:var(--f-kecil);color:var(--abu);margin:10px 0}
+  .resep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .resep{background:#fff;border:2px solid var(--garis);border-radius:14px;padding:10px 12px}
+  .resep b{display:block}
+  .resep p{margin:4px 0 8px;font-size:var(--f-kecil);color:var(--abu)}
+  .resep p.belum{color:var(--merah)}
+  .tirai{position:fixed;inset:0;z-index:40;background:rgba(15,46,24,.5);display:none;align-items:flex-end;justify-content:center}
+  .tirai.buka{display:flex}
+  .lembar{background:var(--kertas);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+  .lembar .baris-bahan{display:grid;grid-template-columns:1fr 90px 60px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--garis)}
+  .lembar .baris-bahan input{padding:8px;border:2px solid var(--garis);border-radius:8px;width:100%;font-size:16px}
+  .lembar .aksi{display:flex;gap:8px;margin-top:14px}
+  .lembar .aksi button{flex:1}
+  .kunci{position:fixed;inset:0;z-index:60;background:var(--tinta);display:flex;align-items:center;justify-content:center;padding:20px}
+  .kunci[hidden]{display:none}
+  .kunci form{background:var(--kertas);border-radius:20px;padding:24px;width:100%;max-width:340px;text-align:center}
+  .kunci h2{font-size:22px}
+  .kunci input{width:100%;padding:14px;font-size:24px;letter-spacing:8px;text-align:center;border:2px solid var(--garis);border-radius:12px;margin-bottom:10px}
+  .kunci button{width:100%}
+  .kunci .salah{color:var(--merah);min-height:1.4em;font-weight:700}
+  .no-struk{font-size:11px;white-space:nowrap;color:var(--abu)}
+  .no-struk b{color:var(--tinta);font-size:13px}
+  .uang-kembali{display:block;font-size:11px;color:var(--abu);white-space:nowrap;margin-top:2px}
+  .tombol-cetak{margin-top:4px;padding:2px 8px}
+  .riwayat td{font-size:12px}
+  .hanya-hp{display:none}
+  .plus{color:#2c7a12;font-weight:800;white-space:nowrap}
+  .minus{color:var(--merah);font-weight:800;white-space:nowrap}
+  .kabar{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:70;padding:12px 20px;border-radius:12px;background:var(--tinta);
+    color:#fff;font-weight:800;opacity:0;pointer-events:none;transition:.25s}
+  .kabar.muncul{opacity:1;transform:translate(-50%,0)}
+  /* ===== rapih (23 Des) ===== */
+  nav.tab button{display:flex;align-items:center;gap:6px}
+  nav.tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .periode{display:block}
+  .chip-baris{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:8px}
+  .chip-baris::-webkit-scrollbar{display:none}
+  .chip-baris button{flex:none}
+  .rentang{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;max-width:380px}
+  .rentang span{color:var(--abu);font-size:var(--f-kecil);font-weight:700}
+  .rentang input{width:100%;min-height:40px}
+  .peringatan{display:flex;align-items:center;gap:10px;font-weight:600}
+  .peringatan div{flex:1}
+  .peringatan small{display:block;color:var(--tinta);font-weight:600;margin-top:2px}
+  .peringatan .kecil-btn{flex:none;min-height:40px;padding:6px 12px}
+  .kecil-btn{min-height:36px}
+  label select{appearance:none;-webkit-appearance:none;text-align:left;background-image:linear-gradient(45deg,transparent 50%,var(--tinta) 50%),linear-gradient(135deg,var(--tinta) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px}
+  .daftar-kartu{display:none}
+  .jual{padding:12px 0;border-bottom:1px solid var(--garis)}
+  .jual:first-child{padding-top:0}
+  .jual:last-child{border-bottom:0;padding-bottom:0}
+  .jual.batal{opacity:.55}
+  .jual-atas{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .jual-total{font-size:var(--f-nama)}
+  .jual-nama{font-weight:800;margin-top:2px}
+  .jual-nama small{font-weight:600;color:var(--abu)}
+  .jual-isi{font-size:var(--f-kecil);color:var(--abu);margin-top:2px}
+  .jual-bawah{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .jual-bawah small{font-size:12px;color:var(--abu)}
+  .jual-bawah .kecil-btn{margin-left:auto}
+  .daftar-bahan{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 20px}
+  .bahan{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--garis);align-items:center}
+  .bahan-info b{display:block}
+  .bahan-info small{color:var(--abu);font-size:12px}
+  .bahan-stok{text-align:right;white-space:nowrap;font-size:var(--f-kecil)}
+  .bahan-stok b{font-size:var(--f-nama)}
+  .bahan-stok .label{display:block;width:max-content;margin:3px 0 0 auto}
+  .bahan-tombol{grid-column:1/-1;display:flex;gap:8px}
+  .bahan-tombol .kecil-btn{flex:1}
+  #setelan .kartu form.isian{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  #keluar{margin-top:4px}
+  /* ===== ramah orang tua: huruf & tombol besar ===== */
+  :root{--f-judul:26px; --f-nama:18px; --f-isi:17px; --f-kecil:15px}
+  .kepala .bantu{margin-left:auto;border:0;border-radius:99px;min-height:48px;min-width:48px;padding:0 18px;background:var(--kuning);color:var(--tinta);font-weight:900;font-size:17px}
+  .kepala a{margin-left:0;min-height:48px;display:flex;align-items:center;font-size:15px;padding:0 14px}
+  .hp-saja{display:none}
+  nav.tab button{min-height:48px;font-size:16px}
+  .periode button,.saring button{min-height:48px;padding:10px 18px;font-size:16px}
+  .saring button{border:2px solid var(--garis);background:var(--kertas);border-radius:99px;font-weight:700}
+  .saring button.aktif{border-color:var(--tinta);background:var(--tinta);color:#fff}
+  .rentang input{min-height:48px;font-size:16px}
+  .sub{font-size:15px}
+  h3{font-size:20px}
+  .angka{padding:14px 16px}
+  .angka span{font-size:15px}
+  .angka b{font-size:26px}
+  .angka small{font-size:14px}
+  .angka.kurang{border-color:var(--merah);background:#fdeceb}
+  .angka.kurang b{color:var(--merah)}
+  .angka.pas b{color:#2c7a12}
+  table{font-size:15px}
+  th,td{padding:10px 8px}
+  .label{font-size:13px;padding:3px 9px;border-radius:8px}
+  .l-ojol{background:var(--wortel);color:#fff}
+  .l-online{background:#DCEBFF;color:#123D7A}
+  .tombol{min-height:52px;font-size:17px;padding:12px 20px}
+  .kecil-btn{min-height:48px;padding:8px 14px;font-size:15px;border-radius:10px}
+  .tombol-cetak{padding:4px 12px}
+  label{font-size:15px}
+  label input,label select{min-height:52px;font-size:18px}
+  .batang{grid-template-columns:90px 1fr auto;font-size:15px}
+  .batang .jalur{height:18px}
+  .lebar{width:100%}
+  .baris-tombol{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+  .baris-tombol .tombol{flex:1 1 260px}
+  .baris{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--garis)}
+  .baris:first-child{padding-top:0}
+  .baris:last-child{border-bottom:0;padding-bottom:0}
+  .baris > div{flex:1;min-width:0}
+  .baris small{display:block;color:var(--abu);font-size:14px}
+  .baris .kanan{text-align:right;white-space:nowrap;flex:none}
+  .baris .kanan b{font-size:18px}
+  .tombol-dua{display:flex;gap:8px;flex:none}
+  .uang-besar{font-size:18px;font-weight:800;white-space:nowrap}
+  .merah-t{color:var(--merah)} .hijau-t{color:#2c7a12}
+  .status{border-radius:12px;padding:12px 14px;font-weight:800;font-size:17px;margin:0 0 12px}
+  .status.hijau{background:#E8F3D0;color:var(--kiwi-tulisan)}
+  .status.merah{background:#fdeceb;color:var(--merah)}
+  .kartu h3{margin-top:0}
+  .kartu > .sub:last-child{margin-bottom:0}
+  .saklar{display:flex;align-items:center;gap:14px;min-height:56px;font-size:18px;color:var(--tinta);cursor:pointer}
+  .saklar input{appearance:none;-webkit-appearance:none;flex:none;width:60px;height:34px;border-radius:99px;background:#C9BFA6;position:relative;transition:.2s;margin:0;cursor:pointer}
+  .saklar input::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .saklar input:checked{background:#2c7a12}
+  .saklar input:checked::after{left:29px}
+  .pilih-dua{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .pilih-dua label{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:2px solid var(--garis);border-radius:12px;background:#fff;color:var(--tinta);font-size:16px;cursor:pointer}
+  .pilih-dua label:has(input:checked){border-color:var(--tinta);background:#E8F3D0}
+  .pilih-dua input{width:22px;height:22px;margin:0;accent-color:var(--tinta)}
+  .tumpuk > label{margin-bottom:12px}
+  .contoh-promo{background:var(--kuning);color:var(--tinta);border-radius:12px;padding:12px 14px;font-weight:800;font-size:17px;margin:4px 0 12px}
+  .contoh-promo small{display:block;font-weight:600;font-size:14px;margin-top:2px}
+  .menu-untung{padding:12px 0;border-bottom:1px solid var(--garis)}
+  .menu-untung:last-child{border-bottom:0}
+  .menu-untung .tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  .menu-untung .tiga div{background:var(--kertas);border-radius:10px;padding:6px 8px}
+  .menu-untung .tiga span{display:block;font-size:13px;color:var(--abu);font-weight:700}
+  .menu-untung .tiga b{font-size:16px;white-space:nowrap}
+  .bantuan ol{padding-left:22px;margin:8px 0 16px}
+  .bantuan li{margin:0 0 10px;font-size:17px}
+  #laporan-cetak{display:none}
+  @media (min-width:761px){ .tirai{align-items:center} .lembar{border-radius:20px} }
+  @media (max-width:760px){
+    :root{--f-judul:21px}
+    .kotak-angka{grid-template-columns:1fr 1fr}
+    .angka b{font-size:19px}
+    .dua{grid-template-columns:1fr}
+    form.isian{grid-template-columns:1fr 1fr}
+    .sembunyi-hp{display:none}
+    #daftar-jual th,#daftar-jual td{padding:8px 4px}
+    #daftar-jual td.nama-jual{overflow-wrap:anywhere}
+    .hanya-hp{display:block}
+    .tombol-bahan .kecil-btn{display:block;width:100%;margin:0 0 4px}
+    /* menu bawah di HP */
+    nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;max-width:none;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      background:var(--tinta);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+    nav.tab button{flex-direction:column;gap:2px;padding:6px 2px;border-radius:12px;font-size:11px;background:none;min-height:52px;justify-content:center}
+    nav.tab svg{width:22px;height:22px}
+    main{padding-bottom:110px}
+    .kabar{bottom:84px}
+    .rentang{max-width:none}
+    .tabel-lebar{display:none}
+    .daftar-kartu{display:block}
+    #daftar-jual{overflow:visible}
+    form.isian > .tombol{grid-column:1/-1}
+    #setelan .kartu form.isian{grid-template-columns:1fr}
+    #ubah-antar,#keluar{width:100%}
+    :root{--f-judul:23px}
+    .angka b{font-size:22px}
+    .angka{padding:12px}
+    .hp-saja{display:inline}
+    .kepala{padding:10px 12px;gap:8px}
+    .kepala .bantu{padding:0 14px}
+    .kepala a{padding:0 12px}
+    nav.tab button{font-size:12px;min-height:56px}
+    .baris-tombol .tombol,#setelan .tombol{width:100%}
+    .baris.bisa-turun{flex-wrap:wrap}
+    .baris.bisa-turun > .tombol-dua{flex:1 1 100%}
+    .baris.bisa-turun .tombol-dua .kecil-btn{flex:1}
+    .baris.bisa-turun > .kanan{flex:1 1 100%;text-align:left}
+    .periode .chip-baris{flex-wrap:wrap;overflow:visible}
+    .periode button{padding:10px 14px}
+    #saring-jual{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  }
+</style>
+</head>
+<body>
+
+<div class="kunci" id="kunci"><form id="form-pin">
+  <h2 id="kunci-judul">Masuk pemilik</h2>
+  <p class="sub" id="kunci-sub">Masukkan PIN pemilik</p>
+  <input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required>
+  <input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="ulangi PIN" hidden>
+  <div class="salah" id="pin-salah"></div>
+  <button class="tombol">Masuk</button>
+</form></div>
+
+<header>
+  <div class="kepala">
+    <div class="logo">Cak <span>Mul</span><small>Pemilik</small></div>
+    <button class="bantu" id="bantuan" type="button" aria-label="Bantuan cara pakai">? Bantuan</button>
+    <a href="kasir.html"><span class="sembunyi-hp">Papan kasir</span><span class="hp-saja">Kasir</span>&nbsp;→</a>
+  </div>
+  <nav class="tab" id="tab">
+    <button data-tab="ringkasan" class="aktif"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ringkasan</span></button>
+    <button data-tab="penjualan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Penjualan</span></button>
+    <button data-tab="belanja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Belanja</span></button>
+    <button data-tab="stok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Stok</span></button>
+    <button data-tab="setelan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Setelan</span></button>
+  </nav>
+</header>
+
+<main>
+  <div class="periode" id="periode">
+    <div class="chip-baris">
+      <button data-p="hari">Hari ini</button>
+      <button data-p="kemarin">Kemarin</button>
+      <button data-p="7">7 hari</button>
+      <button data-p="bulan">Bulan ini</button>
+      <button data-p="bulanlalu">Bulan lalu</button>
+    </div>
+    <div class="rentang"><input type="date" id="dari" aria-label="Dari tanggal"><span>s/d</span><input type="date" id="sampai" aria-label="Sampai tanggal"></div>
+  </div>
+
+  <!-- RINGKASAN -->
+  <section id="ringkasan" class="aktif">
+    <h2>Ringkasan</h2>
+    <p class="sub">Angka penting warung di tanggal yang dipilih di atas.</p>
+    <div id="peringatan-stok"></div>
+    <div class="kotak-angka" id="angka"></div>
+    <div class="baris-tombol">
+      <button class="tombol hijau" id="cetak-laporan" type="button">🖨️ Cetak / simpan PDF laporan</button>
+    </div>
+    <p class="sub">Laporan bulanan: pilih “Bulan ini” atau “Bulan lalu” dulu, lalu tekan tombol di atas.</p>
+    <div class="dua">
+      <div><h3>🧾 Asal pesanan</h3><p class="sub">Pesanan dari warung, dari web, dan dari ojol.</p><div class="kartu" id="per-sumber"></div></div>
+      <div><h3>💵 Uang laci</h3><p class="sub">Uang tunai di laci dibanding catatan, per hari.</p><div class="kartu" id="kas-laci"></div></div>
+    </div>
+    <h3>💰 Untung per menu</h3>
+    <p class="sub">Uang masuk dikurangi modal bahan (dari resep × harga belanja rata-rata).</p>
+    <div class="kartu" id="untung-menu"></div>
+    <div class="dua">
+      <div><h3>Penjualan per hari</h3><div class="kartu" id="per-hari"></div></div>
+      <div><h3>Jam ramai</h3><div class="kartu" id="per-jam"></div></div>
+    </div>
+    <div class="dua">
+      <div><h3>Menu terlaris</h3><div class="kartu gulir" id="terlaris"></div></div>
+      <div><h3>Pengeluaran per jenis</h3><div class="kartu" id="per-kategori"></div></div>
+    </div>
+  </section>
+
+  <!-- PENJUALAN -->
+  <section id="penjualan">
+    <h2>Penjualan</h2>
+    <p class="sub">Semua pesanan di tanggal yang dipilih. Uang dihitung dari pesanan yang sudah lunas dan tidak batal.</p>
+    <div class="chip-baris saring" id="saring-jual">
+      <button data-s="semua" class="aktif">Semua</button>
+      <button data-s="warung">🏪 Di warung</button>
+      <button data-s="online">📱 Online</button>
+      <button data-s="ojol">🛵 Ojol</button>
+    </div>
+    <div class="kotak-angka" id="angka-jual" style="margin-bottom:12px"></div>
+    <div class="kartu gulir" id="daftar-jual"></div>
+    <button class="tombol tipis" id="unduh-jual">Unduh tabel (buka di Excel)</button>
+  </section>
+
+  <!-- BELANJA -->
+  <section id="belanja">
+    <h2>Belanja & biaya</h2>
+    <p class="sub">Catat setiap uang keluar. Belanja bahan otomatis menambah stok.</p>
+    <div class="kartu">
+      <form class="isian" id="form-keluar">
+        <label>Jenis
+          <select id="k-kategori">
+            <option>Bahan</option><option>Gas</option><option>Kemasan</option><option>Gaji</option>
+            <option>Sewa</option><option>Listrik & air</option><option>Lainnya</option>
+          </select></label>
+        <label id="k-bahan-l">Bahan<select id="k-bahan"></select></label>
+        <label id="k-jumlah-l">Jumlah <span id="k-satuan"></span><input id="k-jumlah" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Harga total (Rp)<input id="k-nominal" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>Keterangan<input id="k-ket" maxlength="120" placeholder="mis. pasar"></label>
+        <label>Tanggal<input id="k-tanggal" type="date"></label>
+        <button class="tombol">Simpan</button>
+      </form>
+    </div>
+    <div class="kotak-angka" id="angka-keluar" style="margin-bottom:12px"></div>
+    <div class="kartu gulir" id="daftar-keluar"></div>
+  </section>
+
+  <!-- STOK -->
+  <section id="stok">
+    <h2>Stok bahan</h2>
+    <p class="sub">Stok = belanja − yang terpakai dari pesanan (sesuai resep) ± hitung ulang. Pesanan batal tidak mengurangi stok.</p>
+    <div id="stok-kosong"></div>
+    <div class="kartu" id="daftar-bahan"></div>
+    <h3>Riwayat stok (30 terakhir)</h3>
+    <p class="sub">Hitung ulang & stok masuk, dari pemilik maupun kasir. Belanja bahan ada di tab Belanja.</p>
+    <div class="kartu gulir riwayat" id="riwayat-stok"></div>
+    <h3>Tambah bahan</h3>
+    <div class="kartu">
+      <form class="isian" id="form-bahan">
+        <label>Nama bahan<input id="b-nama" maxlength="40" required placeholder="mis. Bebek"></label>
+        <label>Satuan<input id="b-satuan" maxlength="15" required placeholder="ekor / kg / porsi"></label>
+        <label>Batas minimum<input id="b-min" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+        <button class="tombol hijau">Tambah</button>
+      </form>
+    </div>
+    <h3>Resep per menu</h3>
+    <p class="sub">Berapa bahan yang terpakai untuk 1 porsi. Ini yang dipakai untuk mengurangi stok otomatis dan menghitung modal.</p>
+    <p class="catatan">🍗 Kotak <b>Paha / Dada / Sayap</b> (bebek & ayam): isi bahan potongan (mis. 1 Paha bebek); resep menu utamanya cukup nasi, sambel, bumbu.</p>
+    <div class="resep-grid" id="daftar-resep"></div>
+  </section>
+
+  <!-- SETELAN -->
+  <section id="setelan">
+    <h2>Setelan</h2>
+    <p class="sub">Atur buka-tutup warung, menu habis, promo, kasir, dan simpanan data.</p>
+
+    <div class="kartu">
+      <h3>🏪 Buka / tutup warung</h3>
+      <p class="sub">Kalau warung tutup sementara, pembeli di web tidak bisa pesan.</p>
+      <div id="status-tutup"></div>
+      <div class="tumpuk"><label>Alasan tutup (boleh kosong)<input id="tutup-ket" maxlength="100" placeholder="mis. libur, gas habis"></label></div>
+      <button class="tombol" id="ubah-tutup" type="button">…</button>
+    </div>
+
+    <div class="kartu">
+      <h3>🍽️ Menu habis</h3>
+      <p class="sub">Menu yang ditandai habis tidak bisa dipesan pembeli di web.</p>
+      <div id="daftar-habis"></div>
+      <form class="tumpuk" id="form-habis" style="margin-top:12px">
+        <label>Tandai menu habis<select id="pilih-habis"></select></label>
+        <button class="tombol" style="width:100%">Tandai habis</button>
+      </form>
+    </div>
+
+    <div class="kartu">
+      <h3>🛵 Antar pesanan</h3>
+      <p class="sub" id="status-antar"></p>
+      <button class="tombol hijau" id="ubah-antar">…</button>
+      <p class="sub" style="margin:10px 0 0">Jarak maksimal dan minimal belanja diatur di <b>menu.js</b> (bagian antar). Kasir juga bisa buka/tutup antar dari papan kasir.</p>
+    </div>
+
+    <div class="kartu">
+      <h3>🏷️ Promo otomatis</h3>
+      <p class="sub">Potongan harga otomatis untuk pembeli web dan di warung. Pesanan ojol tidak ikut.</p>
+      <form id="form-promo" class="tumpuk">
+        <label class="saklar"><input type="checkbox" id="promo-aktif"><span id="promo-aktif-teks">Promo mati</span></label>
+        <label>Nama promo<input id="promo-nama" maxlength="40" placeholder="mis. Promo Akhir Tahun"></label>
+        <label>Minimal belanja (Rp)<input id="promo-min" type="number" inputmode="numeric" min="0" step="1000" placeholder="0 = semua belanja"></label>
+        <div class="pilih-dua" role="radiogroup" aria-label="Jenis potongan">
+          <label><input type="radio" name="promo-jenis" value="rp" checked> Potong Rupiah</label>
+          <label><input type="radio" name="promo-jenis" value="persen"> Potong persen (%)</label>
+        </div>
+        <label id="promo-nilai-l">Besar potongan (Rp)<input id="promo-nilai" type="number" inputmode="numeric" min="0" step="any"></label>
+        <div class="contoh-promo" id="promo-contoh"></div>
+        <button class="tombol hijau" style="width:100%">Simpan promo</button>
+      </form>
+    </div>
+
+    <div class="kartu">
+      <h3>👤 Akun kasir</h3>
+      <p class="sub">Tiap kasir punya nama dan PIN sendiri, jadi ketahuan siapa yang mencatat pesanan.</p>
+      <div id="daftar-kasir"></div>
+      <h3 style="margin-top:16px;font-size:18px">Tambah kasir</h3>
+      <form class="isian" id="form-kasir-baru">
+        <label>Nama kasir<input id="kb-nama" maxlength="30" required placeholder="mis. Budi"></label>
+        <label>PIN (4–8 angka)<input id="kb-pin" type="password" inputmode="numeric" maxlength="8" required></label>
+        <button class="tombol hijau">Tambah kasir</button>
+      </form>
+    </div>
+
+    <div class="kartu">
+      <h3>🔑 PIN kasir bersama</h3>
+      <p class="sub" id="status-pin-kasir"></p>
+      <form class="isian" id="form-pin-kasir">
+        <label>PIN kasir bersama (4–8 angka)<input id="pin-kasir" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}"></label>
+        <button class="tombol hijau">Simpan PIN bersama</button>
+        <button class="tombol tipis" type="button" id="hapus-pin-kasir">Hapus PIN bersama</button>
+      </form>
+    </div>
+
+    <div class="kartu">
+      <h3>💾 Cadangan data</h3>
+      <p class="sub">Data tersimpan online. Unduh salinannya dan simpan ke Google Drive seminggu sekali biar aman.</p>
+      <div id="status-cadangan"></div>
+      <div class="baris-tombol">
+        <button class="tombol hijau" id="buat-cadangan" type="button">💾 Buat cadangan sekarang</button>
+        <button class="tombol tipis" id="unduh-cadangan" type="button">⬇️ Unduh cadangan terbaru</button>
+      </div>
+      <div id="daftar-cadangan"></div>
+      <p class="sub" style="margin:10px 0 0">File cadangan tidak perlu dibuka. Simpan saja. Kalau ada masalah, file ini dipakai untuk mengembalikan data.</p>
+    </div>
+
+    <div class="kartu">
+      <h3>🔒 Ganti PIN pemilik</h3>
+      <form class="isian" id="form-pin-pemilik">
+        <label>PIN pemilik baru<input id="pin-pemilik-baru" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" required></label>
+        <label>Ulangi<input id="pin-pemilik-ulang" type="password" inputmode="numeric" maxlength="8" required></label>
+        <button class="tombol hijau">Ganti PIN</button>
+      </form>
+    </div>
+    <button class="tombol tipis" id="keluar">Keluar dari halaman pemilik</button>
+  </section>
+</main>
+
+<div class="tirai" id="tirai"><div class="lembar" id="lembar"></div></div>
+<div class="kabar" id="kabar" role="status"></div>
+<div id="laporan-cetak"></div>
+<script>document.addEventListener("click", e => { const b = e.target.closest("[data-ke-tab]"); if (b) document.querySelector(`#tab [data-tab="${b.dataset.keTab}"]`).click(); });</script>
+
+<script src="cloud.js"></script>
+<script src="menu.js"></script>
+<script src="struk.js"></script>
+<script>
+const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const angkaTampil = n => (Math.round(n * 100) / 100).toLocaleString("id-ID");
+const tgl = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const tglIndo = t => { const [y,m,d] = t.split("-"); return `${+d} ${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][m-1]}`; };
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const tglPanjang = t => { const [y,m,d] = t.split("-"); return `${+d} ${BULAN[m-1]} ${y}`; };
+/* kabar("✅ Tersimpan") = hijau · kabar("...", "gagal") = merah, tampil lebih lama */
+function kabar(t, jenis = ""){
+  const k = $("kabar"), gagal = jenis === "gagal";
+  k.textContent = gagal ? "❌ " + t : t; k.style.background = gagal ? "var(--merah)" : "";
+  k.classList.add("muncul"); clearTimeout(kabar.t); kabar.t = setTimeout(() => k.classList.remove("muncul"), gagal ? 5000 : 2500);
+}
+/* Asal pesanan */
+const OJOL = {gofood:"GoFood", grabfood:"GrabFood", shopeefood:"ShopeeFood"};
+const NAMA_SUMBER = {kasir:"Di warung", online:"Online", ...OJOL};
+const isOjol = p => p.sumber in OJOL;
+const kelompok = p => isOjol(p) ? "ojol" : p.sumber === "online" ? "online" : "warung";
+const teksBayar = p => p.bayar === "qris" ? "QRIS" : (p.bayar === "ojol" || isOjol(p)) ? "Lewat " + (OJOL[p.sumber] || "ojol") : "Tunai";
+const labelSumber = p => `<span class="label ${isOjol(p) ? "l-ojol" : p.sumber === "online" ? "l-online" : "l-abu"}">${isOjol(p) ? "🛵 " : p.sumber === "online" ? "📱 " : "🏪 "}${esc(NAMA_SUMBER[p.sumber] || p.sumber)}</span>`;
+
+/* ===== PIN ===== */
+const pinKu = () => sessionStorage.getItem("cakmul_pin_pemilik") || "";
+let modeBuat = false;
+async function api(alamat, isi, diam = false){
+  let r;
+  try {
+    r = await fetch("api/" + alamat, isi === undefined ? {headers:{"X-PIN": pinKu()}, cache:"no-store"}
+      : {method:"POST", headers:{"Content-Type":"application/json", "X-PIN": pinKu()}, body: JSON.stringify(isi)});
+  } catch(e){
+    if (!diam) kabar("Tidak tersambung. Cek internet/kuota HP, lalu coba lagi.", "gagal");
+    throw e;
+  }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 429){ bukaKunci(d.error); throw new Error("pin"); }
+  if (!r.ok){ if (!diam) kabar("Gagal: " + (d.error || "coba lagi"), "gagal"); throw new Error(d.error); }
+  return d;
+}
+async function bukaKunci(pesan = ""){
+  const st = await fetch("api/pin/status").then(r => r.json()).catch(() => null);
+  if (!st){ $("kunci").hidden = false; $("pin-salah").textContent = "Server belum nyala. Klik dua kali “Buka kasir.command”."; return; }
+  modeBuat = !st.pemilik;
+  $("kunci-judul").textContent = modeBuat ? "Buat PIN pemilik" : "Masuk pemilik";
+  $("kunci-sub").textContent = modeBuat ? "Pertama kali: buat PIN 4–8 angka. Jangan kasih tahu kasir." : "Masukkan PIN pemilik";
+  $("pin2").hidden = !modeBuat; $("pin2").required = modeBuat;
+  $("pin-salah").textContent = pinKu() || modeBuat ? (pesan === "Perlu PIN" ? "" : pesan || "") : "";
+  sessionStorage.removeItem("cakmul_pin_pemilik");
+  $("kunci").hidden = false; $("pin1").focus();
+}
+$("form-pin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pin = $("pin1").value.trim();
+  if (!/^\d{4,8}$/.test(pin)) return $("pin-salah").textContent = "PIN harus 4–8 angka";
+  if (modeBuat){
+    if (pin !== $("pin2").value.trim()) return $("pin-salah").textContent = "PIN tidak sama";
+    const r = await fetch("api/pin/atur", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({peran:"pemilik", pin})}).then(r => r.json());
+    if (!r.ok) return $("pin-salah").textContent = r.error || "Gagal";
+  } else {
+    const r = await fetch("api/pin/cek", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({peran:"pemilik", pin})}).then(r => r.json());
+    if (!r.ok) return $("pin-salah").textContent = r.error || "PIN salah";
+  }
+  sessionStorage.setItem("cakmul_pin_pemilik", pin);
+  $("pin1").value = $("pin2").value = "";
+  $("kunci").hidden = true;
+  muatSemua();
+});
+
+/* ===== periode ===== */
+let periode = "hari";
+function aturPeriode(p){
+  periode = p;
+  const n = new Date(); let a = new Date(n), b = new Date(n);
+  if (p === "kemarin"){ a.setDate(n.getDate()-1); b = new Date(a); }
+  if (p === "7") a.setDate(n.getDate()-6);
+  if (p === "bulan") a = new Date(n.getFullYear(), n.getMonth(), 1);
+  if (p === "bulanlalu"){ a = new Date(n.getFullYear(), n.getMonth()-1, 1); b = new Date(n.getFullYear(), n.getMonth(), 0); }
+  $("dari").value = tgl(a); $("sampai").value = tgl(b);
+  document.querySelectorAll("#periode button").forEach(x => x.classList.toggle("aktif", x.dataset.p === p));
+}
+$("periode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; aturPeriode(b.dataset.p); muatSemua(); });
+["dari","sampai"].forEach(id => $(id).addEventListener("change", () => {
+  if ($("dari").value > $("sampai").value) $("sampai").value = $("dari").value;
+  document.querySelectorAll("#periode button").forEach(x => x.classList.remove("aktif")); muatSemua();
+}));
+
+/* ===== data ===== */
+let PESANAN = [], KELUAR = [], BAHAN = [], RESEP = [], KOREKSI = [], KAS = [];
+async function muatSemua(){
+  if (!pinKu()) return bukaKunci();
+  try {
+    const d = $("dari").value, s = $("sampai").value;
+    [PESANAN, KELUAR, BAHAN, RESEP, KOREKSI, KAS] = await Promise.all([
+      api(`pesanan?dari=${d}&sampai=${s}`), api(`keluar?dari=${d}&sampai=${s}`), api("bahan"), api("resep"), api("koreksi", undefined, true).catch(() => []),
+      api(`kas?dari=${d}&sampai=${s}`, undefined, true).catch(() => [])]);
+    gambarRingkasan(); gambarPenjualan(); gambarBelanja(); gambarStok(); gambarSetelan();
+  } catch(e){ if (e.message !== "pin" && !(e instanceof TypeError && /fetch/i.test(e.message))) console.error(e); }
+}
+const sah = () => PESANAN.filter(p => p.status !== "batal");
+const lunas = () => sah().filter(p => p.lunas);
+const jumlah = (arr, f = p => p.total) => arr.reduce((a, x) => a + f(x), 0);
+
+/* ===== ringkasan ===== */
+function kotak(label, nilai, kecil = "", kelas = ""){ return `<div class="angka ${kelas}"><span>${label}</span><b>${nilai}</b>${kecil ? `<small>${kecil}</small>` : ""}</div>`; }
+function batang(baris){  // [{label, nilai, teks}]
+  const maks = Math.max(1, ...baris.map(b => b.nilai));
+  return baris.map(b => `<div class="batang"><span>${b.label}</span><div class="jalur"><div class="isi" style="width:${b.nilai / maks * 100}%"></div></div><span class="nilai">${b.teks}</span></div>`).join("");
+}
+/* Semua angka ringkasan dihitung di sini (dipakai layar & laporan cetak) */
+function hitungAngka(){
+  const L = lunas(), S = sah();
+  const masuk = jumlah(L), keluar = jumlah(KELUAR, k => k.nominal);
+  const qris = jumlah(L.filter(p => p.bayar === "qris")), ojolUang = jumlah(L.filter(p => p.bayar === "ojol" || isOjol(p)));
+  const perSumber = {};
+  S.forEach(p => { const s = perSumber[p.sumber] ||= {n:0, uang:0}; s.n++; if (p.lunas) s.uang += p.total; });
+  const ojol = S.filter(isOjol), pakaiDiskon = S.filter(p => (p.diskon || 0) > 0);
+  const laciDihitung = KAS.filter(k => k.selisih != null);
+  return {masuk, keluar, untung: masuk - keluar, nLunas: L.length, nSah: S.length, rata: L.length ? masuk / L.length : 0,
+    qris, ojolUang, tunai: masuk - qris - ojolUang, perSumber,
+    nOjol: ojol.length, uangOjol: jumlah(ojol.filter(p => p.lunas)),
+    diskon: jumlah(pakaiDiskon, p => p.diskon), nDiskon: pakaiDiskon.length,
+    belum: S.filter(p => !p.lunas), batal: PESANAN.filter(p => p.status === "batal"), diantar: S.filter(p => p.antar).length,
+    laciDihitung, laciSelisih: jumlah(laciDihitung, k => k.selisih), laciKurangHari: laciDihitung.filter(k => k.selisih < 0).length};
+}
+function kotakLaci(a){
+  if (!a.laciDihitung.length) return kotak("💵 Uang laci", "Belum dihitung", "kasir menghitung uang waktu tutup");
+  const s = a.laciSelisih;
+  if (s < 0) return kotak("💵 Uang laci", "Kurang " + rp(-s), `${a.laciKurangHari} hari kurang · cek di bawah`, "kurang");
+  if (s > 0) return kotak("💵 Uang laci", "Lebih " + rp(s), `dari ${a.laciDihitung.length} hari dihitung`);
+  return kotak("💵 Uang laci", "Pas ✅", `${a.laciDihitung.length} hari dihitung, tidak ada selisih`, "pas");
+}
+function gambarRingkasan(){
+  const a = hitungAngka();
+  $("angka").innerHTML =
+    kotak("Penjualan (lunas)", rp(a.masuk), `${a.nLunas} pesanan`, "utama") +
+    kotak("Pengeluaran", rp(a.keluar), `${KELUAR.length} catatan`) +
+    kotak("Untung kasar", rp(a.untung), "penjualan − pengeluaran", a.untung < 0 ? "rugi" : "") +
+    kotak("Rata-rata / pesanan", rp(a.rata)) +
+    kotak("Bayar QRIS", rp(a.qris), `Tunai ${rp(a.tunai)}${a.ojolUang ? ` · Ojol ${rp(a.ojolUang)}` : ""}`) +
+    kotak("🛵 Pesanan ojol", rp(a.uangOjol), `${a.nOjol} pesanan GoFood/Grab/Shopee`) +
+    kotak("🏷️ Diskon diberikan", rp(a.diskon), `${a.nDiskon} pesanan dapat potongan`) +
+    kotakLaci(a) +
+    kotak("Belum lunas", rp(jumlah(a.belum)), `${a.belum.length} pesanan`, a.belum.length ? "rugi" : "") +
+    kotak("Batal", a.batal.length, rp(jumlah(a.batal)));
+
+  // asal pesanan
+  const urutSumber = ["kasir", "online", "gofood", "grabfood", "shopeefood"];
+  $("per-sumber").innerHTML = a.nSah ? urutSumber.filter(k => a.perSumber[k] || ["kasir","online"].includes(k)).map(k => {
+      const s = a.perSumber[k] || {n:0, uang:0};
+      return `<div class="baris"><div>${labelSumber({sumber:k})}<small>${s.n} pesanan</small></div><div class="kanan"><b>${rp(s.uang)}</b><small>sudah lunas</small></div></div>`;
+    }).join("") + `<p class="sub" style="margin:10px 0 0">${a.diantar} pesanan diantar ke rumah pembeli.</p>`
+    : `<div class="kosong">Belum ada pesanan</div>`;
+
+  // uang laci per hari
+  const laci = KAS.filter(k => (k.catatan && k.catatan.length) || k.tunai).slice().reverse();
+  $("kas-laci").innerHTML = laci.length ? laci.map(k => {
+      const st = k.selisih == null ? `<span class="label l-kuning">Belum dihitung</span>`
+        : k.selisih < 0 ? `<span class="uang-besar merah-t">Kurang ${rp(-k.selisih)}</span>`
+        : k.selisih > 0 ? `<span class="uang-besar hijau-t">Lebih ${rp(k.selisih)}</span>` : `<span class="uang-besar hijau-t">Pas ✅</span>`;
+      return `<div class="baris bisa-turun"><div><b>${tglIndo(k.tanggal)}</b>
+        <small>Modal ${k.buka == null ? "belum diisi" : rp(k.buka)} + tunai ${rp(k.tunai)}${k.keluar ? ` − keluar ${rp(k.keluar)}` : ""}</small>
+        <small>Seharusnya ${rp(k.seharusnya)}${k.tutup != null ? ` · dihitung ${rp(k.tutup)}` : ""}</small></div><div class="kanan">${st}</div></div>`;
+    }).join("") : `<div class="kosong">Belum ada catatan laci. Kasir mengisi modal buka dan menghitung uang waktu tutup di papan kasir.</div>`;
+
+  gambarUntungMenu();
+
+  // per hari
+  const hari = {}; for (let d = new Date($("dari").value + "T00:00"); tgl(d) <= $("sampai").value; d.setDate(d.getDate()+1)) hari[tgl(d)] = 0;
+  lunas().forEach(p => hari[p.tanggal] = (hari[p.tanggal] || 0) + p.total);
+  const kunciHari = Object.keys(hari).slice(-31);
+  $("per-hari").innerHTML = a.masuk ? batang(kunciHari.map(k => ({label: tglIndo(k), nilai: hari[k], teks: rp(hari[k])}))) : `<div class="kosong">Belum ada penjualan</div>`;
+
+  // per jam
+  const jam = {}; sah().forEach(p => { const j = +p.waktu.slice(11,13); jam[j] = (jam[j] || 0) + 1; });
+  const jamAda = Object.keys(jam).map(Number);
+  $("per-jam").innerHTML = jamAda.length ? batang(Array.from({length: Math.max(...jamAda) - Math.min(...jamAda) + 1}, (_, i) => Math.min(...jamAda) + i)
+    .map(j => ({label: `${String(j).padStart(2,"0")}.00`, nilai: jam[j] || 0, teks: `${jam[j] || 0} pesanan`}))) : `<div class="kosong">Belum ada pesanan</div>`;
+
+  // terlaris
+  const menu = {};
+  sah().forEach(p => p.isi.forEach(x => { const m = menu[x.nama] ||= {n:0, uang:0}; m.n += x.n; m.uang += x.n * x.harga; }));
+  const urut = Object.entries(menu).sort((a,b) => b[1].n - a[1].n).slice(0, 10);
+  $("terlaris").innerHTML = urut.length ? `<table><tr><th>Menu</th><th class="kanan">Porsi</th><th class="kanan">Uang</th></tr>${
+    urut.map(([n, m]) => `<tr><td>${esc(n)}</td><td class="kanan">${m.n}</td><td class="kanan">${rp(m.uang)}</td></tr>`).join("")}</table>` : `<div class="kosong">Belum ada</div>`;
+
+  // pengeluaran per kategori
+  const kat = {}; KELUAR.forEach(k => kat[k.kategori] = (kat[k.kategori] || 0) + k.nominal);
+  const kk = Object.entries(kat).sort((a,b) => b[1] - a[1]);
+  $("per-kategori").innerHTML = kk.length ? batang(kk.map(([k, v]) => ({label: k, nilai: v, teks: rp(v)}))) : `<div class="kosong">Belum ada pengeluaran</div>`;
+
+  // stok menipis
+  const tipis = BAHAN.filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0));
+  const habis = tipis.filter(b => b.stok <= 0).length;
+  $("peringatan-stok").innerHTML = tipis.length ? `<div class="peringatan"><div><b>⚠️ ${tipis.length} bahan ${habis === tipis.length ? "habis" : habis ? `menipis / habis` : "menipis"}</b>
+    <small>${tipis.slice(0, 4).map(b => esc(b.nama)).join(", ")}${tipis.length > 4 ? ` +${tipis.length - 4} lagi` : ""}</small></div>
+    <button class="kecil-btn" data-ke-tab="stok">Lihat stok</button></div>` : "";
+}
+
+/* ===== untung per menu ===== */
+const bagianDari = x => x.bagian || OPSI.bagian.find(b => String(x.ket || "").split(/,\s*/).includes(b)) || "";
+/* Modal 1 porsi = resep menu + resep bagian (paha/dada/sayap) + resep extra, dikali harga bahan rata-rata.
+   Hasil null kalau resep menu belum ada (sebab "resep") atau ada bahan yang belum pernah dibelanjakan (sebab "harga"). */
+function modalSatu(x){
+  const utama = RESEP.filter(r => r.kode === x.no && BAHAN.some(b => b.id === r.bahan_id));
+  if (!utama.length) return {modal: null, sebab: "resep"};
+  const bag = bagianDari(x);
+  const kode = [x.no, ...(x.extra || []).map(e => "X:" + e)];
+  if (bag) kode.push("B:" + bag + (/bebek/i.test(x.nama) ? " Bebek" : " Ayam"));
+  let modal = 0;
+  for (const k of kode) for (const r of RESEP.filter(r => r.kode === k)){
+    const b = BAHAN.find(b => b.id === r.bahan_id); if (!b) continue;
+    if (!(b.harga > 0)) return {modal: null, sebab: "harga", bahan: b.nama};
+    modal += r.jumlah * b.harga;
+  }
+  return {modal};
+}
+function hitungUntungMenu(){
+  const m = {};
+  sah().forEach(p => p.isi.forEach(x => {
+    const r = m[x.no] ||= {no: x.no, nama: (MENU.find(a => a.no === x.no) || {}).nama || x.nama, n: 0, uang: 0, modal: 0, sebab: "", bahan: new Set()};
+    r.n += x.n; r.uang += x.n * x.harga;
+    const h = modalSatu(x);
+    if (h.modal == null){ r.sebab ||= h.sebab; if (h.bahan) r.bahan.add(h.bahan); } else r.modal += h.modal * x.n;
+  }));
+  return Object.values(m).map(r => ({...r, untung: r.sebab ? null : r.uang - r.modal})).sort((a, b) => b.uang - a.uang);
+}
+const teksSebab = r => r.sebab === "resep" ? "Resep belum diisi (tab Stok)" : `Harga ${[...r.bahan].slice(0, 2).join(", ") || "bahan"} belum ada: catat belanjanya (tab Belanja)`;
+function gambarUntungMenu(){
+  const daftar = hitungUntungMenu();
+  if (!daftar.length) return $("untung-menu").innerHTML = `<div class="kosong">Belum ada penjualan di tanggal ini</div>`;
+  const lengkap = daftar.filter(r => !r.sebab), kurang = daftar.length - lengkap.length;
+  const totU = jumlah(lengkap, r => r.untung), totM = jumlah(lengkap, r => r.modal), totUang = jumlah(lengkap, r => r.uang);
+  const pesan = !lengkap.length
+    ? `<div class="peringatan"><div><b>Modal belum bisa dihitung — isi resep & catat belanja bahan.</b><small>Resep diisi di tab Stok. Belanja bahan (dengan jumlah dan harga) dicatat di tab Belanja.</small></div></div>
+       <div class="baris-tombol" style="margin-top:0"><button class="tombol tipis" data-ke-tab="stok">Isi resep</button><button class="tombol tipis" data-ke-tab="belanja">Catat belanja</button></div>`
+    : `<div style="margin-bottom:10px;max-width:420px">${kotak("Untung dari menu", rp(totU), `uang masuk ${rp(totUang)} − modal ${rp(totM)}`, totU < 0 ? "rugi" : "")}</div>`
+      + (kurang ? `<p class="catatan">❓ ${kurang} menu belum bisa dihitung modalnya — isi resep & catat belanja bahan. Menu itu tidak ikut dijumlah.</p>` : "");
+  const nilaiU = r => r.sebab ? `<span class="merah-t">❓</span>` : `<b class="${r.untung < 0 ? "merah-t" : "hijau-t"}">${rp(r.untung)}</b>`;
+  $("untung-menu").innerHTML = pesan
+    + `<table class="tabel-lebar"><tr><th>Menu</th><th class="kanan">Terjual</th><th class="kanan">Uang masuk</th><th class="kanan">Modal</th><th class="kanan">Untung</th></tr>${
+      daftar.map(r => `<tr><td>${esc(r.nama)}${r.sebab ? `<br><small class="merah-t">${esc(teksSebab(r))}</small>` : ""}</td><td class="kanan">${r.n}</td><td class="kanan">${rp(r.uang)}</td>
+        <td class="kanan">${r.sebab ? "❓" : rp(r.modal)}</td><td class="kanan">${nilaiU(r)}</td></tr>`).join("")}</table>`
+    + `<div class="daftar-kartu">${daftar.map(r => `<div class="menu-untung"><b>${esc(r.nama)}</b> <small style="color:var(--abu)">· ${r.n} porsi</small>
+        ${r.sebab ? `<div class="merah-t" style="font-size:14px">${esc(teksSebab(r))}</div>` : ""}
+        <div class="tiga"><div><span>Uang masuk</span><b>${rp(r.uang)}</b></div><div><span>Modal</span><b>${r.sebab ? "❓" : rp(r.modal)}</b></div><div><span>Untung</span>${nilaiU(r)}</div></div></div>`).join("")}</div>`;
+}
+
+/* ===== laporan cetak (A4) ===== */
+function htmlLaporan(){
+  const a = hitungAngka(), d = $("dari").value, s = $("sampai").value;
+  const tabel = (kepala, baris, kanan = []) => `<table><tr>${kepala.map((k, i) => `<th${kanan.includes(i) ? ' class="kanan"' : ""}>${k}</th>`).join("")}</tr>${
+    baris.map(b => `<tr>${b.map((x, i) => `<td${kanan.includes(i) ? ' class="kanan"' : ""}>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+  const kosong = t => `<p class="lp-kosong">${t}</p>`;
+  // per hari
+  const hari = {};
+  for (let t = new Date(d + "T00:00"); tgl(t) <= s; t.setDate(t.getDate() + 1)) hari[tgl(t)] = {n: 0, uang: 0};
+  sah().forEach(p => { const h = hari[p.tanggal] ||= {n: 0, uang: 0}; h.n++; if (p.lunas) h.uang += p.total; });
+  const hariAda = Object.entries(hari).filter(([, h]) => h.n);
+  // terlaris
+  const menu = {};
+  sah().forEach(p => p.isi.forEach(x => { const m = menu[x.nama] ||= {n: 0, uang: 0}; m.n += x.n; m.uang += x.n * x.harga; }));
+  const laris = Object.entries(menu).sort((x, y) => y[1].n - x[1].n).slice(0, 10);
+  const untung = hitungUntungMenu();
+  const kat = {}; KELUAR.forEach(k => kat[k.kategori] = (kat[k.kategori] || 0) + k.nominal);
+  const laci = KAS.filter(k => (k.catatan && k.catatan.length) || k.tunai);
+  const sumber = ["kasir","online","gofood","grabfood","shopeefood"].filter(k => a.perSumber[k]);
+  return `<div class="lp-kepala"><div><h1>Laporan Warung ${esc(WARUNG.nama)}</h1>
+      <p>${d === s ? tglPanjang(d) : `${tglPanjang(d)} s/d ${tglPanjang(s)}`}</p></div>
+      <p class="lp-kecil">Dicetak ${tglPanjang(tgl(new Date()))}, ${new Date().toTimeString().slice(0, 5)}</p></div>
+    <h2>1. Ringkasan</h2>
+    <div class="lp-angka">
+      <div><span>Penjualan (lunas)</span><b>${rp(a.masuk)}</b></div>
+      <div><span>Pengeluaran</span><b>${rp(a.keluar)}</b></div>
+      <div><span>Untung kasar</span><b>${rp(a.untung)}</b></div>
+      <div><span>Jumlah pesanan</span><b>${a.nSah}</b></div>
+    </div>
+    ${tabel(["Keterangan", "Jumlah"], [
+      ["Rata-rata per pesanan", rp(a.rata)],
+      ["Bayar QRIS", rp(a.qris)], ["Bayar tunai", rp(a.tunai)], ["Lewat ojol", rp(a.ojolUang)],
+      ["Diskon diberikan", `${rp(a.diskon)} (${a.nDiskon} pesanan)`],
+      ["Belum lunas", `${rp(jumlah(a.belum))} (${a.belum.length} pesanan)`],
+      ["Batal", `${rp(jumlah(a.batal))} (${a.batal.length} pesanan)`],
+      ...sumber.map(k => ["Pesanan " + NAMA_SUMBER[k], `${a.perSumber[k].n} pesanan · ${rp(a.perSumber[k].uang)}`])
+    ], [1])}
+    <h2>2. Penjualan per hari</h2>
+    ${hariAda.length ? tabel(["Tanggal", "Pesanan", "Uang masuk"], hariAda.map(([t, h]) => [tglPanjang(t), h.n, rp(h.uang)]).concat([["<b>Jumlah</b>", `<b>${a.nSah}</b>`, `<b>${rp(a.masuk)}</b>`]]), [1, 2]) : kosong("Belum ada penjualan.")}
+    <h2>3. Menu terlaris</h2>
+    ${laris.length ? tabel(["No", "Menu", "Porsi", "Uang"], laris.map(([n, m], i) => [i + 1, esc(n), m.n, rp(m.uang)]), [2, 3]) : kosong("Belum ada.")}
+    <h2>4. Untung per menu</h2>
+    ${untung.length ? tabel(["Menu", "Terjual", "Uang masuk", "Modal", "Untung"], untung.map(r => [esc(r.nama), r.n, rp(r.uang), r.sebab ? "belum bisa dihitung" : rp(r.modal), r.sebab ? "-" : rp(r.untung)]), [1, 2, 3, 4])
+      + (untung.some(r => r.sebab) ? `<p class="lp-kecil">Modal “belum bisa dihitung”: resep atau harga belanja bahannya belum diisi.</p>` : "") : kosong("Belum ada penjualan.")}
+    <h2>5. Pengeluaran</h2>
+    ${KELUAR.length ? tabel(["Jenis", "Jumlah"], Object.entries(kat).sort((x, y) => y[1] - x[1]).map(([k, v]) => [esc(k), rp(v)]).concat([["<b>Jumlah</b>", `<b>${rp(a.keluar)}</b>`]]), [1])
+      + tabel(["Tanggal", "Jenis", "Keterangan", "Rp"], KELUAR.slice().reverse().map(k => [tglIndo(k.tanggal), esc(k.kategori),
+        (k.bahan_id ? `${esc(k.bahan || "")} ${angkaTampil(k.jumlah)} ${esc(k.satuan || "")} ` : "") + esc(k.keterangan || ""), rp(k.nominal)]), [3]) : kosong("Belum ada pengeluaran.")}
+    <h2>6. Uang laci (kas)</h2>
+    ${laci.length ? tabel(["Tanggal", "Modal buka", "Tunai masuk", "Keluar", "Seharusnya", "Dihitung", "Selisih"], laci.map(k => [tglIndo(k.tanggal),
+        k.buka == null ? "-" : rp(k.buka), rp(k.tunai), rp(k.keluar), rp(k.seharusnya), k.tutup == null ? "belum" : rp(k.tutup),
+        k.selisih == null ? "-" : k.selisih < 0 ? `<b>Kurang ${rp(-k.selisih)}</b>` : k.selisih > 0 ? `Lebih ${rp(k.selisih)}` : "Pas"]), [1, 2, 3, 4, 5, 6]) : kosong("Belum ada catatan laci.")}`;
+}
+const CSS_LAPORAN = `
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  body > *:not(#laporan-cetak){display:none !important}
+  #laporan-cetak{display:block !important;color:#000;background:#fff;font:11pt/1.4 Arial,Helvetica,sans-serif}
+  #laporan-cetak h1{font-size:18pt;margin:0}
+  #laporan-cetak h2{font-size:13pt;margin:16px 0 6px;border-bottom:2px solid #000;padding-bottom:2px;break-after:avoid}
+  #laporan-cetak table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:8px}
+  #laporan-cetak th,#laporan-cetak td{border:1px solid #999;padding:4px 6px;text-align:left;color:#000}
+  #laporan-cetak th{background:#eee}
+  #laporan-cetak .kanan{text-align:right;white-space:nowrap}
+  #laporan-cetak tr{break-inside:avoid}
+  .lp-kepala{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:6px;margin-bottom:8px}
+  .lp-kepala p{margin:2px 0 0}
+  .lp-kecil{font-size:9pt;color:#444}
+  .lp-kosong{color:#444;font-style:italic}
+  .lp-angka{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .lp-angka div{border:1px solid #000;padding:6px 8px}
+  .lp-angka span{display:block;font-size:9pt}
+  .lp-angka b{font-size:13pt}
+}`;
+function cetakLaporan(){
+  if (!PESANAN.length && !KELUAR.length) kabar("Belum ada data di tanggal ini, laporan akan kosong");
+  $("laporan-cetak").innerHTML = htmlLaporan();
+  const struk = $("css-struk-cetak"); if (struk) struk.media = "not all";   // matikan gaya cetak struk sebentar
+  let st = $("css-laporan"); if (!st){ st = document.createElement("style"); st.id = "css-laporan"; document.head.appendChild(st); }
+  st.textContent = CSS_LAPORAN;
+  const judul = document.title;
+  document.title = `Laporan ${WARUNG.nama} ${$("dari").value} sd ${$("sampai").value}`;   // jadi nama file PDF
+  const selesai = () => { st.textContent = ""; if (struk) struk.media = ""; document.title = judul; };
+  window.addEventListener("afterprint", selesai, {once: true});
+  setTimeout(() => window.print(), 50);
+}
+$("cetak-laporan").addEventListener("click", cetakLaporan);
+
+/* ===== penjualan ===== */
+const TEKS_STATUS = {baru:["Baru","l-kuning"], proses:["Dibuat","l-kuning"], siap:["Siap","l-kuning"], selesai:["Selesai","l-hijau"], batal:["Batal","l-merah"]};
+let saring = "semua";
+const PJ = () => saring === "semua" ? PESANAN : PESANAN.filter(p => kelompok(p) === saring);
+$("saring-jual").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  saring = b.dataset.s;
+  document.querySelectorAll("#saring-jual button").forEach(x => x.classList.toggle("aktif", x === b));
+  gambarPenjualan();
+});
+const teksDiskon = p => p.diskon > 0 ? `Diskon −${rp(p.diskon)}${p.promo ? " (" + esc(p.promo) + ")" : ""}` : "";
+function gambarPenjualan(){
+  const daftar = PJ(), sahP = daftar.filter(p => p.status !== "batal"), lunasP = sahP.filter(p => p.lunas);
+  const diskon = jumlah(sahP, p => p.diskon || 0);
+  $("angka-jual").innerHTML = kotak("Pesanan", sahP.length) + kotak("Uang masuk", rp(jumlah(lunasP)), "", "utama") + kotak("Belum lunas", rp(jumlah(sahP.filter(p => !p.lunas)))) + kotak("Diskon diberikan", rp(diskon));
+  const banyakHari = $("dari").value !== $("sampai").value;
+  const namaSaring = {semua: "", warung: "di warung", online: "online", ojol: "ojol"}[saring];
+  $("daftar-jual").innerHTML = daftar.length ? `<table class="tabel-lebar"><tr><th>${banyakHari ? "Tanggal" : "Jam"}</th><th>No struk</th><th>Nama</th><th>Isi</th><th>Bayar</th><th>Status</th><th class="kanan">Total</th></tr>${
+    daftar.slice().reverse().map(p => { const no = noStruk(p), [nd, nu] = no.split("-");
+      const jam = (banyakHari ? tglIndo(p.tanggal) + " " : "") + p.waktu.slice(11,16);
+      return `<tr><td>${jam}</td><td><span class="no-struk" title="${no}">${nd}-<br><b>${nu}</b></span></td><td class="nama-jual">${esc(p.nama) || "-"}${p.wa ? `<br><small>${esc(waTampil(p.wa))}</small>` : ""}<br>${labelSumber(p)} <small>${teksJenis(p)}</small>${p.kasir ? `<br><small>👤 Dicatat: ${esc(p.kasir)}</small>` : ""}</td>
+      <td>${p.isi.map(x => `${x.n}× ${esc(x.nama)}${x.ket ? ` <small style="color:var(--abu)">(${esc(x.ket)})</small>` : ""}`).join("<br>")}</td>
+      <td>${teksBayar(p)}<br><span class="label ${p.lunas ? "l-hijau" : "l-merah"}">${p.lunas ? "Lunas" : "Belum"}</span>${p.bayar === "tunai" && p.uang ? `<span class="uang-kembali">Uang ${rp(p.uang)}</span><span class="uang-kembali">Kembali ${rp(Math.max(0, p.uang - p.total))}</span>` : ""}</td>
+      <td><span class="label ${TEKS_STATUS[p.status][1]}">${TEKS_STATUS[p.status][0]}</span></td><td class="kanan"><b>${rp(p.total)}</b>${p.diskon > 0 ? `<br><small class="merah-t">${teksDiskon(p)}</small>` : ""}<br><button class="kecil-btn tombol-cetak" data-cetak="${p.id}" title="Cetak struk" aria-label="Cetak struk ${no}">🖨️ Cetak</button></td></tr>`; }).join("")}</table>`
+    + `<div class="daftar-kartu">${daftar.slice().reverse().map(p => { const no = noStruk(p), st = TEKS_STATUS[p.status];
+      const jam = (banyakHari ? tglIndo(p.tanggal) + " · " : "") + p.waktu.slice(11,16);
+      return `<div class="jual ${p.status === "batal" ? "batal" : ""}">
+        <div class="jual-atas"><span class="no-struk"><b>${no}</b> · ${jam}</span><b class="jual-total">${rp(p.total)}</b></div>
+        <div class="jual-nama">${esc(p.nama) || "Tanpa nama"} <small>· ${teksJenis(p)}</small></div>
+        <div class="jual-isi">${p.isi.map(x => `${x.n}× ${esc(x.nama)}${x.ket ? ` (${esc(x.ket)})` : ""}`).join(", ")}</div>
+        ${p.diskon > 0 ? `<div class="jual-isi merah-t">🏷️ ${teksDiskon(p)}</div>` : ""}
+        ${p.kasir ? `<div class="jual-isi">👤 Dicatat: ${esc(p.kasir)}</div>` : ""}
+        <div class="jual-bawah">${labelSumber(p)}${isOjol(p) ? "" : `<span class="label l-abu">${teksBayar(p)}</span>`}<span class="label ${p.lunas ? "l-hijau" : "l-merah"}">${p.lunas ? "Lunas" : "Belum lunas"}</span><span class="label ${st[1]}">${st[0]}</span>
+          ${p.bayar === "tunai" && p.uang ? `<small>Uang ${rp(p.uang)} · Kembali ${rp(Math.max(0, p.uang - p.total))}</small>` : ""}
+          <button class="kecil-btn" data-cetak="${p.id}" aria-label="Cetak struk ${no}">🖨️ Cetak</button></div>
+      </div>`; }).join("")}</div>`
+    : `<div class="kosong">Belum ada pesanan ${namaSaring} di tanggal ini</div>`;
+}
+const waTampil = w => "0" + String(w).replace(/^(62|0)/, "");
+function teksJenis(p){
+  const j = jenisPesanan(p);
+  if (j.jenis === "Dine in") return esc("Dine in" + (j.ket ? " · " + j.ket : ""));
+  if (j.jenis === "Take away") return esc("Take away" + (p.jam_ambil ? ` (ambil ${p.jam_ambil})` : ""));
+  return esc(j.jenis || "-");
+}
+$("daftar-jual").addEventListener("click", e => {
+  const b = e.target.closest("[data-cetak]"); if (!b) return;
+  const p = PESANAN.find(x => x.id == b.dataset.cetak); if (!p) return;
+  const st = $("css-struk-cetak"); if (st) st.media = "";
+  cetakStruk(p);
+});
+$("unduh-jual").addEventListener("click", () => {
+  const sel = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const baris = [["Tanggal","Jam","No","No struk","Jenis","Nama","No WA","Sumber","Antar","Alamat","Jam ambil","Di toko","Isi","Bayar","Uang diterima","Kembalian","Lunas","Status","Diskon","Promo","Total","Kasir"].map(sel).join(";")];
+  PJ().forEach(p => { const tunaiUang = p.bayar === "tunai" && p.uang; baris.push([p.tanggal, p.waktu.slice(11,16), p.nomor, noStruk(p), jenisPesanan(p).jenis, p.nama, p.wa ? waTampil(p.wa) : "", NAMA_SUMBER[p.sumber] || p.sumber, p.antar ? "ya" : "", p.alamat || "", p.jam_ambil || "", p.toko || "", p.isi.map(x => `${x.n}x ${x.nama}${x.ket ? " (" + x.ket + ")" : ""}`).join(", "),
+    teksBayar(p), tunaiUang ? p.uang : "", tunaiUang ? Math.max(0, p.uang - p.total) : "", p.lunas ? "ya" : "belum", (TEKS_STATUS[p.status] || [p.status])[0], p.diskon || 0, p.promo || "", p.total, p.kasir || ""].map(sel).join(";")); });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + baris.join("\n")], {type:"text/csv"}));
+  a.download = `Penjualan Cak Mul ${$("dari").value} sd ${$("sampai").value}${saring !== "semua" ? " " + saring : ""}.csv`; a.click();
+  kabar("✅ Tabel diunduh. Buka file-nya di Excel.");
+});
+
+/* ===== belanja ===== */
+function aturFormKeluar(){
+  const bahan = $("k-kategori").value === "Bahan";
+  $("k-bahan-l").hidden = $("k-jumlah-l").hidden = !bahan;
+  const b = BAHAN.find(x => x.id == $("k-bahan").value);
+  $("k-satuan").textContent = b ? `(${b.satuan})` : "";
+}
+$("k-kategori").addEventListener("change", aturFormKeluar);
+$("k-bahan").addEventListener("change", aturFormKeluar);
+function gambarBelanja(){
+  const pilih = $("k-bahan").value;
+  $("k-bahan").innerHTML = BAHAN.length ? BAHAN.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("") : `<option value="">Belum ada bahan (isi di tab Stok)</option>`;
+  if (pilih) $("k-bahan").value = pilih;
+  if (!$("k-tanggal").value) $("k-tanggal").value = tgl(new Date());
+  aturFormKeluar();
+  const bahan = KELUAR.filter(k => k.bahan_id);
+  $("angka-keluar").innerHTML = kotak("Total pengeluaran", rp(jumlah(KELUAR, k => k.nominal)), "", "utama") + kotak("Belanja bahan", rp(jumlah(bahan, k => k.nominal))) + kotak("Biaya lain", rp(jumlah(KELUAR.filter(k => !k.bahan_id), k => k.nominal)));
+  $("daftar-keluar").innerHTML = KELUAR.length ? `<table><tr><th>Tanggal</th><th>Jenis</th><th>Isi</th><th class="kanan">Rp</th><th></th></tr>${
+    KELUAR.map(k => `<tr><td>${tglIndo(k.tanggal)}</td><td>${esc(k.kategori)}</td><td>${k.bahan_id ? `${esc(k.bahan || "(bahan dihapus)")} ${angkaTampil(k.jumlah)} ${esc(k.satuan || "")}` : ""}${k.keterangan ? `<br><small>${esc(k.keterangan)}</small>` : ""}</td>
+      <td class="kanan">${rp(k.nominal)}</td><td><button class="kecil-btn merah" data-hapus-keluar="${k.id}">Hapus</button></td></tr>`).join("")}</table>`
+    : `<div class="kosong">Belum ada pengeluaran di tanggal ini</div>`;
+}
+$("form-keluar").addEventListener("submit", async e => {
+  e.preventDefault();
+  const bahan = $("k-kategori").value === "Bahan";
+  if (bahan && !$("k-bahan").value) return kabar("Tambah bahan dulu di tab Stok", "gagal");
+  try {
+    await api("keluar", {kategori: $("k-kategori").value, tanggal: $("k-tanggal").value, keterangan: $("k-ket").value,
+      nominal: +$("k-nominal").value || 0, bahan_id: bahan ? +$("k-bahan").value : null, jumlah: bahan ? +$("k-jumlah").value : null});
+    $("k-jumlah").value = $("k-nominal").value = $("k-ket").value = "";
+    kabar("✅ Tersimpan"); muatSemua();
+  } catch(e){}
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-hapus-keluar]"); if (!b) return;
+  if (!confirm("Hapus catatan ini? Kalau ini belanja bahan, stoknya ikut berkurang.")) return;
+  try { await api("keluar/hapus", {id: +b.dataset.hapusKeluar}); kabar("✅ Dihapus"); muatSemua(); } catch(e){}
+});
+
+/* ===== stok & resep ===== */
+const KODE_RESEP = () => [
+  ...MENU.map(m => ({kode: m.no, nama: m.nama, sub: KATEGORI.find(k => m.no.startsWith(k.kode)).nama})),
+  ...OPSI.extra.map(x => ({kode: "X:" + x.nama, nama: x.nama, sub: "Tambahan"})),
+  ...["Bebek", "Ayam"].flatMap(j => OPSI.bagian.map(b => ({kode: `B:${b} ${j}`, nama: `${b} ${j}`, sub: "Bagian (dipilih pembeli)", bagian: true})))
+];
+function gambarStok(){
+  $("stok-kosong").innerHTML = BAHAN.length ? "" : `<div class="kartu"><b>Belum ada bahan.</b><p class="sub" style="margin:6px 0 10px">Mau mulai dari contoh? Saya isikan daftar bahan umum (bebek, ayam, nasi, sambel, bumbu hitam, tempe, tahu, minuman) beserta resep perkiraan. Angkanya bisa diubah kapan saja.</p><button class="tombol hijau" id="isi-contoh">Isi contoh bahan & resep</button></div>`;
+  $("daftar-bahan").innerHTML = BAHAN.length ? `<div class="daftar-bahan">${
+    BAHAN.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
+      return `<div class="bahan"><div class="bahan-info"><b>${esc(b.nama)}</b><small>min. ${angkaTampil(b.minimum)} ${esc(b.satuan)}</small></div>
+        <div class="bahan-stok"><b>${angkaTampil(b.stok)}</b> ${esc(b.satuan)}<span class="label ${st[1]}">${st[0]}</span></div>
+        <div class="bahan-tombol"><button class="kecil-btn" data-hitung="${b.id}">Hitung ulang</button><button class="kecil-btn" data-ubah-bahan="${b.id}">Ubah</button></div></div>`; }).join("")}</div>
+    <p class="sub" style="margin:10px 0 0">“Hitung ulang” = isi jumlah yang benar-benar ada di dapur (stok opname).</p>` : `<div class="kosong">Belum ada bahan</div>`;
+  const riwayat = (KOREKSI || []).slice(0, 30);
+  $("riwayat-stok").innerHTML = riwayat.length ? `<table><tr><th>Waktu</th><th>Bahan</th><th class="kanan">Ubah</th><th>Catatan</th></tr>${
+    riwayat.map(k => { const kasir = /\(kasir\)/.test(k.catatan || ""), cat = (k.catatan || "").replace(/\s*\(kasir\)/, "");
+      return `<tr><td style="white-space:nowrap">${tglIndo(k.tanggal)}<br><small>${(k.waktu || "").slice(11,16)}</small></td><td>${esc(k.bahan || "(bahan dihapus)")}</td>
+      <td class="kanan"><span class="${k.jumlah > 0 ? "plus" : "minus"}">${k.jumlah > 0 ? "+" : "−"}${angkaTampil(Math.abs(k.jumlah))}</span><br><small>${esc(k.satuan || "")}</small></td>
+      <td><span class="label ${kasir ? "l-kuning" : "l-abu"}">${kasir ? "Kasir" : "Pemilik"}</span><br>${esc(kasir ? cat : "Hitung ulang" + (cat ? " · " + cat : ""))}</td></tr>`; }).join("")}</table>`
+    : `<div class="kosong">Belum ada hitung ulang / stok masuk</div>`;
+  const nama = id => BAHAN.find(b => b.id === id);
+  $("daftar-resep").innerHTML = KODE_RESEP().map(m => {
+    const isi = RESEP.filter(r => r.kode === m.kode && nama(r.bahan_id));
+    return `<div class="resep"><b>${m.bagian ? "🍗 " : ""}${esc(m.nama)}</b>${m.bagian ? `<small style="color:var(--abu)">${esc(m.sub)}</small>` : ""}<p class="${isi.length ? "" : "belum"}">${isi.length ? isi.map(r => `${angkaTampil(r.jumlah)} ${esc(nama(r.bahan_id).satuan)} ${esc(nama(r.bahan_id).nama)}`).join(" · ") : "Belum ada resep"}</p>
+      <button class="kecil-btn" data-resep="${esc(m.kode)}" ${BAHAN.length ? "" : "disabled"}>Atur resep</button></div>`;
+  }).join("");
+}
+$("form-bahan").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await api("bahan", {nama: $("b-nama").value, satuan: $("b-satuan").value, minimum: +$("b-min").value || 0});
+    $("b-nama").value = $("b-satuan").value = $("b-min").value = ""; kabar("✅ Bahan ditambah"); muatSemua(); } catch(e){}
+});
+
+function buka(html){ $("lembar").innerHTML = html; $("tirai").classList.add("buka"); }
+function tutup(){ $("tirai").classList.remove("buka"); }
+$("tirai").addEventListener("click", e => { if (e.target.id === "tirai" || e.target.closest("[data-tutup]")) tutup(); });
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "isi-contoh") return isiContoh(t);
+  if (t.dataset.hitung){
+    const b = BAHAN.find(x => x.id == t.dataset.hitung);
+    return buka(`<h2>Hitung ulang ${esc(b.nama)}</h2><p class="sub">Menurut catatan: ${angkaTampil(b.stok)} ${esc(b.satuan)}. Isi jumlah yang benar-benar ada sekarang.</p>
+      <form id="form-hitung" data-id="${b.id}"><label>Jumlah sebenarnya (${esc(b.satuan)})<input id="h-stok" type="number" inputmode="decimal" step="any" required></label>
+      <label style="margin-top:10px">Catatan<input id="h-cat" maxlength="120" placeholder="mis. ada yang rusak"></label>
+      <div class="aksi"><button class="tombol tipis" type="button" data-tutup>Batal</button><button class="tombol hijau">Simpan</button></div></form>`);
+  }
+  if (t.dataset.ubahBahan){
+    const b = BAHAN.find(x => x.id == t.dataset.ubahBahan);
+    return buka(`<h2>Ubah bahan</h2><form id="form-ubah-bahan" data-id="${b.id}">
+      <label>Nama<input id="u-nama" value="${esc(b.nama)}" maxlength="40" required></label>
+      <label style="margin-top:10px">Satuan<input id="u-satuan" value="${esc(b.satuan)}" maxlength="15" required></label>
+      <label style="margin-top:10px">Batas minimum<input id="u-min" type="number" step="any" min="0" value="${b.minimum}"></label>
+      <div class="aksi"><button class="tombol tipis" type="button" id="hapus-bahan" data-id="${b.id}" style="color:var(--merah)">Hapus bahan</button><button class="tombol hijau">Simpan</button></div></form>`);
+  }
+  if (t.id === "hapus-bahan"){
+    if (!confirm("Hapus bahan ini? Resep yang memakainya ikut dihapus.")) return;
+    try { await api("bahan/hapus", {id: +t.dataset.id}); tutup(); kabar("✅ Bahan dihapus"); muatSemua(); } catch(e){}
+    return;
+  }
+  if (t.dataset.resep){
+    const m = KODE_RESEP().find(x => x.kode === t.dataset.resep);
+    const isi = id => (RESEP.find(r => r.kode === m.kode && r.bahan_id === id) || {}).jumlah || "";
+    return buka(`<h2>Resep: ${esc(m.nama)}</h2><p class="sub">Bahan yang terpakai untuk 1 porsi. Kosongkan kalau tidak dipakai.</p>
+      ${m.bagian ? `<p class="catatan">Isi bahan potongan saja (mis. 1 ${esc(m.nama.toLowerCase())}). Resep menu utamanya cukup nasi, sambel, bumbu.</p>` : ""}
+      <form id="form-resep" data-kode="${esc(m.kode)}">${BAHAN.map(b => `<div class="baris-bahan"><span>${esc(b.nama)}</span>
+      <input type="number" inputmode="decimal" step="any" min="0" data-bahan="${b.id}" value="${isi(b.id)}"><span>${esc(b.satuan)}</span></div>`).join("")}
+      <div class="aksi"><button class="tombol tipis" type="button" data-tutup>Batal</button><button class="tombol hijau">Simpan resep</button></div></form>`);
+  }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target;
+  if (!["form-hitung","form-ubah-bahan","form-resep"].includes(f.id)) return;
+  e.preventDefault();
+  try {
+    if (f.id === "form-hitung"){ const r = await api("koreksi", {bahan_id: +f.dataset.id, stok: +$("h-stok").value, catatan: $("h-cat").value}); kabar(r.beda ? `Disesuaikan ${r.beda > 0 ? "+" : ""}${angkaTampil(r.beda)}` : "Sudah sesuai"); }
+    if (f.id === "form-ubah-bahan") { await api("bahan", {id: +f.dataset.id, nama: $("u-nama").value, satuan: $("u-satuan").value, minimum: +$("u-min").value || 0}); kabar("✅ Tersimpan"); }
+    if (f.id === "form-resep") { await api("resep", {kode: f.dataset.kode, isi: [...f.querySelectorAll("[data-bahan]")].map(i => ({bahan_id: +i.dataset.bahan, jumlah: +i.value || 0}))}); kabar("✅ Resep tersimpan"); }
+    tutup(); muatSemua();
+  } catch(e){}
+});
+
+/* Contoh bahan & resep (perkiraan, bisa diubah) */
+async function isiContoh(tombol){
+  tombol.disabled = true; tombol.textContent = "Mengisi...";
+  const CONTOH = [
+    ["Bebek","ekor",3], ["Ayam","potong",10], ["Nasi","porsi",20], ["Sambel merah","porsi",20], ["Bumbu hitam","porsi",10],
+    ["Tempe","potong",10], ["Tahu","potong",10], ["Ati ampela bebek","porsi",5], ["Kepala bebek","buah",5],
+    ["Teh","gelas",20], ["Jeruk","buah",10], ["Le Mineral","botol",12], ["Teh Pucuk","botol",12]
+  ];
+  try {
+    const id = {};
+    for (const [nama, satuan, minimum] of CONTOH) id[nama] = (await api("bahan", {nama, satuan, minimum})).id;
+    const resep = {};
+    const tambah = (kode, nama, j) => (resep[kode] ||= []).push({bahan_id: id[nama], jumlah: j});
+    for (const m of MENU){
+      const n = m.nama;
+      if (n.startsWith("Nasi ")) tambah(m.no, "Nasi", 1);
+      if (/Bebek/.test(n) && !/Kepala|Ati/.test(n)) tambah(m.no, "Bebek", /Besar/.test(n) ? 0.5 : 0.25);
+      if (/^(Nasi )?Ayam/.test(n)) tambah(m.no, "Ayam", 1);
+      if (/^(Nasi )?(Bebek|Ayam)/.test(n)) tambah(m.no, "Sambel merah", 1);
+      if (/Bumbu Hitam/.test(n)) tambah(m.no, "Bumbu hitam", 1);
+    }
+    const lain = {S12:["Tempe",1], S15:["Tahu",1], S16:["Nasi",1], S13:["Ati ampela bebek",1], S14:["Kepala bebek",1],
+                  M1:["Teh",1], M2:["Teh",1], M3:["Teh",1], M4:["Jeruk",1], M5:["Le Mineral",1], M6:["Teh Pucuk",1]};
+    for (const [k, [b, j]] of Object.entries(lain)) if (MENU.some(m => m.no === k)) tambah(k, b, j);
+    tambah("X:Extra Nasi", "Nasi", 1); tambah("X:Extra Sambel", "Sambel merah", 1); tambah("X:Extra Bumbu Hitam", "Bumbu hitam", 1);
+    for (const [kode, isi] of Object.entries(resep)) await api("resep", {kode, isi});
+    kabar("✅ Contoh bahan & resep terisi"); muatSemua();
+  } catch(e){ tombol.disabled = false; tombol.textContent = "Coba lagi"; }
+}
+
+/* ===== setelan ===== */
+let antarBuka = true, SET = {}, AKUN = [], CADANGAN = [];
+const kotor = new Set();   // isian yang sedang diketik: jangan ditimpa saat muat ulang otomatis
+async function gambarSetelan(){
+  const [se, st, akun, cad] = await Promise.all([
+    fetch("api/setelan", {cache:"no-store"}).then(r => r.json()).catch(() => ({})),
+    fetch("api/pin/status").then(r => r.json()).catch(() => ({})),
+    api("kasir-akun", undefined, true).catch(() => AKUN),
+    api("cadangan", undefined, true).catch(() => null)]);
+  SET = se; AKUN = akun || [];
+  antarBuka = se.antar !== false;
+  const A = WARUNG.antar || {};
+  $("status-antar").innerHTML = antarBuka ? `<b>BUKA</b> · gratis sampai ${A.maksKm} km, minimal ${rp(A.minimal || 0)}` : "<b>TUTUP</b> · pembeli hanya bisa ambil sendiri";
+  $("ubah-antar").textContent = antarBuka ? "Tutup antar (lagi ramai)" : "Buka antar lagi";
+  $("ubah-antar").className = "tombol " + (antarBuka ? "" : "hijau");
+
+  // buka / tutup warung
+  const tutup = !!se.tutup;
+  $("status-tutup").innerHTML = tutup ? `<div class="status merah">🔴 Warung TUTUP sementara${se.tutup_ket ? `<br><small>${esc(se.tutup_ket)}</small>` : ""}</div>`
+    : `<div class="status hijau">🟢 Warung BUKA · pembeli bisa pesan</div>`;
+  $("ubah-tutup").textContent = tutup ? "Buka warung lagi" : "Tutup warung sementara";
+  $("ubah-tutup").className = "tombol " + (tutup ? "hijau" : "");
+  if (!kotor.has("tutup")) $("tutup-ket").value = se.tutup_ket || "";
+
+  // menu habis
+  const habis = se.habis || [], namaMenu = k => (MENU.find(m => m.no === k) || {nama: k}).nama;
+  $("daftar-habis").innerHTML = habis.length ? habis.map(k => `<div class="baris"><div><b>❌ ${esc(namaMenu(k))}</b><small>Sedang habis</small></div>
+      <button class="kecil-btn" data-buka-habis="${esc(k)}">✅ Ada lagi</button></div>`).join("")
+    : `<div class="status hijau">✅ Semua menu tersedia</div>`;
+  const pilih = $("pilih-habis").value;
+  $("pilih-habis").innerHTML = `<option value="">— pilih menu —</option>` + MENU.filter(m => !habis.includes(m.no)).map(m => `<option value="${m.no}">${esc(m.nama)}</option>`).join("");
+  if (pilih && !habis.includes(pilih)) $("pilih-habis").value = pilih;
+
+  // promo
+  if (!kotor.has("promo")){
+    const pr = se.promo || {};
+    $("promo-aktif").checked = !!pr.aktif;
+    $("promo-nama").value = pr.nama || "";
+    $("promo-min").value = pr.min || "";
+    const persen = +pr.persen > 0;
+    document.querySelector(`[name=promo-jenis][value=${persen ? "persen" : "rp"}]`).checked = true;
+    $("promo-nilai").value = persen ? pr.persen : (pr.potong || "");
+    contohPromo();
+  }
+
+  // akun kasir
+  $("daftar-kasir").innerHTML = AKUN.length ? AKUN.map(k => `<div class="baris bisa-turun"><div><b>👤 ${esc(k.nama)}</b><small>Masuk papan kasir pakai PIN sendiri</small></div>
+      <div class="tombol-dua"><button class="kecil-btn" data-ganti-pin="${k.id}">🔑 Ganti PIN</button><button class="kecil-btn merah" data-hapus-akun="${k.id}">Hapus</button></div></div>`).join("")
+    : `<div class="kosong">Belum ada akun kasir. Tambah di bawah.</div>`;
+
+  // PIN kasir bersama
+  $("status-pin-kasir").textContent = AKUN.length
+    ? "Kasir sudah punya PIN masing-masing. PIN bersama boleh dikosongkan; kalau diisi, yang masuk pakai PIN ini tercatat sebagai “Kasir”."
+    : st.kasir ? "PIN kasir bersama sudah dipasang. Papan kasir minta PIN saat dibuka." : "Belum ada PIN kasir: siapa pun di WiFi warung bisa buka papan kasir.";
+  $("hapus-pin-kasir").hidden = !st.kasir;
+
+  // cadangan
+  if (cad){
+    CADANGAN = cad.file || [];
+    const tglFile = n => (n.match(/\d{4}-\d{2}-\d{2}/) || [""])[0];
+    const ukuran = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+    const hari = CADANGAN.length ? tglFile(CADANGAN[0].nama) : "";
+    const lama = hari ? Math.round((new Date(tgl(new Date()) + "T00:00") - new Date(hari + "T00:00")) / 86400000) : 0;
+    $("status-cadangan").innerHTML = CADANGAN.length
+      ? `<div class="status ${lama > 1 ? "merah" : "hijau"}">${lama > 1 ? "⚠️" : "✅"} Cadangan terakhir: ${tglPanjang(hari)}${lama === 0 ? " (hari ini)" : lama === 1 ? " (kemarin)" : ` (${lama} hari lalu)`}<br><small>${CADANGAN.length} cadangan tersimpan di laptop</small></div>`
+      : `<div class="status merah">⚠️ Belum ada cadangan. Tekan “Buat cadangan sekarang”.</div>`;
+    $("unduh-cadangan").disabled = !CADANGAN.length;
+    $("daftar-cadangan").innerHTML = CADANGAN.length > 1 ? `<h3 style="font-size:17px;margin:14px 0 4px">Cadangan sebelumnya</h3>` + CADANGAN.slice(1, 6).map(f =>
+      `<div class="baris"><div><b>${tglPanjang(tglFile(f.nama))}</b><small>${ukuran(f.ukuran)}</small></div><button class="kecil-btn" data-unduh="${esc(f.nama)}">⬇️ Unduh</button></div>`).join("") : "";
+  }
+}
+
+/* buka / tutup warung & menu habis */
+$("tutup-ket").addEventListener("input", () => kotor.add("tutup"));
+$("ubah-tutup").addEventListener("click", async () => {
+  const tutup = !SET.tutup;
+  if (tutup && !confirm("Tutup warung sementara?\n\nPembeli di web tidak bisa pesan sampai dibuka lagi.")) return;
+  try { await api("setelan", {tutup, tutup_ket: tutup ? $("tutup-ket").value.trim() : ""}); kotor.delete("tutup");
+    kabar(tutup ? "✅ Warung ditutup sementara" : "✅ Warung buka lagi"); gambarSetelan(); } catch(e){}
+});
+$("form-habis").addEventListener("submit", async e => {
+  e.preventDefault();
+  const k = $("pilih-habis").value; if (!k) return kabar("Pilih menunya dulu", "gagal");
+  try { await api("setelan", {habis: [...(SET.habis || []), k]}); kabar("✅ Ditandai habis: " + MENU.find(m => m.no === k).nama); $("pilih-habis").value = ""; gambarSetelan(); } catch(e){}
+});
+
+/* promo */
+function contohPromo(){
+  const persen = document.querySelector("[name=promo-jenis]:checked").value === "persen";
+  $("promo-nilai-l").firstChild.textContent = persen ? "Besar potongan (%)" : "Besar potongan (Rp)";
+  $("promo-nilai").max = persen ? 100 : "";
+  $("promo-aktif-teks").textContent = $("promo-aktif").checked ? "Promo NYALA" : "Promo mati";
+  const min = +$("promo-min").value || 0, nilai = +$("promo-nilai").value || 0;
+  const potong = persen ? `${String(nilai).replace(".", ",")}%` : rp(nilai);
+  $("promo-contoh").innerHTML = nilai > 0
+    ? `${min ? `Belanja ${rp(min)} ke atas` : "Semua belanja"} dapat potongan ${potong}${$("promo-nama").value.trim() ? ` · ${esc($("promo-nama").value.trim())}` : ""}
+       <small>${$("promo-aktif").checked ? "Pembeli akan melihat potongan ini setelah disimpan." : "Promo mati: belum dipakai. Nyalakan saklar di atas."}</small>`
+    : `Isi besar potongan dulu.<small>Contoh: minimal Rp50.000, potongan Rp5.000.</small>`;
+}
+$("form-promo").addEventListener("input", () => { kotor.add("promo"); contohPromo(); });
+$("form-promo").addEventListener("change", () => { kotor.add("promo"); contohPromo(); });
+$("form-promo").addEventListener("submit", async e => {
+  e.preventDefault();
+  const persen = document.querySelector("[name=promo-jenis]:checked").value === "persen";
+  const nilai = +$("promo-nilai").value || 0, aktif = $("promo-aktif").checked;
+  if (aktif && nilai <= 0) return kabar("Isi besar potongan dulu", "gagal");
+  if (persen && nilai > 100) return kabar("Potongan persen paling besar 100%", "gagal");
+  try {
+    await api("setelan", {promo: {aktif, nama: $("promo-nama").value.trim() || "Promo", min: +$("promo-min").value || 0,
+      potong: persen ? 0 : Math.round(nilai), persen: persen ? nilai : 0}});
+    kotor.delete("promo"); kabar(aktif ? "✅ Promo disimpan dan NYALA" : "✅ Promo disimpan (mati)"); gambarSetelan();
+  } catch(e){}
+});
+
+/* akun kasir */
+$("form-kasir-baru").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nama = $("kb-nama").value.trim(), pin = $("kb-pin").value.trim();
+  if (!nama) return kabar("Isi nama kasir", "gagal");
+  if (!/^\d{4,8}$/.test(pin)) return kabar("PIN harus 4–8 angka", "gagal");
+  if (pin === pinKu()) return kabar("PIN kasir jangan sama dengan PIN pemilik", "gagal");
+  try { await api("kasir-akun", {nama, pin}); $("kb-nama").value = $("kb-pin").value = ""; kabar(`✅ Kasir ${nama} ditambah. PIN-nya kasih tahu ke ${nama}.`); gambarSetelan(); } catch(e){}
+});
+
+/* cadangan */
+async function unduhCadangan(nama){
+  try {
+    const r = await fetch("api/cadangan/unduh?f=" + encodeURIComponent(nama), {headers: {"X-PIN": pinKu()}, cache: "no-store"});
+    if (!r.ok){ const d = await r.json().catch(() => ({})); return kabar("Gagal unduh: " + (d.error || "coba lagi"), "gagal"); }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob()); a.download = "cakmul-" + nama; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    kabar("✅ Cadangan diunduh. Simpan ke Google Drive.");
+  } catch(e){ kabar("Tidak tersambung. Cek internet.", "gagal"); }
+}
+$("buat-cadangan").addEventListener("click", async e => {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "Menyimpan...";
+  try { await api("cadangan", {}); kabar("✅ Cadangan dibuat"); await gambarSetelan(); } catch(e){}
+  b.disabled = false; b.textContent = "💾 Buat cadangan sekarang";
+});
+$("unduh-cadangan").addEventListener("click", () => CADANGAN.length ? unduhCadangan(CADANGAN[0].nama) : kabar("Belum ada cadangan", "gagal"));
+
+/* tombol di daftar setelan */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.bukaHabis){
+    try { await api("setelan", {habis: (SET.habis || []).filter(k => k !== t.dataset.bukaHabis)}); kabar("✅ Menu bisa dipesan lagi"); gambarSetelan(); } catch(e){}
+  }
+  if (t.dataset.unduh) unduhCadangan(t.dataset.unduh);
+  if (t.dataset.gantiPin){
+    const k = AKUN.find(x => x.id == t.dataset.gantiPin); if (!k) return;
+    buka(`<h2>Ubah kasir ${esc(k.nama)}</h2><p class="sub">Ganti nama atau PIN. Kosongkan PIN kalau tidak mau diganti.</p>
+      <form id="form-ganti-pin" data-id="${k.id}" class="tumpuk">
+      <label>Nama<input id="gp-nama" value="${esc(k.nama)}" maxlength="30" required></label>
+      <label>PIN baru (4–8 angka)<input id="gp-pin" type="password" inputmode="numeric" maxlength="8"></label>
+      <label>Ulangi PIN baru<input id="gp-pin2" type="password" inputmode="numeric" maxlength="8"></label>
+      <div class="aksi"><button class="tombol tipis" type="button" data-tutup>Batal</button><button class="tombol hijau">Simpan</button></div></form>`);
+  }
+  if (t.dataset.hapusAkun){
+    const k = AKUN.find(x => x.id == t.dataset.hapusAkun); if (!k) return;
+    if (!confirm(`Hapus akun kasir "${k.nama}"?\n\n${k.nama} tidak bisa masuk papan kasir lagi. Pesanan yang sudah dicatat tetap ada.`)) return;
+    try { await api("kasir-akun/hapus", {id: k.id}); kabar(`✅ Akun ${k.nama} dihapus`); gambarSetelan(); } catch(e){}
+  }
+});
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "form-ganti-pin") return;
+  e.preventDefault();
+  const f = e.target, nama = $("gp-nama").value.trim(), pin = $("gp-pin").value.trim();
+  if (!nama) return kabar("Isi nama kasir", "gagal");
+  if (pin && !/^\d{4,8}$/.test(pin)) return kabar("PIN harus 4–8 angka", "gagal");
+  if (pin !== $("gp-pin2").value.trim()) return kabar("PIN tidak sama, ketik ulang", "gagal");
+  if (pin && pin === pinKu()) return kabar("PIN kasir jangan sama dengan PIN pemilik", "gagal");
+  try { await api("kasir-akun", {id: +f.dataset.id, nama, ...(pin ? {pin} : {})}); tutup(); kabar(pin ? "✅ PIN kasir diganti" : "✅ Tersimpan"); gambarSetelan(); } catch(e){}
+});
+
+$("form-pin-kasir").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pin = $("pin-kasir").value.trim();
+  if (!/^\d{4,8}$/.test(pin)) return kabar("PIN harus 4–8 angka", "gagal");
+  if (pin === pinKu()) return kabar("PIN kasir jangan sama dengan PIN pemilik", "gagal");
+  try { await api("pin/atur", {peran:"kasir", pin}); $("pin-kasir").value = ""; kabar("✅ PIN kasir bersama tersimpan"); gambarSetelan(); } catch(e){}
+});
+$("hapus-pin-kasir").addEventListener("click", async () => {
+  if (!confirm("Hapus PIN kasir bersama?" + (AKUN.length ? "\n\nKasir yang punya akun tetap masuk pakai PIN masing-masing." : "\n\nPapan kasir jadi bisa dibuka tanpa PIN."))) return;
+  try { await api("pin/atur", {peran:"kasir", pin:""}); kabar("✅ PIN kasir bersama dihapus"); gambarSetelan(); } catch(e){}
+});
+$("form-pin-pemilik").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = $("pin-pemilik-baru").value.trim(), b = $("pin-pemilik-ulang").value.trim();
+  if (!/^\d{4,8}$/.test(a)) return kabar("PIN harus 4–8 angka", "gagal");
+  if (a !== b) return kabar("PIN tidak sama, ketik ulang", "gagal");
+  try { await api("pin/atur", {peran:"pemilik", pin:a}); sessionStorage.setItem("cakmul_pin_pemilik", a); $("pin-pemilik-baru").value = $("pin-pemilik-ulang").value = ""; kabar("✅ PIN pemilik diganti. Ingat PIN baru ini."); } catch(e){}
+});
+$("ubah-antar").addEventListener("click", async () => {
+  try { await api("setelan", {antar: !antarBuka}); kabar(antarBuka ? "✅ Antar ditutup" : "✅ Antar dibuka"); gambarSetelan(); } catch(e){}
+});
+$("keluar").addEventListener("click", () => { sessionStorage.removeItem("cakmul_pin_pemilik"); location.reload(); });
+
+/* ===== bantuan ===== */
+const BANTUAN = {
+  ringkasan: ["Ringkasan", [
+    "Pilih tanggal di atas: <b>Hari ini</b>, <b>7 hari</b>, <b>Bulan ini</b>, dan lainnya.",
+    "Kotak hijau tua = uang penjualan yang <b>sudah dibayar</b>.",
+    "<b>Untung kasar</b> = penjualan dikurangi semua pengeluaran.",
+    "<b>Uang laci merah</b> = uang di laci kurang dari seharusnya. Tanyakan ke kasir.",
+    "<b>Untung per menu</b> butuh resep (tab Stok) dan catatan belanja bahan (tab Belanja).",
+    "Laporan bulanan: pilih <b>Bulan ini</b>, lalu tekan <b>Cetak / simpan PDF laporan</b>. Di HP pilih “Simpan sebagai PDF”."]],
+  penjualan: ["Penjualan", [
+    "Ini daftar semua pesanan. Yang paling baru di atas.",
+    "Tekan <b>Di warung</b>, <b>Online</b>, atau <b>Ojol</b> untuk melihat sebagian saja.",
+    "Label hijau <b>Lunas</b> = sudah dibayar. Merah = belum.",
+    "<b>Dicatat</b> = nama kasir yang mencatat atau menerima bayaran.",
+    "Tekan <b>🖨️ Cetak</b> untuk mencetak ulang struk.",
+    "<b>Unduh tabel</b> = simpan daftar ini untuk dibuka di Excel."]],
+  belanja: ["Belanja & biaya", [
+    "Setiap uang keluar dicatat di sini: bahan, gas, gaji, sewa, dan lainnya.",
+    "Belanja bahan: pilih Jenis <b>Bahan</b>, pilih bahannya, isi jumlah. Stok bertambah sendiri.",
+    "<b>Harga total</b> = uang yang dibayar untuk semuanya, bukan harga per kilo.",
+    "Catatan belanja bahan juga dipakai untuk menghitung modal per menu.",
+    "Salah catat? Tekan <b>Hapus</b> di daftar bawah."]],
+  stok: ["Stok bahan", [
+    "Stok berkurang sendiri setiap ada pesanan, sesuai resep.",
+    "<b>Hitung ulang</b> = isi jumlah yang benar-benar ada di dapur.",
+    "<b>Resep</b> = bahan untuk 1 porsi. Isi resep supaya stok dan modal bisa dihitung.",
+    "Kotak <b>Paha / Dada / Sayap</b>: isi potongan ayam atau bebeknya di sana.",
+    "Belum ada bahan sama sekali? Tekan <b>Isi contoh bahan & resep</b>."]],
+  setelan: ["Setelan", [
+    "<b>Tutup warung sementara</b> kalau libur. Pembeli di web tidak bisa pesan.",
+    "<b>Menu habis</b>: tandai supaya pembeli tidak bisa memesan menu itu. Tekan <b>Ada lagi</b> kalau sudah tersedia.",
+    "<b>Promo</b>: potongan harga otomatis. Lihat kalimat kuning untuk memastikan.",
+    "<b>Akun kasir</b>: tiap kasir punya PIN sendiri. Jangan kasih tahu PIN pemilik ke kasir.",
+    "<b>Cadangan</b>: unduh seminggu sekali, simpan ke Google Drive."]]
+};
+$("bantuan").addEventListener("click", () => {
+  const tab = document.querySelector("#tab button.aktif").dataset.tab, [judul, isi] = BANTUAN[tab];
+  buka(`<div class="bantuan"><h2>❓ Cara pakai: ${judul}</h2><ol>${isi.map(x => `<li>${x}</li>`).join("")}</ol>
+    <p class="sub">Ada masalah? Tutup halaman ini lalu buka lagi. Kalau masih bermasalah, pastikan HP tersambung ke internet.</p>
+    <div class="aksi"><button class="tombol hijau" type="button" data-tutup>Mengerti</button></div></div>`);
+});
+
+/* ===== tab ===== */
+$("tab").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tab button").forEach(x => x.classList.toggle("aktif", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("aktif", s.id === b.dataset.tab));
+  scrollTo(0, 0);
+  $("periode").hidden = ["stok","setelan"].includes(b.dataset.tab);
+  window.scrollTo(0, 0);
+});
+
+aturPeriode("hari");
+$("kunci").hidden = true;
+muatSemua();
+setInterval(() => { if ($("kunci").hidden && !$("tirai").classList.contains("buka") && document.visibilityState === "visible") muatSemua(); }, 30000);
+</script>
+</body>
+</html>
