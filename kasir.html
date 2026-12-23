@@ -290,9 +290,23 @@
 <div class="tanya" id="tanya"></div>
 <div class="kabar" id="kabar" role="status"></div>
 
-<script src="cloud.js"></script>
-<script src="menu.js"></script>
-<script src="struk.js"></script>
+<script>
+/* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
+   supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
+window.VERSI_WEB = 1798037981;
+(function(){
+  var u = new URL(location.href), q = u.searchParams.get("v");
+  var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
+  window.keVersi = function(v){ u.searchParams.set("v", v); location.replace(u.href); };
+  if (!online) return;
+  fetch("versi.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(d){
+    if (d.versi && d.versi !== window.VERSI_WEB && q !== String(d.versi)) window.keVersi(d.versi);
+  }).catch(function(){});
+})();
+</script>
+<script src="cloud.js?v=1798037981"></script>
+<script src="menu.js?v=1798037981"></script>
+<script src="struk.js?v=1798037981"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -884,7 +898,7 @@ const SIAP_MUAT_ULANG = () => !$("sheet").classList.contains("tampil") && !$("ku
     try {
       const v = (await fetch("api/versi", {cache:"no-store"}).then(r => r.json())).versi;
       if (awal === null) awal = v;
-      else if (v !== awal && SIAP_MUAT_ULANG()) location.reload();
+      else if (v !== awal && SIAP_MUAT_ULANG()) keVersi(v);
     } catch(e){}
   }, 30000);
 })();
