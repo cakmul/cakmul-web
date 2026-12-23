@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cak Mul</title>
+<link rel="icon" type="image/svg+xml" href="ikon.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="theme-color" content="#19532B">
+<meta property="og:title" content="Cak Mul · Nasi Bebek">
+<meta property="og:image" content="https://cakmul.com/logo.png">
 <style>
   :root{
     /* Palet: Sunshine #FFCA26, Cream #F3E8CC, Crisp Carrot #F86015,
@@ -25,7 +31,7 @@
   header{position:sticky;top:0;z-index:30;height:var(--tinggi-kepala);background:var(--tinta);color:#fff;
     display:flex;align-items:center;justify-content:space-between;padding:0 18px}
   .logo{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-weight:800;font-size:22px;letter-spacing:-.3px;text-decoration:none;color:#fff}
-  .logo img{height:40px;width:auto;display:block}
+  .logo img{height:52px;width:auto;display:block}
   .logo img[hidden]{display:none}
   .logo-teks span{color:var(--kuning)}
   .status{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;font-weight:700;
@@ -285,7 +291,8 @@
 
   /* HP: kategori pindah ke atas */
   @media (max-width:760px){
-    :root{--tinggi-kepala:56px}
+    :root{--tinggi-kepala:58px}
+    .logo img{height:48px}
     header{padding:0 14px}
     .logo{font-size:20px}
     .kios{display:block}
@@ -325,7 +332,7 @@
 <body>
 
 <header>
-  <a class="logo" href="#"><img id="logo-gbr" alt="" hidden><span class="logo-teks">Cak <span>Mul</span></span></a>
+  <a class="logo" href="#"><img id="logo-gbr" src="logo.svg" alt="Cak Mul" width="70" height="52"></a>
   <div class="kanan-kepala">
     <div class="status"><span class="titik" id="titik"></span><span id="teks-status">Buka</span></div>
     <a class="bantuan" id="bantuan" target="_blank" rel="noopener">💬 Bantuan</a>
@@ -1245,7 +1252,7 @@ gambarStatus();
 $("bantuan").href = linkBantuan();
 $("langkah-utama").innerHTML = langkahHTML(1);
 
-if (WARUNG.logo) { const g = $("logo-gbr"); g.src = WARUNG.logo; g.alt = WARUNG.nama; g.hidden = false; }
+
 $("alamat").textContent = WARUNG.alamat;
 $("peta").href = WARUNG.peta;
 $("jam-buka").textContent = `Setiap hari, ${WARUNG.buka}.00–${WARUNG.tutup}.00`;
