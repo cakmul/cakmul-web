@@ -86,17 +86,19 @@
 
   .info{margin-top:36px;padding-top:20px;border-top:1px solid var(--garis);color:var(--abu);font-size:var(--f-kecil)}
   .info b{color:var(--tinta)}
-  .info a{color:var(--merah);font-weight:700}
+  .info a{position:relative;color:var(--merah);font-weight:700}
+  .info a::after{content:"";position:absolute;inset:-13px -6px}   /* area tekan 44px tanpa mengubah tata letak */
 
   /* Bar pesanan (selalu kelihatan) */
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tinta);color:#fff;
     padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
   .bar .dalam{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
   .bar .ringkas{font-size:var(--f-kecil);opacity:.85}
+  .bar .hemat{white-space:nowrap}
   .bar .total{font-weight:800;font-size:20px}
   .bar button{min-height:52px;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:18px;white-space:nowrap;
     background:var(--kiwi);color:var(--kiwi-tulisan)}
-  .bar button:disabled{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6);cursor:default}
+  .bar button:disabled, .bar button.mati{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6);cursor:default}
 
   /* Jendela bawah (pilih jumlah & keranjang) */
   .tirai{position:fixed;inset:0;z-index:40;background:rgba(15,46,24,.5);display:flex;align-items:flex-end;justify-content:center;
@@ -122,7 +124,8 @@
   .kaki .atur{margin:0;gap:10px}
   .kaki .atur button{width:48px;height:48px;font-size:26px}
   .kaki .atur span{min-width:26px;font-size:22px}
-  .kaki .tombol-besar{flex:1;padding:14px 8px;font-size:17px}
+  .kaki .tombol-besar{flex:1;padding:6px 8px;font-size:17px;line-height:1.2}
+  .tombol-besar.mati-lunak{background:var(--garis);color:var(--tinta)}
   .tombol-besar:disabled{background:var(--garis);color:var(--abu);box-shadow:none;cursor:not-allowed}
   .tombol-besar.wa{background:var(--kiwi);color:var(--kiwi-tulisan)}
   .kotak-qris{margin:12px 0 16px;padding:16px;border-radius:16px;background:#fff;border:2px solid var(--garis);text-align:center}
@@ -130,7 +133,7 @@
   .kotak-qris .bayar-nominal{margin:2px 0 10px;font-size:28px;font-weight:800;color:var(--merah)}
   .kotak-qris .qr-gbr{display:block;width:100%;max-width:260px;margin:0 auto;height:auto}
   .kotak-qris .bayar-nama{margin:8px 0 12px;font-size:var(--f-kecil);color:var(--abu)}
-  .tombol-simpan{display:inline-block;padding:10px 18px;border-radius:12px;background:var(--krem);color:var(--tinta);font-weight:800;text-decoration:none;font-size:var(--f-isi)}
+  .tombol-simpan{display:inline-block;padding:13px 18px;border-radius:12px;background:var(--krem);color:var(--tinta);font-weight:800;text-decoration:none;font-size:var(--f-isi)}
   .catatan-bayar{margin:10px 0 16px;color:var(--abu);font-size:var(--f-isi)}
   .pilih-cara{display:grid;gap:8px}
   .pilih-cara button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border:2px solid var(--garis);border-radius:14px;background:#fff;
@@ -172,13 +175,13 @@
   .status-proses{background:var(--kuning)}
   .status-siap{background:var(--kiwi);color:var(--kiwi-tulisan)}
   .status-batal{background:#fdeceb;color:var(--merah)}
-  .antre{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tinggi-bar) + 12px);z-index:25;border:0;border-radius:99px;
-    padding:10px 18px;background:var(--tinta);color:#fff;font:inherit;font-size:var(--f-isi);box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}
+  .antre{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tinggi-bar) + 12px);z-index:25;border:0;border-radius:24px;
+    min-height:48px;padding:10px 18px;background:var(--tinta);color:#fff;font:inherit;font-size:var(--f-isi);line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 24px)}
   .antre.siap{background:var(--kiwi);color:var(--kiwi-tulisan)}
   .kabar{position:fixed;left:50%;top:76px;transform:translate(-50%,-20px);z-index:60;padding:14px 20px;font-size:17px;line-height:1.35;border-radius:12px;background:var(--tinta);
     color:#fff;font-weight:800;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:calc(100vw - 32px);text-align:center}
   .kabar.muncul{opacity:1;transform:translate(-50%,0)}
-  .ke-papan{color:#fff;font-weight:800;text-decoration:none;font-size:var(--f-isi);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12)}
+  .ke-papan{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;color:#fff;font-weight:800;text-decoration:none;font-size:var(--f-isi);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12)}
   .mode-kasir .tombol-simpan, .mode-kasir #lokasi{display:none}
   .tombol-tipis{display:block;width:100%;min-height:52px;margin-top:12px;border:2px solid var(--garis);border-radius:14px;background:#fff;color:var(--tinta);font-weight:800;font-size:17px;padding:10px}
 
@@ -223,6 +226,7 @@
   .kotak-uang{margin:12px 0 16px;padding:14px;border-radius:16px;background:#fff;border:2px solid var(--garis)}
   .kotak-uang h4{margin:0 0 8px;font-size:var(--f-isi)}
   .kotak-uang .isian{font-size:20px;font-weight:800;margin-bottom:10px}
+  .kotak-uang .isian::placeholder{font-weight:500}
   .pilih-uang{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .pilih-uang button{min-height:52px;padding:10px 4px;border:2px solid var(--garis);border-radius:12px;background:#fff;font:inherit;font-weight:800;color:var(--tinta);font-size:var(--f-kecil)}
   .pilih-uang button.aktif{border-color:var(--merah);color:var(--merah);background:#fdeceb}
@@ -257,10 +261,10 @@
   .kartu.habis{border-color:#d9d4c7;background:#f4f2ee}
   .kartu.habis .gbr{background:#e9e6df !important}
   .kartu.habis .gbr .ikon{fill:#bdb8ad}
-  .kartu.habis h3, .kartu.habis .harga, .kartu.habis .ket{color:#8a877f}
+  .kartu.habis h3, .kartu.habis .harga, .kartu.habis .ket{color:#6b675f}
   .cap-habis{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);border:3px solid var(--merah);border-radius:8px;
     background:rgba(255,255,255,.9);color:var(--merah);font-weight:900;font-size:20px;letter-spacing:1px;text-transform:uppercase;padding:2px 10px}
-  .atur-kecil button.tombol-habis{width:auto;font-size:16px;border:0}
+  .atur-kecil button.tombol-habis{width:auto;font-size:16px;border:0;background:#e2ded5;color:#6b675f}
   .tombol-habis{height:48px;padding:0 16px;border:0;border-radius:12px;background:#e2ded5;color:#6b675f;font-weight:800;font-size:16px;cursor:not-allowed}
   .pemberitahuan{margin:12px 0;padding:12px 14px;border-radius:12px;background:#fdeceb;border:2px solid var(--merah);color:var(--merah-gelap);font-weight:800;font-size:17px;line-height:1.35}
   .rincian{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff;border:2px solid var(--garis)}
@@ -275,13 +279,15 @@
   .ringkasan{margin:12px 0 16px;padding:16px;border-radius:16px;background:#fff;border:3px solid var(--tinta)}
   .ringkasan h3{margin:0 0 10px;font-size:20px}
   .r-baris{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:17px}
-  .r-baris span{color:var(--abu);flex:none}
+  .r-baris span{color:var(--abu);flex:none;max-width:62%}
   .r-baris b{text-align:right}
   .r-isi{list-style:none;margin:10px 0;padding:10px 0;border-top:2px dashed var(--garis);border-bottom:2px dashed var(--garis)}
   .r-isi li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin:6px 0;font-size:19px;font-weight:700;line-height:1.3}
   .r-isi li small{display:block;font-size:16px;font-weight:600;color:var(--abu)}
-  .r-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:8px 0 0;font-size:20px;font-weight:800}
+  .r-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;margin:8px 0 0;font-size:20px;font-weight:800}
+  .r-total span{white-space:nowrap}
   .r-total b{font-size:30px;color:var(--merah)}
+  .ringkasan .r-total b{margin-left:auto}
   .cara-qris{margin:10px 0 0;padding:0 0 0 22px;text-align:left;font-size:16px;line-height:1.45}
   .pilih-sumber{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .pilih-sumber button{min-height:60px;padding:10px 6px;border:3px solid var(--garis);border-radius:14px;background:#fff;font-weight:800;font-size:17px;color:var(--tinta)}
@@ -304,9 +310,9 @@
     .samping b{font-size:16px}
     .samping .warna{width:30px;height:30px;border-radius:50%}
     .samping small{display:none}
-    .laris{font-size:11px;padding:3px 7px 3px 5px;top:8px;left:8px}
     .lembar .gbr{aspect-ratio:3/1}
     .hp-sembunyi{display:none}
+    .bar .hemat{display:block}
     .isi{padding:16px 12px calc(var(--tinggi-bar) + 24px)}
     :root{--f-judul:24px; --f-bagian:20px; --f-nama:18px; --f-isi:16px; --f-kecil:16px}
     /* HP: menu satu kolom, gambar kecil di kiri, tombol besar */
@@ -327,9 +333,55 @@
     .tirai{align-items:center}
     .lembar{border-radius:20px}
   }
+  /* ===== Layar pembuka (video piring jatuh) ===== */
+  #intro{position:fixed;inset:0;z-index:999;background:#19532B;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease}
+  #intro[hidden]{display:none}
+  #intro.tutup{opacity:0;pointer-events:none}
+  #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
+  #intro.main video{opacity:1}
+  #intro .intro-logo{position:relative;width:min(62vw,300px);height:auto;opacity:1;transform:scale(1);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+  #intro.main .intro-logo{opacity:0;transform:scale(.8)}
+  #intro.akhir .intro-logo{opacity:1;transform:scale(1)}
+  #intro.akhir video{filter:brightness(.55);transition:filter .4s ease,opacity .3s ease}
+  #intro-lewati{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;min-height:48px;padding:0 18px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  html.intro-aktif,html.intro-aktif body{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="intro" hidden>
+  <video id="intro-vid" muted playsinline preload="auto" aria-hidden="true"></video>
+  <img class="intro-logo" src="logo.svg" alt="Cak Mul" width="300" height="224">
+  <button id="intro-lewati" type="button">Lewati →</button>
+</div>
+<script>
+/* Layar pembuka: video ±5 detik, lalu logo, lalu masuk menu. Muncul tiap web dibuka (bukan saat halaman
+   muat ulang sendiri), tidak muncul di mode kasir. Kalau video gagal dimuat, langsung masuk menu. */
+(function(){
+  var VIDEO_SIAP = false; /* jadikan true kalau file video di folder intro/ sudah ada */
+  if (!VIDEO_SIAP) return;
+  var q = new URLSearchParams(location.search), el = document.getElementById("intro"), v = document.getElementById("intro-vid");
+  var sudah = false; try { sudah = sessionStorage.getItem("cakmul_intro") === "1"; } catch(e){}
+  if (q.get("mode") === "kasir" || sudah || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var beres = false, jaga;
+  function selesai(){
+    if (beres) return; beres = true; clearTimeout(jaga);
+    try { sessionStorage.setItem("cakmul_intro", "1"); } catch(e){}
+    el.classList.add("tutup"); document.documentElement.classList.remove("intro-aktif");
+    setTimeout(function(){ try { v.pause(); } catch(e){} el.remove(); }, 500);
+  }
+  function akhir(){ if (beres) return; el.classList.add("akhir"); setTimeout(selesai, 1100); }
+  el.hidden = false; document.documentElement.classList.add("intro-aktif");
+  document.getElementById("intro-lewati").onclick = selesai;
+  v.poster = "intro/intro-poster.jpg";
+  v.src = innerHeight >= innerWidth ? "intro/intro-hp.mp4" : "intro/intro-lebar.mp4";
+  v.addEventListener("playing", function(){ el.classList.add("main"); clearTimeout(jaga); jaga = setTimeout(akhir, 9000); });
+  v.addEventListener("ended", akhir);
+  v.addEventListener("error", selesai);
+  jaga = setTimeout(selesai, 3500);                       /* internet lambat: jangan tahan pembeli */
+  var p = v.play(); if (p && p.catch) p.catch(function(){ setTimeout(selesai, 1200); });  /* HP melarang putar otomatis: logo sebentar lalu masuk */
+})();
+</script>
 
 <header>
   <a class="logo" href="#"><img id="logo-gbr" src="logo.svg" alt="Cak Mul" width="70" height="52"></a>
@@ -363,7 +415,7 @@
 <div class="bar">
   <div class="dalam">
     <div><div class="ringkas" id="ringkas">Belum ada pesanan</div><div class="total" id="total">Rp0</div></div>
-    <button id="lihat" disabled>Cek pesanan →</button>
+    <button id="lihat" class="mati" aria-disabled="true">Cek pesanan →</button>
   </div>
 </div>
 
@@ -375,7 +427,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798039379;
+window.VERSI_WEB = 1798042318;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -386,9 +438,9 @@ window.VERSI_WEB = 1798039379;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798039379"></script>
-<script src="menu.js?v=1798039379"></script>
-<script src="struk.js?v=1798039379"></script>
+<script src="cloud.js?v=1798042318"></script>
+<script src="menu.js?v=1798042318"></script>
+<script src="struk.js?v=1798042318"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -511,9 +563,10 @@ function hitung(){   // subtotal = harga semua menu, total = setelah potongan (s
   let jml = 0, subtotal = 0;
   for (const p of pesanan){ jml += p.n; subtotal += p.n*hargaSatu(p); }
   const {diskon, promo} = hitungDiskon(subtotal), total = subtotal - diskon;
-  $("ringkas").textContent = jml ? `${jml} item dipilih${diskon ? ` · hemat ${rp(diskon)}` : ""}` : "Belum ada pesanan";
+  $("ringkas").innerHTML = jml ? `${jml} item dipilih${diskon ? `<span class="hp-sembunyi"> · </span><span class="hemat">hemat ${rp(diskon)}</span>` : ""}` : "Belum ada pesanan";
   $("total").textContent = rp(total);
-  $("lihat").disabled = !jml;
+  $("lihat").classList.toggle("mati", !jml); $("lihat").setAttribute("aria-disabled", !jml);
+  document.documentElement.style.setProperty("--tinggi-bar", document.querySelector(".bar").offsetHeight + "px");   // bar bisa lebih tinggi (ada "hemat"): isi & tombol nomor pesanan ikut naik
   return {jml, subtotal, diskon, promo, total};
 }
 
@@ -739,7 +792,7 @@ function gambarPilihan(){
     <p class="sub">${m.ket || ""}</p>
     <p class="harga-besar">${rp(m.harga)}</p>
     ${pilihBagian(m) ? `
-    <div class="opsi-grup"><h4>Pilih bagian <small>(wajib)</small></h4>
+    <div class="opsi-grup" id="grup-bagian"><h4>Pilih bagian <small>(wajib)</small></h4>
       <div class="pilih-dua">
         ${OPSI.bagian.map(b => `<button class="${opsiBagian===b?"aktif":""}" data-bagian="${b}" aria-pressed="${opsiBagian===b}">${b}</button>`).join("")}
       </div></div>` : ""}
@@ -761,7 +814,7 @@ function gambarPilihan(){
         <span>${opsiN}</span>
         <button class="tambah" data-aksi="tambah" aria-label="Tambah">+</button>
       </div>
-      ${pilihBagian(m) && !opsiBagian ? `<button class="tombol-besar" data-aksi="simpan" disabled>Pilih bagian dulu ↑</button>` : `<button class="tombol-besar" data-aksi="simpan">Masukkan · ${rp(satu*opsiN)}</button>`}
+      ${pilihBagian(m) && !opsiBagian ? `<button class="tombol-besar mati-lunak" data-aksi="simpan" aria-disabled="true">Pilih bagian dulu ↑</button>` : `<button class="tombol-besar" data-aksi="simpan">Masukkan · ${rp(satu*opsiN)}</button>`}
     </div>
     <button class="tombol-tipis" data-aksi="tutup">Batal</button>`;
 }
@@ -909,7 +962,7 @@ async function kirimKeKasir(jendela){
       setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); }, 400);
       return;
     }
-    gambarTerkirim(); mulaiPantau();
+    gambarTerkirim(); keAtasLembar(); mulaiPantau();
     if (terakhir.toko) return;   // pembeli di warung: cukup masuk ke kasir, struk dicetak kasir
     // langsung buka chat WA admin berisi struk
     if (jendela && !jendela.closed) jendela.location.href = pesanWA(terakhir);
@@ -993,7 +1046,7 @@ function cekData(h){  // null = siap kirim, teks = yang masih kurang. Urut sesua
     if (pembeli.ambil !== "antar"){
       const slot = slotJam();
       if (!slot.length) return `Pesanan ambil nanti untuk hari ini sudah tutup. Bisa pesan lagi besok mulai ${WARUNG.buka}.00.`;
-      if (!slot.includes(pembeli.jamAmbil)) return "Pilih jam ambil dulu.";
+      if (!slot.includes(pembeli.jamAmbil)){ kolomKurang = "grup-jam"; return "Pilih jam ambil dulu."; }
     }
   }
   if (!pembeli.nama.trim()){ kolomKurang = "isi-nama"; return "Tulis nama kamu dulu."; }
@@ -1008,7 +1061,7 @@ function kotakJam(){
   const slot = slotJam();
   if (!slot.length) return `<div class="opsi-grup"><h4>Jam ambil</h4><p class="peringatan-antar">Sudah lewat jam pesan hari ini. Pesan lagi besok mulai ${WARUNG.buka}.00 ya.</p></div>`;
   if (pembeli.jamAmbil && !slot.includes(pembeli.jamAmbil)) pembeli.jamAmbil = "";
-  return `<div class="opsi-grup"><h4>Ambil jam berapa?</h4>
+  return `<div class="opsi-grup" id="grup-jam"><h4>Ambil jam berapa?</h4>
     <div class="pilih-jam">${slot.map(j => `<button class="${pembeli.jamAmbil===j?"aktif":""}" data-jam="${j}" aria-pressed="${pembeli.jamAmbil===j}">${j}</button>`).join("")}</div>
     <p class="info-antar">Paling akhir jam ${WARUNG.tutup - 1}.00.</p></div>`;
 }
@@ -1161,7 +1214,7 @@ function gambarBayar(h){   // langkah 3: ringkasan besar + bayar + kirim
     ${tombolBantuan()}`;
 }
 
-function buka(){ $("tirai").inert = false; $("tirai").classList.add("buka"); document.body.style.overflow="hidden"; }
+function buka(){ $("tirai").inert = false; $("tirai").classList.add("buka"); document.body.style.overflow="hidden"; $("lembar").scrollTop = 0; }
 function tutup(){ $("tirai").inert = true; $("tirai").classList.remove("buka"); document.body.style.overflow=""; lembarJenis = ""; pemberitahuan = ""; }
 const keAtasLembar = () => { $("lembar").scrollTop = 0; };
 function segarkan(){ gambarMenu(); hitung(); }
@@ -1189,7 +1242,7 @@ $("cari").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blu
 $("cari-hapus").addEventListener("click", () => {
   kataCari = ""; $("cari").value = ""; $("cari-hapus").hidden = true; gambarMenu(); $("cari").focus();
 });
-$("lihat").addEventListener("click", bukaKeranjang);
+$("lihat").addEventListener("click", () => pesanan.length ? bukaKeranjang() : kabar('Belum ada pesanan. Tekan "+ Pesan" di menu dulu ya.', 4000));
 $("tirai").addEventListener("click", e => {
   if (e.target.id === "tirai") return tutup();
   const b = e.target.closest("button"); if (!b) return;
@@ -1225,7 +1278,7 @@ $("tirai").addEventListener("click", e => {
   if (b.dataset.extra){ const e = OPSI.extra[b.dataset.extra].nama; opsiExtra.has(e) ? opsiExtra.delete(e) : opsiExtra.add(e); return gambarPilihan(); }
   if (a === "tambah"){ opsiN++; return gambarPilihan(); }
   if (a === "kurang"){ opsiN = Math.max(1, opsiN-1); return gambarPilihan(); }
-  if (a === "simpan"){ if (pilihBagian(menuDari(opsiNo)) && !opsiBagian) return; if (menuHabis(opsiNo)){ tutup(); return kabar("Maaf, menu ini sedang habis."); } tambahKePesanan(opsiNo, opsiBagian, opsiPisah, opsiExtra, opsiN); segarkan(); return tutup(); }
+  if (a === "simpan"){ if (pilihBagian(menuDari(opsiNo)) && !opsiBagian){ $("grup-bagian")?.scrollIntoView({block:"center", behavior:"smooth"}); return kabar(`Pilih bagian dulu: ${OPSI.bagian.join(", ")}.`, 4000); } if (menuHabis(opsiNo)){ tutup(); return kabar("Maaf, menu ini sedang habis."); } tambahKePesanan(opsiNo, opsiBagian, opsiPisah, opsiExtra, opsiN); segarkan(); return tutup(); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
 $("tirai").addEventListener("input", e => {
@@ -1280,6 +1333,7 @@ if (WARUNG.pesananBanyak?.aktif && !MODE_KASIR){
   ib.innerHTML = `<span style="font-size:24px">📦</span><span><b>Pesan jumlah banyak?</b><br>Untuk acara, kantor, atau hajatan, pesan lewat WA paling lambat H-${h}.</span><span class="panah">Chat WA →</span>`;
 }
 gambarKategori(); segarkan();
+addEventListener("resize", hitung);   // lebar layar berubah (HP diputar): tinggi bar dihitung ulang
 const SIAP_MUAT_ULANG = () => !$("tirai").classList.contains("buka") && !pesanan.length && !terakhir && !document.querySelector("input:focus");
 /* muat ulang otomatis kalau web diperbarui (cek tiap 30 detik, hanya saat tidak sedang dipakai) */
 (() => { let awal = null;
