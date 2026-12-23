@@ -1,0 +1,24 @@
+{
+ "name": "Pemilik Cak Mul",
+ "short_name": "Pemilik",
+ "start_url": "pemilik.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#19532B",
+ "theme_color": "#19532B",
+ "lang": "id",
+ "icons": [
+  {
+   "src": "ikon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

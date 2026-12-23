@@ -9,6 +9,10 @@
 <link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <meta name="theme-color" content="#19532B">
+<link rel="manifest" href="app-kasir.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kasir Cak Mul">
 <style>
   :root{
     --krem:#F3E8CC; --kertas:#FBF5E6; --tinta:#19532B; --abu:#4D6149; --merah:#D42518; --kuning:#FFCA26;
@@ -369,7 +373,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798044715;
+window.VERSI_WEB = 1798045187;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -380,9 +384,9 @@ window.VERSI_WEB = 1798044715;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798044715"></script>
-<script src="menu.js?v=1798044715"></script>
-<script src="struk.js?v=1798044715"></script>
+<script src="cloud.js?v=1798045187"></script>
+<script src="menu.js?v=1798045187"></script>
+<script src="struk.js?v=1798045187"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);

@@ -8,6 +8,10 @@
 <link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <meta name="theme-color" content="#19532B">
+<link rel="manifest" href="app-pembeli.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cak Mul">
 <meta property="og:title" content="Cak Mul · Nasi Bebek">
 <meta property="og:image" content="https://cakmul.com/logo.png">
 <style>
@@ -410,6 +414,14 @@
   .cari .kaca{display:flex;opacity:.55}
   .cari .kaca svg{width:20px;height:20px}
   .info a{color:var(--tinta)}
+
+  /* ===== Bar bawah ikut alur halaman (sticky), bukan "fixed" =====
+     Di iPhone, bar "fixed" kadang tersangkut melayang di tengah layar (sesudah papan ketik muncul/hilang atau
+     toolbar Safari mengecil). Sticky dihitung bersama isi halaman, jadi selalu menempel di dasar layar. */
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  body > .kios{flex:1 0 auto;width:100%}
+  .bar{position:sticky;bottom:0}
+  .isi{padding-bottom:28px}
 </style>
 </head>
 <body>
@@ -487,7 +499,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798044715;
+window.VERSI_WEB = 1798045187;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -498,9 +510,9 @@ window.VERSI_WEB = 1798044715;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798044715"></script>
-<script src="menu.js?v=1798044715"></script>
-<script src="struk.js?v=1798044715"></script>
+<script src="cloud.js?v=1798045187"></script>
+<script src="menu.js?v=1798045187"></script>
+<script src="struk.js?v=1798045187"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
