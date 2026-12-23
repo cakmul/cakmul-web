@@ -109,11 +109,17 @@
   .tombol .batal{color:var(--merah)}
   .tombol .cetak{background:var(--tinta);border:0;color:#fff}
   .tombol .struk{background:#25D366;border:0;color:#fff}
+  .mundur{display:block;width:100%;min-height:44px;margin-top:10px;padding:6px 8px;border:0;border-top:1px dashed var(--garis);background:none;color:var(--abu);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
   /* ===== Riwayat ===== */
   .riwayat{padding:0 14px 30px}
   .riwayat summary{cursor:pointer;font-weight:800;padding:14px 0;font-size:var(--f-isi)}
   .riwayat table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:var(--f-kecil)}
   .riwayat td,.riwayat th{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left}
+  .riwayat tr.ada-aksi td{border-bottom:0;padding-bottom:2px}
+  .riwayat td.aksi{padding-top:2px}
+  .aksi-baris{display:flex;flex-wrap:wrap;gap:8px}
+  .aksi-baris button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--garis);background:#fff;color:var(--tinta);font-weight:800;font-size:15px}
+  .aksi-baris .mundur-kecil{border:0;background:none;color:var(--abu);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
   /* ===== Menu bawah ===== */
   .bawah{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:2px solid var(--garis);display:grid;grid-template-columns:repeat(4,1fr);
     gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.08)}
@@ -248,6 +254,65 @@
     .logo small{display:none}
     .nama-kasir{max-width:130px}
   }
+  /* ===== Warna diredam: merah hanya untuk langkah berikutnya, "belum bayar", dan bahaya ===== */
+  .label{background:var(--kertas);color:var(--tinta);border:1.5px solid var(--garis)}
+  .l-online,.l-kasir,.l-dine,.l-take,.l-antar{background:var(--kertas);color:var(--tinta)}
+  .l-lunas{background:#e6f0d2;color:var(--tinta);border-color:#c9dc9a}
+  .l-belum{background:var(--merah);color:#fff;border-color:var(--merah)}
+  .l-gofood{background:#fff;color:var(--gofood);border-color:var(--gofood)}
+  .l-grabfood{background:#fff;color:#008a3e;border-color:var(--grabfood)}
+  .l-shopeefood{background:#fff;color:var(--shopeefood);border-color:var(--shopeefood)}
+  .tab button.aktif{border-color:var(--tinta);color:var(--tinta)}
+  .tab .jml{background:var(--tinta)}
+  .tab button[data-tab="baru"] .jml:not(:empty){background:var(--merah)}
+  .tombol .bayar,.tombol .bayar.utama{background:var(--tinta);color:#fff}
+  .tombol .cetak,.tombol .struk{background:#fff;border:2px solid var(--garis);color:var(--tinta)}
+  .bantuan-tombol{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff}
+  .pita-kas{background:var(--kertas);border:2px solid var(--garis)}
+  .langkah-bantu .ikon::after{background:var(--tinta)}
+  /* ===== Ikon siluet: "lubang" di dalam ikon ikut warna latar tempat ikon itu berada ===== */
+  i[data-ikon]{font-style:normal}
+  .bawah button i svg{display:block;margin:1px auto 2px}
+  #suara svg,#tombol-bantuan svg,.keypad .hapus svg,.langkah-bantu .ikon svg{display:block;margin:auto}
+  header,.kabar,.tombol .bayar,.tombol-penuh.gelap{--lubang-ikon:var(--tinta)}
+  .pita-tutup,.bawah button.merah,.tombol .utama,.tombol-penuh,.tanya-tombol .merah,.kabar.salah{--lubang-ikon:var(--merah)}
+  .pita-kas,.label,.bawah button,.sheet-isi,.tanya-isi,.catatan{--lubang-ikon:var(--kertas)}
+  .pita-info,.pita-tutup button,.kartu,.tombol button,.tombol .cetak,.tombol .struk,.tombol-penuh.putih,.cepat button,.keypad button,.langkah-bantu .ikon,.tanya-tombol button,.aksi-baris button{--lubang-ikon:#fff}
+  .tombol .utama{--lubang-ikon:var(--merah)}
+  .tombol .bayar,.tombol .bayar.utama{--lubang-ikon:var(--tinta)}
+  .tombol-penuh.hijau,.tanya-tombol .hijau{--lubang-ikon:var(--kiwi)}
+  .tanya-tombol .merah{--lubang-ikon:var(--merah)}
+  .tombol-penuh:disabled{--lubang-ikon:var(--garis)}
+  .cepat button.pilih,.hasil-kas.kurang{--lubang-ikon:#fdeceb}
+  .hasil-kas.pas,.alamat-antar{--lubang-ikon:#eef5d6}
+  .hasil-kas.lebih{--lubang-ikon:#fff6d6}
+  .l-lunas{--lubang-ikon:#e6f0d2}
+  .notif button{--lubang-ikon:var(--kuning)}
+
+/* ===== Gerak halus (dimatikan otomatis kalau perangkat diatur "kurangi gerakan") ===== */
+@media (prefers-reduced-motion:no-preference){
+  .kartu.masuk{animation:kartu-masuk .36s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--urut,0) * 50ms)}
+  .kartu.masuk.baru-masuk{animation:kartu-masuk .36s cubic-bezier(.2,.8,.2,1) both, kedip 1s .36s 3}
+  .sheet.tampil{animation:redup .22s ease both}
+  .sheet.tampil .sheet-isi{animation:lembar-naik .32s cubic-bezier(.2,.8,.2,1) both}
+  .tanya-isi{animation:muncul .22s cubic-bezier(.2,.9,.3,1.2) both}
+  .tombol button, .bawah button, .tab button, header button, header a, .sheet-isi button{transition:transform .12s ease, background-color .15s, border-color .15s}
+  .tombol button:active, .bawah button:active, .tab button:active, header button:active, header a:active, .sheet-isi button:active{transform:scale(.96)}
+  .jml.lonjak{animation:lonjak .4s cubic-bezier(.3,1.6,.5,1)}
+  #ringkasan b{transition:color .2s}
+}
+@keyframes kartu-masuk{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes redup{from{background:rgba(15,46,24,0)}}
+@keyframes lembar-naik{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes muncul{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes lonjak{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ===== Pilih menu dibuka langsung di papan kasir (tanpa pindah halaman) ===== */
+#pilih-menu{position:fixed;inset:0;z-index:38;background:var(--krem);display:none}
+#pilih-menu.tampil{display:block}
+#pilih-menu iframe{width:100%;height:100%;border:0;display:block}
+html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){ #pilih-menu.tampil{animation:lembar-naik .28s cubic-bezier(.2,.8,.2,1) both} }
 </style>
 </head>
 <body>
@@ -255,16 +320,16 @@
 <header id="kepala">
   <div class="logo"><img src="logo.svg" alt="Cak Mul" width="64" height="48"><small>Kasir</small></div>
   <button class="kepala-tombol nama-kasir" id="nama-kasir" title="Ganti kasir"><small>Kasir</small><span id="teks-kasir">…</span></button>
-  <button class="kepala-tombol" id="suara" aria-label="Bunyi">🔔</button>
-  <button class="kepala-tombol bantuan-tombol" id="tombol-bantuan" aria-label="Bantuan">?</button>
-  <a class="baru-pesan" href="index.html?mode=kasir">+ Catat pesanan langsung</a>
+  <button class="kepala-tombol" id="suara" aria-label="Bunyi"></button>
+  <button class="kepala-tombol bantuan-tombol" id="tombol-bantuan" aria-label="Bantuan"><i data-ikon="tanya" data-skala="1.1"></i></button>
+  <a class="baru-pesan" id="buka-menu" href="index.html?mode=kasir">+ Catat pesanan langsung</a>
 </header>
 
 <div class="putus" id="putus">Tidak tersambung. Cek internet/kuota HP atau tablet, lalu tunggu sebentar.</div>
-<div class="pita pita-tutup" id="pita-tutup" hidden><span>🔒 Warung TUTUP untuk pesanan online<small id="pita-tutup-ket"></small></span><button id="buka-lagi">🔓 Buka lagi</button></div>
-<div class="pita pita-kas" id="pita-kas" hidden><span>💰 Belum buka kas hari ini<small>Hitung uang di laci dulu sebelum jualan.</small></span><button data-buka-kas>Buka kas</button><button class="nanti" id="kas-nanti">Nanti</button></div>
+<div class="pita pita-tutup" id="pita-tutup" hidden><span><i data-ikon="gembok"></i> Warung TUTUP untuk pesanan online<small id="pita-tutup-ket"></small></span><button id="buka-lagi"><i data-ikon="gembok-buka"></i> Buka lagi</button></div>
+<div class="pita pita-kas" id="pita-kas" hidden><span><i data-ikon="uang"></i> Belum buka kas hari ini<small>Hitung uang di laci dulu sebelum jualan.</small></span><button data-buka-kas>Buka kas</button><button class="nanti" id="kas-nanti">Nanti</button></div>
 <div class="pita pita-info" id="pita-habis" hidden><span id="teks-habis"></span><button data-buka="habis">Ubah</button></div>
-<div class="pita pita-info" id="pita-antar" hidden><span>🛵 Antar sedang DITUTUP<small>Pembeli online cuma bisa ambil sendiri.</small></span><button id="antar-buka">Buka antar</button></div>
+<div class="pita pita-info" id="pita-antar" hidden><span><i data-ikon="motor"></i> Antar sedang DITUTUP<small>Pembeli online cuma bisa ambil sendiri.</small></span><button id="antar-buka">Buka antar</button></div>
 <div class="ringkasan" id="ringkasan"></div>
 
 <nav class="tab" id="tab">
@@ -282,10 +347,10 @@
 <details class="riwayat" id="riwayat"><summary>Selesai & batal hari ini</summary><div id="k-riwayat"></div></details>
 
 <nav class="bawah" id="bawah">
-  <button data-buka="kas"><i>💰</i>Uang laci<span class="lencana" id="lencana-kas" hidden>!</span></button>
-  <button data-buka="habis"><i>🚫</i>Menu habis<span class="lencana" id="lencana-habis" hidden></span></button>
-  <button data-buka="warung" id="tombol-warung"><i>🏪</i>Warung buka</button>
-  <button data-buka="stok"><i>📦</i>Stok bahan</button>
+  <button data-buka="kas"><i data-ikon="uang" data-skala="1"></i>Uang laci<span class="lencana" id="lencana-kas" hidden>!</span></button>
+  <button data-buka="habis"><i data-ikon="larang" data-skala="1"></i>Menu habis<span class="lencana" id="lencana-habis" hidden></span></button>
+  <button data-buka="warung" id="tombol-warung"><i data-ikon="toko" data-skala="1"></i>Warung buka</button>
+  <button data-buka="stok"><i data-ikon="kotak" data-skala="1"></i>Stok bahan</button>
 </nav>
 
 <div class="kunci" id="kunci"><form id="form-pin">
@@ -304,7 +369,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798042318;
+window.VERSI_WEB = 1798044715;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -315,21 +380,32 @@ window.VERSI_WEB = 1798042318;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798042318"></script>
-<script src="menu.js?v=1798042318"></script>
-<script src="struk.js?v=1798042318"></script>
+<script src="cloud.js?v=1798044715"></script>
+<script src="menu.js?v=1798044715"></script>
+<script src="struk.js?v=1798044715"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const jamDari = w => (w || "").slice(11, 16);
+/* Ikon siluet (struk.js) + beberapa ikon tambahan khusus papan kasir, gaya sama */
+Object.assign(IKON_SILUET, {
+  hapus: '<path d="M9 5h10.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.5-7z"/>' + _l("M11.5 9.5l5 5M16.5 9.5l-5 5", 2),
+  "uang-keluar": '<rect x="2.5" y="10.5" width="19" height="11" rx="2.5"/>' + _lb('<circle cx="12" cy="16" r="2.5"/>') + _g("M12 7.5V2.5M9.2 4.8L12 2.2l2.8 2.6", 2.4),
+  payung: '<path d="M2.5 12.5a9.5 9.5 0 0 1 19 0z"/>' + _g("M12 3V2M12 12.5v6.3a2.2 2.2 0 0 1-4.4 0", 2.2),
+  "panah-kiri": _g("M19.5 12h-15M10.5 6l-6 6 6 6", 3)
+});
+const ik = ikonSiluet;
+document.querySelectorAll("[data-ikon]").forEach(e => e.innerHTML = ik(e.dataset.ikon, +e.dataset.skala || 1.15));
+const jamDari = w => (w || "").slice(11, 16).replace(":", ".");   // jam ditulis pakai titik, sama dengan struk: 22.50
 const hariIni = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const LANJUT = {baru:["proses","🍳 Mulai buat"], proses:["siap","✅ Sudah siap"], siap:["selesai","👍 Sudah diambil"]};
-const LANJUT_DINE = {baru:["proses","🍳 Mulai buat"], proses:["siap","🍽️ Siap, antar ke meja"], siap:["selesai","👍 Sudah diantar ke meja"]};
-const LANJUT_ANTAR = {baru:["proses","🍳 Mulai buat"], proses:["siap","🛵 Berangkat antar"], siap:["selesai","👍 Sudah sampai"]};
-const LANJUT_OJOL = {baru:["proses","🍳 Mulai buat"], proses:["siap","✅ Siap, tunggu driver"], siap:["selesai","🛵 Sudah diambil driver"]};
+const LANJUT = {baru:["proses",`${ik("masak")} Mulai buat`], proses:["siap",`${ik("centang-bulat")} Sudah siap`], siap:["selesai",`${ik("jempol")} Sudah diambil`]};
+const LANJUT_DINE = {baru:["proses",`${ik("masak")} Mulai buat`], proses:["siap",`${ik("makan")} Siap, antar ke meja`], siap:["selesai",`${ik("jempol")} Sudah diantar ke meja`]};
+const LANJUT_ANTAR = {baru:["proses",`${ik("masak")} Mulai buat`], proses:["siap",`${ik("motor")} Berangkat antar`], siap:["selesai",`${ik("jempol")} Sudah sampai`]};
+const LANJUT_OJOL = {baru:["proses",`${ik("masak")} Mulai buat`], proses:["siap",`${ik("centang-bulat")} Siap, tunggu driver`], siap:["selesai",`${ik("motor")} Sudah diambil driver`]};
+/* Salah tekan: mundur satu langkah. status sekarang -> [status sebelumnya, nama daftarnya] */
+const MUNDUR = {proses:["baru","Baru"], siap:["proses","Dibuat"], selesai:["siap","Siap"]};
 const KEYPAD_HTML = [1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-kp="${n}">${n}</button>`).join("")
-  + `<button type="button" data-kp="000">000</button><button type="button" data-kp="0">0</button><button type="button" class="hapus" data-kp="hapus" aria-label="Hapus">⌫</button>`;
+  + `<button type="button" data-kp="000">000</button><button type="button" data-kp="0">0</button><button type="button" class="hapus" data-kp="hapus" aria-label="Hapus">${ik("hapus", 1.4)}</button>`;
 document.querySelector('[data-kp-untuk="pin"]').innerHTML = KEYPAD_HTML.replace('data-kp="000">000', 'data-kp="ulang" style="font-size:18px">Ulang');
 
 /* ===== Konfirmasi besar & kabar singkat ===== */
@@ -347,8 +423,8 @@ function tanya({judul, teks = "", ya = "Ya", tidak = "Tidak", bahaya = false}){
   });
 }
 let _kabarJam;
-function kabar(teks, salah = false){
-  const k = $("kabar"); k.textContent = teks; k.classList.toggle("salah", salah); k.classList.add("tampil");
+function kabar(teks, salah = false, ikon = ""){
+  const k = $("kabar"); k.innerHTML = (ikon ? ik(ikon) + " " : "") + esc(teks); k.classList.toggle("salah", salah); k.classList.add("tampil");
   clearTimeout(_kabarJam); _kabarJam = setTimeout(() => k.classList.remove("tampil"), 3000);
 }
 
@@ -372,7 +448,7 @@ $("form-pin").addEventListener("submit", async e => {
     const d = await r.json();
     if (!d.ok){ $("isi-pin").value = ""; return mintaPin(d.error || "PIN salah, coba lagi", $("kunci-judul").textContent); }
     localStorage.setItem("cakmul_pin", pin); $("isi-pin").value = ""; $("kunci").classList.remove("tampil");
-    tampilNama(d.nama || "Kasir"); kabar(`Halo, ${d.nama || "Kasir"} 👋`);
+    tampilNama(d.nama || "Kasir"); kabar(`Halo, ${d.nama || "Kasir"}`);
     muat(); muatKas();
   } catch(err){ mintaPin("Tidak tersambung ke server", $("kunci-judul").textContent); }
 });
@@ -383,7 +459,7 @@ async function muatSaya(){
 
 /* ===== Bunyi "ting" + getar saat pesanan baru ===== */
 let suara = localStorage.getItem("cakmul_suara") !== "0", audio = null;
-function gambarSuara(){ $("suara").textContent = suara ? "🔔" : "🔕"; $("suara").title = suara ? "Bunyi nyala" : "Bunyi mati"; }
+function gambarSuara(){ $("suara").innerHTML = ik(suara ? "lonceng" : "lonceng-mati", 1.3); $("suara").title = suara ? "Bunyi nyala" : "Bunyi mati"; }
 function siapkanAudio(){
   try {
     if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -409,7 +485,7 @@ function notifBaru(p){
   const j = jenisPesanan(p), qris = p.bayar === "qris", ojol = ojolStruk(p);
   const el = document.createElement("button");
   el.dataset.notif = p.id;
-  el.innerHTML = `🔔 <b>Pesanan baru #${p.nomor}</b> · ${esc(p.nama) || "Tanpa nama"}${j.jenis ? ` · ${j.ikon} ${esc(j.jenis)}${j.ket && p.toko ? " " + esc(j.ket) : ""}` : ""}
+  el.innerHTML = `${ik("lonceng")} <b>Pesanan baru #${p.nomor}</b> · ${esc(p.nama) || "Tanpa nama"}${j.jenis ? ` · ${ik(j.siluet)} ${esc(j.jenis)}${j.ket && p.toko ? " " + esc(j.ket) : ""}` : ""}
     <br>${ojol ? `Sudah dibayar lewat ${ojol}` : p.lunas ? `Sudah lunas · ${rp(p.total)}` : qris ? `Cek QRIS masuk <b>${rp(p.total)}</b>` : `Terima tunai <b>${rp(p.total)}</b>`}
     <small>${p.toko && !ojol ? "Pembeli di warung · struk dicetak kasir. " : ""}Tekan untuk tutup</small>`;
   $("notif").prepend(el);
@@ -419,9 +495,9 @@ function notifBaru(p){
 
 function labelJenis(p){
   const j = jenisPesanan(p);
-  if (p.antar) return `<span class="label l-antar">🛵 Diantar</span>`;
+  if (p.antar) return `<span class="label l-antar">${ik("motor")} Diantar</span>`;
   if (!j.jenis || ojolStruk(p)) return "";
-  return `<span class="label ${j.jenis === "Dine in" ? "l-dine" : "l-take"}">${j.ikon} ${j.jenis}${j.ket ? ` · ${esc(j.ket)}` : ""}</span>`;
+  return `<span class="label ${j.jenis === "Makan di sini" ? "l-dine" : "l-take"}">${ik(j.siluet)} ${j.jenis}${j.ket ? ` · ${esc(j.ket)}` : ""}</span>`;
 }
 const teksBayar = p => ojolStruk(p) || (p.bayar === "qris" ? "QRIS" : "Tunai");
 
@@ -431,7 +507,7 @@ const tutupSheet = () => { $("sheet").classList.remove("tampil"); sheetAktif = "
 function bukaSheet(html, nama = sheetAktif){
   const sama = sheetAktif === nama && $("sheet").classList.contains("tampil"), gulir = $("sheet-isi").scrollTop;
   sheetAktif = nama;
-  $("sheet-isi").innerHTML = `<button class="tutup-sheet" data-tutup-sheet aria-label="Tutup">Tutup ✕</button>` + html;
+  $("sheet-isi").innerHTML = `<button class="tutup-sheet" data-tutup-sheet aria-label="Tutup">Tutup ${ik("silang")}</button>` + html;
   $("sheet").classList.add("tampil");
   $("sheet-isi").scrollTop = sama ? gulir : 0;
 }
@@ -444,13 +520,13 @@ function pilihanUang(total){
   return [...set].sort((a,b) => a-b).slice(0, 6);
 }
 function bukaTerima(p){
-  bukaSheet(`<h2>💵 Terima tunai #${p.nomor}</h2><p class="sub">${esc(p.nama) || "Tanpa nama"} · No. struk ${noStruk(p)}</p>
+  bukaSheet(`<h2>${ik("uang")} Terima tunai #${p.nomor}</h2><p class="sub">${esc(p.nama) || "Tanpa nama"} · No. struk ${noStruk(p)}</p>
     <div class="total"><span>Harus dibayar</span><span class="besar">${rp(p.total)}</span></div>
     <label class="sub" for="isi-uang" style="display:block;margin:6px 0">Uang dari pembeli (tekan salah satu)</label>
     <div class="cepat">${pilihanUang(p.total).map(u => `<button data-uang="${u}">${u === p.total ? "Uang pas" : rp(u)}</button>`).join("")}</div>
     <input class="isian" id="isi-uang" inputmode="numeric" placeholder="atau ketik jumlahnya" autocomplete="off">
     <div class="kembali" id="kembali"></div>
-    <button class="tombol-penuh hijau" id="simpan-tunai" data-id="${p.id}" disabled>✓ Simpan, sudah bayar</button>`, "terima");
+    <button class="tombol-penuh hijau" id="simpan-tunai" data-id="${p.id}" disabled>${ik("centang")} Simpan, sudah bayar</button>`, "terima");
   $("sheet-isi").dataset.total = p.total;
   hitungKembali();
 }
@@ -492,50 +568,50 @@ function gambarSetelan(){
   $("pita-tutup-ket").textContent = SET.tutup ? (SET.tutup_ket ? `Alasan: ${SET.tutup_ket} · ` : "") + "Pesanan langsung di warung tetap bisa dicatat." : "";
   $("pita-antar").hidden = SET.antar !== false || SET.tutup;
   $("pita-habis").hidden = !habis.length;
-  $("teks-habis").innerHTML = habis.length ? `🚫 ${habis.length} menu habis<small>${habis.map(k => esc(namaMenu(k))).join(", ")}</small>` : "";
+  $("teks-habis").innerHTML = habis.length ? `${ik("larang")} ${habis.length} menu habis<small>${habis.map(k => esc(namaMenu(k))).join(", ")}</small>` : "";
   $("lencana-habis").hidden = !habis.length; $("lencana-habis").textContent = habis.length;
   const w = $("tombol-warung"); w.classList.toggle("merah", !!SET.tutup);
-  w.innerHTML = SET.tutup ? `<i>🔒</i>Warung tutup` : `<i>🏪</i>Warung buka`;
+  w.innerHTML = SET.tutup ? `<i>${ik("gembok", 1)}</i>Warung tutup` : `<i>${ik("toko", 1)}</i>Warung buka`;
   if (sheetAktif === "habis") gambarHabis();
   if (sheetAktif === "warung") gambarWarung();
 }
 
 function gambarHabis(){
   const habis = new Set(SET.habis || []);
-  bukaSheet(`<h2>🚫 Menu habis</h2>
+  bukaSheet(`<h2>${ik("larang")} Menu habis</h2>
     <p class="sub">Tekan menu yang <b>habis</b> (jadi merah). Tekan lagi kalau sudah <b>ada</b>. Langsung tersimpan, pembeli online tidak bisa pesan menu yang habis.</p>
-    ${habis.size ? `<button class="tombol-penuh putih" data-habis-semua>✓ Semua menu ada lagi</button>` : ""}
+    ${habis.size ? `<button class="tombol-penuh putih" data-habis-semua>${ik("centang")} Semua menu ada lagi</button>` : ""}
     ${KATEGORI.map(k => {
       const isi = MENU.filter(m => m.no.replace(/\d+$/, "") === k.kode);
       return isi.length ? `<h3>${esc(k.nama)}</h3><div class="daftar-menu">${isi.map(m =>
-        `<button data-habis="${m.no}" class="${habis.has(m.no) ? "habis" : ""}">${esc(m.nama)}<small>${habis.has(m.no) ? "❌ HABIS" : "✓ Ada"}</small></button>`).join("")}</div>` : "";
+        `<button data-habis="${m.no}" class="${habis.has(m.no) ? "habis" : ""}">${esc(m.nama)}<small>${habis.has(m.no) ? `${ik("silang")} HABIS` : `${ik("centang")} Ada`}</small></button>`).join("")}</div>` : "";
     }).join("")}`, "habis");
 }
 
 let tutupPilih = "";
-const ALASAN = [["🏖️", "Libur"], ["🥘", "Bahan habis"], ["🔥", "Lagi ramai"]];
+const ALASAN = [["payung", "Libur"], ["kotak", "Bahan habis"], ["api", "Lagi ramai"]];
 const TULIS = "(tulis sendiri)";   // tanda: kasir mau menulis alasan sendiri tapi belum mengetik
 function gambarWarung(){
   const lain = tutupPilih && tutupPilih !== TULIS && !ALASAN.some(a => a[1] === tutupPilih);
   const tulis = lain || tutupPilih === TULIS;
   bukaSheet((SET.tutup ? `
-    <h2>🔒 Warung sedang TUTUP</h2>
+    <h2>${ik("gembok")} Warung sedang TUTUP</h2>
     <p class="sub">Pembeli online tidak bisa pesan.${SET.tutup_ket ? ` Alasan: <b>${esc(SET.tutup_ket)}</b>.` : ""} Pesanan langsung di warung tetap bisa dicatat.</p>
-    <button class="tombol-penuh hijau" id="buka-lagi-2">🔓 Buka warung lagi</button>`
+    <button class="tombol-penuh hijau" id="buka-lagi-2">${ik("gembok-buka")} Buka warung lagi</button>`
   : `
-    <h2>🏪 Warung sedang BUKA</h2>
+    <h2>${ik("toko")} Warung sedang BUKA</h2>
     <p class="sub">Mau tutup sementara? Pembeli online tidak bisa pesan sampai dibuka lagi. Pesanan langsung di warung tetap bisa dicatat.</p>
     <h3>Kenapa tutup?</h3>
-    <div class="cepat">${ALASAN.map(([i, a]) => `<button data-alasan="${a}" class="${tutupPilih === a ? "pilih" : ""}">${i} ${a}</button>`).join("")}
-      <button data-alasan="${TULIS}" class="${tulis ? "pilih" : ""}">✏️ Tulis sendiri</button></div>
+    <div class="cepat">${ALASAN.map(([i, a]) => `<button data-alasan="${a}" class="${tutupPilih === a ? "pilih" : ""}">${ik(i)} ${a}</button>`).join("")}
+      <button data-alasan="${TULIS}" class="${tulis ? "pilih" : ""}">${ik("pensil")} Tulis sendiri</button></div>
     ${tulis ? `<input class="isian" id="isi-tutup-ket" maxlength="100" placeholder="Tulis alasannya" value="${lain ? esc(tutupPilih) : ""}" style="font-size:18px">` : ""}
-    <button class="tombol-penuh" id="tutup-sekarang" ${tutupPilih ? "" : "disabled"}>🔒 Tutup warung sekarang</button>`)
-  + `<h3>🛵 Layanan antar</h3>
+    <button class="tombol-penuh" id="tutup-sekarang" ${tutupPilih ? "" : "disabled"}>${ik("gembok")} Tutup warung sekarang</button>`)
+  + `<h3>${ik("motor")} Layanan antar</h3>
     <p class="sub">${SET.antar !== false ? "Antar sedang <b>BUKA</b>. Pembeli bisa minta diantar." : "Antar sedang <b>DITUTUP</b>. Pembeli cuma bisa ambil sendiri."}</p>
     <button class="tombol-penuh ${SET.antar !== false ? "putih" : "hijau"}" id="ubah-antar">${SET.antar !== false ? "Tutup antar" : "Buka antar lagi"}</button>`, "warung");
   const i = $("isi-tutup-ket"); if (i && !layarSentuh) i.focus();
 }
-async function bukaWarung(){ if (await simpanSetelan({tutup: false})) { kabar("🔓 Warung buka lagi"); if (sheetAktif === "warung") tutupSheet(); } }
+async function bukaWarung(){ if (await simpanSetelan({tutup: false})) { kabar("Warung buka lagi", false, "gembok-buka"); if (sheetAktif === "warung") tutupSheet(); } }
 
 /* ===== Uang laci (kas) ===== */
 let KAS = null, kasMode = null, kasNilai = 0, kasUntuk = "", kasNanti = sessionStorage.getItem("cakmul_kas_nanti") === hariIni();
@@ -555,9 +631,9 @@ function gambarPitaKas(){
 const LEMBAR = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
 const UNTUK = ["Beli es batu", "Beli gas", "Beli bahan", "Parkir / kebersihan", "Bayar galon"];
 const JUDUL_KAS = {
-  buka: ["🏪 Buka kas", "Hitung uang di laci sekarang (uang kembalian/modal), lalu masukkan jumlahnya."],
-  keluar: ["💸 Ambil uang laci", "Berapa uang yang diambil dari laci, dan untuk apa?"],
-  tutup: ["🔒 Tutup kas", "Hitung SEMUA uang di laci sekarang, lalu masukkan jumlahnya."]
+  buka: [`${ik("toko")} Buka kas`, "Hitung uang di laci sekarang (uang kembalian/modal), lalu masukkan jumlahnya."],
+  keluar: [`${ik("uang-keluar")} Ambil uang laci`, "Berapa uang yang diambil dari laci, dan untuk apa?"],
+  tutup: [`${ik("gembok")} Tutup kas`, "Hitung SEMUA uang di laci sekarang, lalu masukkan jumlahnya."]
 };
 function gambarKas(){
   if (kasMode){
@@ -570,18 +646,18 @@ function gambarKas(){
       ${kasMode === "keluar" ? `<h3>Untuk apa?</h3>
         <div class="cepat">${UNTUK.map(u => `<button data-untuk="${u}" class="${kasUntuk === u ? "pilih" : ""}">${u}</button>`).join("")}</div>
         <input class="isian" id="isi-untuk" maxlength="100" placeholder="atau tulis sendiri" value="${esc(UNTUK.includes(kasUntuk) ? "" : kasUntuk)}" style="font-size:18px">` : ""}
-      <button class="tombol-penuh ${kasMode === "keluar" ? "gelap" : "hijau"}" id="simpan-kas">✓ Simpan</button>
-      <button class="tombol-penuh putih" data-kas-mode="">← Kembali</button>`, "kas");
+      <button class="tombol-penuh ${kasMode === "keluar" ? "gelap" : "hijau"}" id="simpan-kas">${ik("centang")} Simpan</button>
+      <button class="tombol-penuh putih" data-kas-mode="">${ik("panah-kiri")} Kembali</button>`, "kas");
   }
-  if (!KAS) return bukaSheet(`<h2>💰 Uang laci</h2><p class="sub">Memuat…</p>`, "kas");
+  if (!KAS) return bukaSheet(`<h2>${ik("uang")} Uang laci</h2><p class="sub">Memuat…</p>`, "kas");
   const k = KAS, sudahBuka = k.buka !== null, sudahTutup = k.tutup !== null;
   const jenisNama = {buka: "Buka kas (modal)", keluar: "Ambil uang", tutup: "Tutup kas (hitung)"};
   let hasil = "";
   if (sudahTutup){
     const s = k.selisih, kelas = s === 0 ? "pas" : s < 0 ? "kurang" : "lebih";
-    const kalimat = s === 0 ? "✅ Pas! Uang di laci sama dengan catatan."
-      : s < 0 ? `❗ Uang KURANG ${rp(-s)}. Coba hitung ulang. Cek juga ada uang diambil yang belum dicatat.`
-      : `⚠️ Uang LEBIH ${rp(s)}. Mungkin ada pesanan tunai yang belum ditandai lunas.`;
+    const kalimat = s === 0 ? `${ik("centang-bulat")} Pas! Uang di laci sama dengan catatan.`
+      : s < 0 ? `${ik("peringatan")} Uang KURANG ${rp(-s)}. Coba hitung ulang. Cek juga ada uang diambil yang belum dicatat.`
+      : `${ik("peringatan")} Uang LEBIH ${rp(s)}. Mungkin ada pesanan tunai yang belum ditandai lunas.`;
     hasil = `<div class="hasil-kas ${kelas}">
       <div class="kas-tabel">
         <div><span>Seharusnya</span><span class="jumlah">${rp(k.seharusnya)}</span></div>
@@ -589,9 +665,9 @@ function gambarKas(){
         <div><span>Selisih</span><span class="jumlah">${s === 0 ? "Rp0" : (s > 0 ? "+" : "−") + rp(Math.abs(s))}</span></div>
       </div><p>${kalimat}</p></div>`;
   }
-  bukaSheet(`<h2>💰 Uang laci hari ini</h2>
+  bukaSheet(`<h2>${ik("uang")} Uang laci hari ini</h2>
     ${!sudahBuka ? `<div class="peringatan">Belum buka kas hari ini. Hitung uang di laci, lalu tekan <b>Buka kas</b>.</div>
-      <button class="tombol-penuh hijau" data-kas-mode="buka">🏪 Buka kas (isi modal)</button>` : `
+      <button class="tombol-penuh hijau" data-kas-mode="buka">${ik("toko")} Buka kas (isi modal)</button>` : `
       <div class="kas-tabel">
         <div><span>Modal awal</span><span class="jumlah">${rp(k.buka)}</span></div>
         <div><span>+ Uang tunai masuk</span><span class="jumlah">${rp(k.tunai)}</span></div>
@@ -600,8 +676,8 @@ function gambarKas(){
       </div>
       ${hasil}
       <div class="dua">
-        <button class="tombol-penuh gelap" data-kas-mode="keluar">💸 Ambil uang</button>
-        <button class="tombol-penuh" data-kas-mode="tutup">🔒 ${sudahTutup ? "Hitung ulang" : "Tutup kas"}</button>
+        <button class="tombol-penuh gelap" data-kas-mode="keluar">${ik("uang-keluar")} Ambil uang</button>
+        <button class="tombol-penuh" data-kas-mode="tutup">${ik("gembok")} ${sudahTutup ? "Hitung ulang" : "Tutup kas"}</button>
       </div>
       <p class="sub dengan-link" style="margin-top:10px"><span>QRIS dan GoFood/Grab/Shopee tidak masuk laci.</span><button class="link-kecil" data-kas-mode="buka">Ubah modal awal</button></p>`}
     ${k.catatan.length ? `<h3>Catatan hari ini</h3><ul class="catatan-kas">${k.catatan.slice().reverse().map(c =>
@@ -625,7 +701,7 @@ async function simpanKas(){
     const d = await r.json();
     if (!r.ok) return kabar(d.error || "Gagal menyimpan", true);
     KAS = d; kasMode = null; gambarPitaKas(); gambarKas();
-    kabar(mode === "buka" ? "✓ Kas dibuka. Selamat jualan!" : mode === "keluar" ? "✓ Uang keluar dicatat" : "✓ Uang laci sudah dihitung");
+    kabar(mode === "buka" ? "Kas dibuka. Selamat jualan!" : mode === "keluar" ? "Uang keluar dicatat" : "Uang laci sudah dihitung", false, "centang");
   } catch(e){ kabar("Gagal menyimpan. Coba lagi.", true); }
 }
 
@@ -633,20 +709,20 @@ async function simpanKas(){
 let STOK = [], formStok = null;
 const angkaStok = n => (Math.round(n * 100) / 100).toLocaleString("id-ID");
 async function bukaStok(){
-  bukaSheet(`<h2>📦 Stok bahan</h2><p class="sub">Memuat…</p>`, "stok");
+  bukaSheet(`<h2>${ik("kotak")} Stok bahan</h2><p class="sub">Memuat…</p>`, "stok");
   try {
     const r = await fetch("api/kasir/stok", {cache:"no-store", headers: kepalaPin()});
     if (r.status === 401){ tutupSheet(); return mintaPin(); }
     if (!r.ok) throw new Error();
     STOK = await r.json();
-  } catch(e){ return bukaSheet(`<h2>📦 Stok bahan</h2><p class="sub">Stok belum bisa dibuka. Cek internet, lalu coba lagi.</p><button class="tombol-penuh putih" data-buka="stok">Coba lagi</button>`, "stok"); }
+  } catch(e){ return bukaSheet(`<h2>${ik("kotak")} Stok bahan</h2><p class="sub">Stok belum bisa dibuka. Cek internet, lalu coba lagi.</p><button class="tombol-penuh putih" data-buka="stok">Coba lagi</button>`, "stok"); }
   gambarStok();
 }
 function gambarStok(pesan = ""){
   const tipis = STOK.filter(b => b.stok <= b.minimum).length;
-  bukaSheet(`<h2>📦 Stok bahan</h2>
+  bukaSheet(`<h2>${ik("kotak")} Stok bahan</h2>
     <p class="sub">${STOK.length ? `Stok berkurang sendiri dari pesanan. Tekan <b>+ Masuk</b> waktu barang datang. Tekan <b>Hitung</b> kalau jumlah asli beda.${tipis ? ` <b style="color:var(--merah)">${tipis} bahan hampir habis.</b>` : ""}` : "Belum ada bahan. Pemilik bisa menambah bahan di halaman Pemilik → Stok."}</p>
-    ${pesan ? `<p class="sub" style="color:var(--tinta);font-weight:800">✓ ${esc(pesan)}</p>` : ""}
+    ${pesan ? `<p class="sub" style="color:var(--tinta);font-weight:800">${ik("centang")} ${esc(pesan)}</p>` : ""}
     ${STOK.map(b => `
       <div class="stok-baris">
         <div class="nm">${esc(b.nama)}<small class="${b.stok <= b.minimum ? "tipis" : ""}">${angkaStok(b.stok)} ${esc(b.satuan)}${b.stok <= 0 ? " · HABIS" : b.stok <= b.minimum ? " · hampir habis" : ""}</small></div>
@@ -681,74 +757,85 @@ document.addEventListener("submit", async e => {
 /* ===== Bantuan ===== */
 function bukaBantuan(){
   localStorage.setItem("cakmul_bantuan", "1");
-  bukaSheet(`<h2>❓ Cara pakai papan kasir</h2>
+  bukaSheet(`<h2>${ik("tanya")} Cara pakai papan kasir</h2>
     <p class="sub">Ikuti urutan ini setiap hari.</p>
     <ol class="langkah-bantu">
-      <li><div class="ikon">💰</div><div><b>Buka kas</b><span>Pagi, hitung uang di laci. Tekan <b>Uang laci</b> di bawah → <b>Buka kas</b>.</span></div></li>
-      <li><div class="ikon">🔔</div><div><b>Terima pesanan</b><span>Pesanan baru bunyi "ting" dan muncul di <b>Baru</b>. Pembeli di warung: tekan <b>+ Catat pesanan langsung</b>.</span></div></li>
-      <li><div class="ikon">💵</div><div><b>Tandai bayar</b><span>Tunai: tekan <b>Terima tunai</b>. QRIS: cek uang masuk di HP, lalu tekan <b>QRIS masuk</b>. GoFood/Grab/Shopee sudah lunas.</span></div></li>
-      <li><div class="ikon">🍳</div><div><b>Buat</b><span>Tekan tombol merah <b>Mulai buat</b>. Kalau sudah jadi, tekan <b>Sudah siap</b>.</span></div></li>
-      <li><div class="ikon">👍</div><div><b>Selesai</b><span>Waktu pesanan sudah diambil/diantar, tekan <b>Sudah diambil</b>.</span></div></li>
-      <li><div class="ikon">🔒</div><div><b>Tutup kas</b><span>Malam, hitung semua uang di laci. Tekan <b>Uang laci</b> → <b>Tutup kas</b>.</span></div></li>
+      <li><div class="ikon">${ik("uang", 1)}</div><div><b>Buka kas</b><span>Pagi, hitung uang di laci. Tekan <b>Uang laci</b> di bawah → <b>Buka kas</b>.</span></div></li>
+      <li><div class="ikon">${ik("lonceng", 1)}</div><div><b>Terima pesanan</b><span>Pesanan baru bunyi "ting" dan muncul di <b>Baru</b>. Pembeli di warung: tekan <b>+ Catat pesanan langsung</b>.</span></div></li>
+      <li><div class="ikon">${ik("uang", 1)}</div><div><b>Tandai bayar</b><span>Tunai: tekan <b>Terima tunai</b>. QRIS: cek uang masuk di HP, lalu tekan <b>QRIS masuk</b>. GoFood/Grab/Shopee sudah lunas.</span></div></li>
+      <li><div class="ikon">${ik("masak", 1)}</div><div><b>Buat</b><span>Tekan tombol merah <b>Mulai buat</b>. Kalau sudah jadi, tekan <b>Sudah siap</b>.</span></div></li>
+      <li><div class="ikon">${ik("jempol", 1)}</div><div><b>Selesai</b><span>Waktu pesanan sudah diambil/diantar, tekan <b>Sudah diambil</b>.</span></div></li>
+      <li><div class="ikon">${ik("gembok", 1)}</div><div><b>Tutup kas</b><span>Malam, hitung semua uang di laci. Tekan <b>Uang laci</b> → <b>Tutup kas</b>.</span></div></li>
     </ol>
     <h3>Tombol lain</h3>
     <ol class="langkah-bantu tanpa-nomor">
-      <li><div class="ikon">🚫</div><div><b>Menu habis</b><span>Tandai menu yang habis supaya pembeli online tidak bisa pesan.</span></div></li>
-      <li><div class="ikon">🏪</div><div><b>Warung buka/tutup</b><span>Tutup sementara untuk pesanan online (libur, ramai, bahan habis). Buka antar / tutup antar.</span></div></li>
-      <li><div class="ikon">👤</div><div><b>Ganti kasir</b><span>Tekan nama kasir di atas, lalu orang berikutnya masukkan PIN sendiri.</span></div></li>
+      <li><div class="ikon">${ik("larang", 1)}</div><div><b>Menu habis</b><span>Tandai menu yang habis supaya pembeli online tidak bisa pesan.</span></div></li>
+      <li><div class="ikon">${ik("toko", 1)}</div><div><b>Warung buka/tutup</b><span>Tutup sementara untuk pesanan online (libur, ramai, bahan habis). Buka antar / tutup antar.</span></div></li>
+      <li><div class="ikon">${ik("orang", 1)}</div><div><b>Ganti kasir</b><span>Tekan nama kasir di atas, lalu orang berikutnya masukkan PIN sendiri.</span></div></li>
     </ol>
-    <button class="tombol-penuh hijau" data-tutup-sheet>Mengerti 👍</button>`, "bantuan");
+    <button class="tombol-penuh hijau" data-tutup-sheet>Mengerti ${ik("jempol")}</button>`, "bantuan");
 }
 
 /* ===== Kartu pesanan ===== */
 function kartu(p){
   const ojol = ojolStruk(p);
-  const alur = ojol ? LANJUT_OJOL : p.antar ? LANJUT_ANTAR : /dine/i.test(p.toko || "") ? LANJUT_DINE : LANJUT;
+  const alur = ojol ? LANJUT_OJOL : p.antar ? LANJUT_ANTAR : jenisPesanan(p).jenis === "Makan di sini" ? LANJUT_DINE : LANJUT;
   const [ke, teksKe] = alur[p.status];
   const tungguBayar = p.sumber === "online" && !p.lunas && p.status === "baru";   // online wajib bayar dulu
   const tombolBayar = (utama) => p.bayar === "tunai"
-    ? `<button class="bayar ${utama ? "utama" : ""}" data-terima="${p.id}">💵 Terima tunai ${rp(p.total)}</button>`
-    : `<button class="bayar ${utama ? "utama" : ""}" data-qris="${p.id}">📱 QRIS ${rp(p.total)} sudah masuk</button>`;
+    ? `<button class="bayar ${utama ? "utama" : ""}" data-terima="${p.id}">${ik("uang")} Terima tunai ${rp(p.total)}</button>`
+    : `<button class="bayar ${utama ? "utama" : ""}" data-qris="${p.id}">${ik("qris")} QRIS ${rp(p.total)} sudah masuk</button>`;
   const labelSumber = ojol ? `<span class="label l-${p.sumber}">${ojol}</span>`
-    : `<span class="label ${p.sumber === "online" ? "l-online" : "l-kasir"}">${p.sumber === "online" ? "🌐 Online" : "🏪 Di warung"}</span>`;
+    : `<span class="label ${p.sumber === "online" ? "l-online" : "l-kasir"}">${p.sumber === "online" ? `${ik("dunia")} Online` : `${ik("toko")} Di warung`}</span>`;
   const labelBayar = ojol ? `<span class="label l-lunas">Lewat aplikasi · Lunas</span>`
-    : `<span class="label ${p.lunas ? "l-lunas" : "l-belum"}">${p.bayar === "qris" ? "QRIS" : "Tunai"} · ${p.lunas ? "✓ Lunas" : "Belum bayar"}</span>`;
+    : `<span class="label ${p.lunas ? "l-lunas" : "l-belum"}">${p.bayar === "qris" ? "QRIS" : "Tunai"} · ${p.lunas ? `${ik("centang")} Lunas` : "Belum bayar"}</span>`;
   return `
-  <article class="kartu ${p._baru ? "baru-masuk" : ""} ${ojol ? "ojol o-" + p.sumber : ""}">
+  <article data-kunci="${p.id}:${p.status}" class="kartu ${p._baru ? "baru-masuk" : ""} ${ojol ? "ojol o-" + p.sumber : ""}">
     <div class="atas"><span class="nomor">#${p.nomor}</span><span class="nama">${esc(p.nama) || "Tanpa nama"}</span><span class="jam">${jamDari(p.waktu)}</span></div>
     <div class="no-struk">No. struk ${noStruk(p)}</div>
     <div class="label-baris">${labelSumber}${labelJenis(p)}${labelBayar}</div>
-    ${p.kasir ? `<div class="oleh">👤 Dicatat: ${esc(p.kasir)}</div>` : ""}
-    ${p.wa ? `<div class="wa-pembeli">📱 <a href="https://wa.me/${esc(p.wa)}" target="_blank" rel="noopener">${esc(String(p.wa).replace(/^62/, "0"))}</a></div>` : ""}
+    ${p.kasir ? `<div class="oleh">${ik("orang")} Dicatat: ${esc(p.kasir)}</div>` : ""}
+    ${p.wa ? `<div class="wa-pembeli">${ik("hp")} <a href="https://wa.me/${esc(p.wa)}" target="_blank" rel="noopener">${esc(waStrip(p.wa))}</a></div>` : ""}
     <ul class="isi">${p.isi.map(x => `<li><b>${x.n}×</b> ${esc(x.nama)}${x.ket ? `<em>${esc(x.ket)}</em>` : ""}</li>`).join("")}</ul>
-    ${p.antar ? `<div class="alamat-antar">📍 ${esc(p.alamat)}${p.jarak != null ? ` · ± ${String(Math.round(p.jarak*10)/10).replace(".", ",")} km` : ""}${p.lat != null ? `<br><a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Buka di Google Maps →</a>` : ""}</div>` : ""}
-    ${p.catatan ? `<div class="catatan">📝 ${esc(p.catatan)}</div>` : ""}
+    ${p.antar ? `<div class="alamat-antar">${ik("lokasi")} ${esc(p.alamat)}${p.jarak != null ? ` · ± ${String(Math.round(p.jarak*10)/10).replace(".", ",")} km` : ""}${p.lat != null ? `<br><a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Buka di Google Maps →</a>` : ""}</div>` : ""}
+    ${p.catatan ? `<div class="catatan">${ik("catatan")} ${esc(p.catatan)}</div>` : ""}
     ${p.diskon ? `<div class="rincian"><span>Subtotal</span><span>${rp(p.total + p.diskon)}</span></div>
-      <div class="rincian potong"><span>🏷️ ${esc(p.promo || "Diskon")}</span><span>−${rp(p.diskon)}</span></div>` : ""}
+      <div class="rincian potong"><span>${ik("label")} ${esc(p.promo || "Diskon")}</span><span>−${rp(p.diskon)}</span></div>` : ""}
     <div class="total"><span>Total</span><span>${rp(p.total)}</span></div>
     ${p.uang ? `<div class="uang-tunai"><span>Uang ${rp(p.uang)}</span><span>Kembali <b>${rp(Math.max(0, p.uang - p.total))}</b></span></div>` : ""}
     ${tungguBayar ? `<div class="langkah">Pesanan online: terima bayar dulu, baru dibuat.</div>` : ""}
     <div class="tombol">
       ${tungguBayar ? tombolBayar(true) : `<button class="utama" data-id="${p.id}" data-status="${ke}">${teksKe}</button>${p.lunas ? "" : tombolBayar(false)}`}
-      <button class="cetak" data-cetak="${p.id}">🖨️ Cetak struk</button>
-      ${ojol ? "" : `<button class="struk" data-struk="${p.id}">🧾 Struk WA</button>`}
-      ${p.lunas && !ojol ? `<button data-batal-lunas="${p.id}">↩️ Belum bayar</button>` : ""}
-      <button class="batal" data-batal="${p.id}">✕ Batalkan</button>
+      <button class="cetak" data-cetak="${p.id}">${ik("cetak")} Cetak struk</button>
+      ${ojol ? "" : `<button class="struk" data-struk="${p.id}">${ik("struk")} Struk WA</button>`}
+      ${p.lunas && !ojol ? `<button data-batal-lunas="${p.id}">${ik("balik")} Belum bayar</button>` : ""}
+      <button class="batal" data-batal="${p.id}">${ik("silang", 1)} Batalkan</button>
     </div>
+    ${MUNDUR[p.status] ? `<button class="mundur" data-mundur="${p.id}">${ik("balik", 1)} Salah tekan? Kembalikan ke ${MUNDUR[p.status][1]}</button>` : ""}
   </article>`;
 }
 
 /* Papan dimuat ulang tiap 3 detik: ganti isi hanya kalau memang berubah, supaya tombol yang sedang ditekan tidak "hilang" dan layar tidak berkedip */
 function isiKalauBeda(el, html){ if (el._html !== html){ el._html = html; el.innerHTML = html; } }
+let terlihat = null;   // kunci kartu (id:tahap) yang sudah pernah digambar
 function gambar(){
   for (const s of ["baru","proses","siap"]){
     const isi = data.filter(p => p.status === s);
     isiKalauBeda($("k-" + s), isi.length ? isi.map(kartu).join("") : `<div class="kosong">${s === "baru" ? "Belum ada pesanan baru" : "Kosong"}</div>`);
-    $("j-" + s).textContent = $("h-" + s).textContent = isi.length;
+    for (const e of [$("j-" + s), $("h-" + s)]){
+      if (e.textContent !== String(isi.length)){ const naik = isi.length > +e.textContent; e.textContent = isi.length; if (naik && terlihat){ e.classList.remove("lonjak"); void e.offsetWidth; e.classList.add("lonjak"); } }
+    }
   }
+  // kartu yang baru muncul di sebuah kolom (pesanan baru atau pindah tahap) masuk dengan gerak halus, sekali saja
+  const kini = new Set(); let urut = 0;
+  document.querySelectorAll("[data-kunci]").forEach(e => {
+    kini.add(e.dataset.kunci);
+    if (!terlihat || !terlihat.has(e.dataset.kunci)){ if (!e.classList.contains("masuk")){ e.style.setProperty("--urut", Math.min(urut++, 5)); e.classList.add("masuk"); } }
+  });
+  terlihat = kini;
   const lewat = data.filter(p => p.status === "selesai" || p.status === "batal");
   isiKalauBeda($("k-riwayat"), lewat.length ? `<table><tr><th>#</th><th>Jam</th><th>Nama</th><th>Bayar</th><th>Total</th><th>Status</th></tr>${
-    lewat.slice().reverse().map(p => `<tr><td>${p.nomor}</td><td>${jamDari(p.waktu)}</td><td>${esc(p.nama) || "Tanpa nama"}</td><td>${teksBayar(p)}${p.lunas ? "" : " (belum bayar)"}</td><td>${rp(p.total)}</td><td>${p.status === "batal" ? "Batal" : "Selesai"}</td></tr>`).join("")}</table>`
+    lewat.slice().reverse().map(p => `<tr${p.status === "selesai" ? ` class="ada-aksi"` : ""}><td>${p.nomor}</td><td>${jamDari(p.waktu)}</td><td>${esc(p.nama) || "Tanpa nama"}</td><td>${teksBayar(p)}${p.lunas ? "" : " (belum bayar)"}</td><td>${rp(p.total)}</td><td>${p.status === "batal" ? "Batal" : "Selesai"}</td></tr>${p.status === "selesai" ? `<tr><td class="aksi" colspan="6"><div class="aksi-baris"><button data-struk-lagi="${p.id}">${ik("struk")} Struk</button><button class="mundur-kecil" data-mundur="${p.id}">${ik("balik", 1)} Salah tekan? Kembalikan</button></div></td></tr>` : ""}`).join("")}</table>`
     : `<div class="kosong">Belum ada</div>`);
   const sah = data.filter(p => p.status !== "batal");
   const lunas = sah.filter(p => p.lunas);
@@ -773,7 +860,7 @@ async function muat(){
     const masuk = kenal ? baru.filter(p => !kenal.has(p.id)) : [];
     const sebelumnya = new Map(data.map(p => [p.id, p._baru]));
     baru.forEach(p => { if (sebelumnya.get(p.id)) p._baru = true; });
-    masuk.forEach(p => { p._baru = true; notifBaru(p); });
+    masuk.forEach(p => { p._baru = true; if (!(window.nomorSendiri && window.nomorSendiri.has(p.nomor))) notifBaru(p); });   // pesanan yang baru dicatat kasir ini sendiri: tanpa bunyi/notif
     kenal = new Set(baru.map(p => p.id));
     data = baru;
     gambar();
@@ -819,7 +906,7 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.tutupSheet !== undefined) return tutupSheet();
   if (b.dataset.notif){ b.remove(); return; }
-  if (b.id === "suara"){ suara = !suara; localStorage.setItem("cakmul_suara", suara ? "1" : "0"); gambarSuara(); if (suara) ting(); kabar(suara ? "🔔 Bunyi nyala" : "🔕 Bunyi mati"); return; }
+  if (b.id === "suara"){ suara = !suara; localStorage.setItem("cakmul_suara", suara ? "1" : "0"); gambarSuara(); if (suara) ting(); kabar(suara ? "Bunyi nyala" : "Bunyi mati", false, suara ? "lonceng" : "lonceng-mati"); return; }
   if (b.id === "tombol-bantuan") return bukaBantuan();
   if (b.id === "nama-kasir"){
     /* papan belum dikunci PIN: jangan tampilkan layar PIN yang tidak ada PIN-nya */
@@ -839,26 +926,26 @@ document.addEventListener("click", async e => {
     const kode = b.dataset.habis, set = new Set(SET.habis || []);
     set.has(kode) ? set.delete(kode) : set.add(kode);
     SET.habis = [...set]; gambarHabis();
-    if (await simpanSetelan({habis: SET.habis})) kabar(set.has(kode) ? `❌ ${namaMenu(kode)} HABIS` : `✓ ${namaMenu(kode)} ada lagi`);
+    if (await simpanSetelan({habis: SET.habis})) kabar(set.has(kode) ? `${namaMenu(kode)} HABIS` : `${namaMenu(kode)} ada lagi`, false, set.has(kode) ? "silang" : "centang");
     return;
   }
   if (b.dataset.habisSemua !== undefined){
     if (!(await tanya({judul: "Semua menu ada lagi?", teks: "Semua tanda habis dihapus.", ya: "Ya", tidak: "Tidak"}))) return;
-    if (await simpanSetelan({habis: []})) kabar("✓ Semua menu ada lagi");
+    if (await simpanSetelan({habis: []})) kabar("Semua menu ada lagi", false, "centang");
     return;
   }
   /* buka / tutup warung, antar */
   if (b.dataset.alasan !== undefined){ tutupPilih = b.dataset.alasan; return gambarWarung(); }
   if (b.id === "tutup-sekarang"){
     const ket = tutupPilih === TULIS ? "" : tutupPilih.trim();
-    if (await simpanSetelan({tutup: true, tutup_ket: ket})){ tutupSheet(); kabar("🔒 Warung ditutup untuk pesanan online"); }
+    if (await simpanSetelan({tutup: true, tutup_ket: ket})){ tutupSheet(); kabar("Warung ditutup untuk pesanan online", false, "gembok"); }
     return;
   }
   if (b.id === "buka-lagi" || b.id === "buka-lagi-2") return bukaWarung();
   if (b.id === "ubah-antar" || b.id === "antar-buka"){
     const jadi = SET.antar === false;
     if (!jadi && !(await tanya({judul: "Tutup antar?", teks: "Pembeli cuma bisa pilih ambil sendiri sampai dibuka lagi.", ya: "Tutup antar", tidak: "Jangan", bahaya: true}))) return;
-    if (await simpanSetelan({antar: jadi})) kabar(jadi ? "🛵 Antar dibuka lagi" : "Antar ditutup");
+    if (await simpanSetelan({antar: jadi})) kabar(jadi ? "Antar dibuka lagi" : "Antar ditutup", false, jadi ? "motor" : "");
     return;
   }
   /* uang laci */
@@ -881,15 +968,15 @@ document.addEventListener("click", async e => {
     const p = data.find(x => x.id == id);
     if (!p || !p.lunas){ b.disabled = false; return; }   // gagal tersimpan: jendela tetap terbuka supaya bisa dicoba lagi
     tutupSheet();
-    if (await tanya({judul: `Kembalian ${rp(Math.max(0, uang - p.total))}`, teks: "Sudah lunas. Cetak struk sekarang?", ya: "🖨️ Cetak", tidak: "Tidak usah"})) cetakStruk(p);
+    if (await tanya({judul: `Kembalian ${rp(Math.max(0, uang - p.total))}`, teks: "Sudah lunas. Cetak struk sekarang?", ya: `${ik("cetak")} Cetak`, tidak: "Tidak usah"})) cetakStruk(p);
     return;
   }
   if (b.dataset.qris){
     const p = data.find(x => x.id == b.dataset.qris); if (!p) return;
-    if (!(await tanya({judul: `QRIS ${rp(p.total)} sudah masuk?`, teks: "Cek dulu uangnya sudah masuk di HP/aplikasi.", ya: "✓ Sudah masuk", tidak: "Belum"}))) return;
+    if (!(await tanya({judul: `QRIS ${rp(p.total)} sudah masuk?`, teks: "Cek dulu uangnya sudah masuk di HP/aplikasi.", ya: `${ik("centang", 1)} Sudah masuk`, tidak: "Belum"}))) return;
     await ubah(p.id, {lunas: true});
     const q = data.find(x => x.id == p.id);
-    if (q && q.toko && await tanya({judul: "Cetak struk?", teks: "Untuk pembeli di warung.", ya: "🖨️ Cetak", tidak: "Tidak usah"})) cetakStruk(q);
+    if (q && q.toko && await tanya({judul: "Cetak struk?", teks: "Untuk pembeli di warung.", ya: `${ik("cetak")} Cetak`, tidak: "Tidak usah"})) cetakStruk(q);
     return;
   }
   if (b.dataset.batalLunas){
@@ -899,10 +986,32 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.batal){
     const p = data.find(x => x.id == b.dataset.batal); if (!p) return;
-    if (!(await tanya({judul: `Batalkan pesanan #${p.nomor}?`, teks: `${esc(p.nama) || "Tanpa nama"} · ${rp(p.total)}. Pesanan pindah ke daftar batal.`, ya: "Ya, batalkan", tidak: "Jangan", bahaya: true}))) return;
+    const siapa = `${esc(p.nama) || "Tanpa nama"} · ${rp(p.total)}.`, ojol = ojolStruk(p);
+    /* sudah lunas: ingatkan uangnya harus dikembalikan */
+    const pesan = !p.lunas ? {judul: `Batalkan pesanan #${p.nomor}?`, teks: `${siapa} Pesanan pindah ke daftar batal.`, ya: "Ya, batalkan"}
+      : ojol ? {judul: `Batalkan pesanan #${p.nomor} yang SUDAH DIBAYAR?`, teks: `${siapa}<br><b>Pesanan ini sudah dibayar lewat ${ojol} ${rp(p.total)}.</b> Batalkan juga di aplikasi ${ojol} supaya uang pembeli dikembalikan, lalu tekan Batalkan.`, ya: "Batalkan"}
+      : p.bayar === "qris" ? {judul: `Batalkan pesanan #${p.nomor} yang SUDAH DIBAYAR?`, teks: `${siapa}<br><b>Pesanan ini sudah dibayar lewat QRIS ${rp(p.total)}.</b> Uangnya perlu dikembalikan ke pembeli (transfer balik), lalu tekan Batalkan.`, ya: "Batalkan"}
+      : {judul: `Batalkan pesanan #${p.nomor} yang SUDAH DIBAYAR?`, teks: `${siapa}<br><b>Pesanan ini sudah dibayar tunai ${rp(p.total)}.</b> Kembalikan uangnya ke pembeli, lalu tekan Batalkan.`, ya: "Batalkan"};
+    if (!(await tanya({...pesan, tidak: "Jangan", bahaya: true}))) return;
     return ubah(p.id, {status: "batal"});
   }
-  if (b.dataset.cetak){ const p = data.find(x => x.id == b.dataset.cetak); if (p) cetakStruk(p); return; }
+  if (b.dataset.mundur){   // salah tekan: mundur satu langkah, tanda bayar tidak disentuh
+    const p = data.find(x => x.id == b.dataset.mundur); if (!p || !MUNDUR[p.status]) return;
+    const [ke, namaKe] = MUNDUR[p.status];
+    if (!(await tanya({judul: `Kembalikan pesanan #${p.nomor} ke ${namaKe}?`, teks: `${esc(p.nama) || "Tanpa nama"} · ${rp(p.total)}.<br>Pakai ini kalau tadi salah tekan. Pesanan pindah lagi ke daftar <b>${namaKe}</b>. Tanda bayarnya tidak berubah.`, ya: "Ya, kembalikan", tidak: "Jangan"}))) return;
+    b.disabled = true; await ubah(p.id, {status: ke}); b.disabled = false;
+    const q = data.find(x => x.id == p.id);
+    if (q && q.status === ke) kabar(`Pesanan #${p.nomor} kembali ke ${namaKe}`, false, "balik");
+    return;
+  }
+  if (b.dataset.strukLagi){   // cetak ulang struk pesanan yang sudah selesai
+    const p = data.find(x => x.id == b.dataset.strukLagi); if (!p) return;
+    bukaSheet(`<h2>${ik("struk")} Struk pesanan #${p.nomor}</h2><p class="sub">${esc(p.nama) || "Tanpa nama"} · ${rp(p.total)} · No. struk ${noStruk(p)}</p>
+      <button class="tombol-penuh gelap" data-cetak="${p.id}">${ik("cetak")} Cetak struk</button>
+      ${ojolStruk(p) ? "" : `<button class="tombol-penuh putih" data-struk="${p.id}">${ik("struk")} Kirim struk lewat WA</button>`}`, "struk");
+    return;
+  }
+  if (b.dataset.cetak){ const p = data.find(x => x.id == b.dataset.cetak); if (sheetAktif === "struk") tutupSheet(); if (p) cetakStruk(p); return; }
   if (b.dataset.struk){  // pilih kontak pembeli di WhatsApp
     const p = data.find(x => x.id == b.dataset.struk);
     if (p) window.open(`https://wa.me/${p.wa || ""}?text=` + encodeURIComponent(teksStruk(p)), "_blank");
@@ -943,6 +1052,37 @@ const SIAP_MUAT_ULANG = () => !$("sheet").classList.contains("tampil") && !$("ku
 })();
 
 setInterval(() => { if (!$("kunci").classList.contains("tampil")) muat(); }, 3000);
+</script>
+<div id="pilih-menu" role="dialog" aria-label="Pilih menu"><iframe id="bingkai-menu" title="Pilih menu untuk pesanan baru"></iframe></div>
+<script>
+/* Pilih menu dibuka di dalam papan kasir: papan tetap jalan di belakang (bunyi & pesanan baru tetap masuk),
+   dan membukanya langsung, tanpa pindah halaman. Halaman menu disiapkan diam-diam setelah papan tampil. */
+(function(){
+  const kotak = document.getElementById("pilih-menu"), bingkai = document.getElementById("bingkai-menu");
+  const alamat = "index.html?mode=kasir&tanam=1" + (window.VERSI_WEB ? "&v=" + window.VERSI_WEB : "");
+  const siapkan = () => { if (!bingkai.getAttribute("src")) bingkai.src = alamat; };
+  function bukaMenu(){
+    siapkan(); kotak.classList.add("tampil"); document.documentElement.classList.add("pilih-menu-buka");
+    try { bingkai.contentWindow.cekSetelan && bingkai.contentWindow.cekSetelan(); } catch(e){}   // menu habis / tutup ikut yang terbaru
+    try { history.pushState({pilihMenu: true}, ""); } catch(e){}                                  // tombol "kembali" di HP/tablet = tutup, bukan keluar
+    bingkai.focus();
+  }
+  function tutupMenu(dariRiwayat){
+    if (!kotak.classList.contains("tampil")) return;
+    kotak.classList.remove("tampil"); document.documentElement.classList.remove("pilih-menu-buka");
+    if (!dariRiwayat && history.state && history.state.pilihMenu) history.back();
+  }
+  document.getElementById("buka-menu").addEventListener("click", e => { e.preventDefault(); bukaMenu(); });
+  addEventListener("popstate", () => tutupMenu(true));
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || !e.data.cakmul) return;
+    if (e.data.cakmul === "dicatat"){ (window.nomorSendiri = window.nomorSendiri || new Set()).add(e.data.nomor); muat(); }
+    if (e.data.cakmul === "tutup") tutupMenu();
+    if (e.data.cakmul === "tersimpan"){ tutupMenu(); muat(); }      // kembali ke papan: kartu pesanan baru langsung kelihatan
+    if (e.data.cakmul === "pin"){ tutupMenu(); muat(); }            // PIN berubah: papan yang minta PIN lagi
+  });
+  setTimeout(siapkan, 1500);
+})();
 </script>
 </body>
 </html>

@@ -6,8 +6,9 @@ const WARUNG = {
   logo: "",                     // nanti diisi file logo, mis. "logo cak mul.png" (kosong = pakai tulisan)
   wa: "6289503664949",          // nomor WA admin, pakai 62 di depan (0895-0366-4949)
   alamat: "Dekat Klinik Bahar Medika, Jl. Pitara Depan Perumahan Graha Citra Pitara, Rangkapan Jaya, Kec. Pancoran Mas, Kota Depok, Jawa Barat 16436",
-  telp: "0895-0366-4949",       // nomor telepon warung (dicetak di struk)
-  peta: "https://maps.google.com/?q=Jakarta",
+  telp: "0895-0366-4949",       // nomor WA warung (dicetak di struk)
+  peta: "https://maps.google.com/?cid=13165807393206079148",   // Nasi Bebek Madura Mul Pitara di Google Maps
+  alamatStruk: "Jl. Pitara, depan Perum Graha Citra Pitara, Depok",   // alamat pendek untuk struk kertas
   buka: 11, tutup: 23,          // jam buka dan tutup
   // Isi kode QRIS dari stand (dibaca dari fotonya). Web menambahkan nominal total otomatis.
   // Kosongkan ("") kalau belum mau terima QRIS.
@@ -15,7 +16,7 @@ const WARUNG = {
   namaQris: "NASI BEBEK MUL",             // nama yang muncul di aplikasi pembeli saat scan
   // Antar gratis: jarak maksimal (km, garis lurus dari warung) dan minimal belanja.
   // lat/lng = titik warung di Google Maps (tekan lama di peta → angka seperti -6.40, 106.81). null = jarak dicek kasir.
-  antar: {aktif: true, maksKm: 2, minimal: 50000, estimasi: "30 menit – 1 jam", lat: null, lng: null},  // estimasi sampai, dihitung dari pembayaran
+  antar: {aktif: true, maksKm: 2, minimal: 50000, estimasi: "30 menit – 1 jam", lat: -6.4103861, lng: 106.8004141},  // estimasi sampai, dihitung dari pembayaran
   // Info pesanan jumlah banyak (acara, kantor, hajatan): lewat WA, paling lambat H-berapa.
   pesananBanyak: {aktif: true, hMin: 3}
 };
@@ -27,7 +28,7 @@ const KATEGORI = [
 ];
 // Sesuai menu asli Cak Mul (desain/menu asli Cak Mul.jpg).
 // ket = keterangan singkat di bawah nama (SEMENTARA, dibuat dari nama menu; ganti sesuai Cak Mul).
-// laris:true = diberi tanda jempol "Best Seller".
+// laris:true = diberi tanda jempol "Paling laris".
 // foto: nanti diisi nama file foto, mis. foto:"foto/P1.jpg" (kosong = gambar siluet)
 const MENU = [
   {no:"P1",  nama:"Nasi Bebek Bumbu Hitam Sedang", harga:23000, ket:"Nasi putih + bebek bumbu hitam + sambel merah, porsi sedang", foto:"foto/P1.jpg"},

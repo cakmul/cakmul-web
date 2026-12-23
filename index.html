@@ -81,7 +81,7 @@
   .atur-kecil button{width:48px;height:48px;border-radius:12px;border:2px solid var(--garis);background:#fff;
     font-size:26px;font-weight:700;line-height:1;color:var(--tinta)}
   .atur-kecil button.tambah{background:var(--merah);border-color:var(--merah);color:#fff}
-  .atur-kecil button.lebar{width:auto;padding:0 18px;font-size:18px;font-weight:800}
+  .atur-kecil button.lebar{width:auto;padding:0 18px;font-size:18px;font-weight:800;white-space:nowrap;flex-shrink:0}
   .atur-kecil span{min-width:22px;font-size:20px;text-align:center;font-weight:800}
 
   .info{margin-top:36px;padding-top:20px;border-top:1px solid var(--garis);color:var(--abu);font-size:var(--f-kecil)}
@@ -140,12 +140,20 @@
     font:inherit;color:var(--tinta);text-align:left}
   .pilih-cara b{display:block;font-size:var(--f-isi)}
   .pilih-cara small{display:block;font-size:var(--f-kecil);color:var(--abu);margin-top:1px}
-  .cara-ikon{font-size:24px;line-height:1}
+  .cara-ikon{font-size:24px;line-height:1;display:flex}
+  /* Ikon siluet: lubang di dalam ikon ikut warna latar tempatnya */
+  .pilih-cara button.aktif, .pilih-dua button.aktif, .pilih-sumber button.aktif, .pemberitahuan{--lubang-ikon:#fdeceb}
+  .pilih-cara button.lewat:disabled{--lubang-ikon:#f1efeb}
+  .pita-promo, .tidak-batal{--lubang-ikon:var(--kuning)}
+  .hint-promo{--lubang-ikon:#fff6d6}
+  .terkirim{--lubang-ikon:var(--kertas)}
   .cara-titik{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--garis)}
   .pilih-cara button.aktif{border-color:var(--merah);background:#fdeceb}
   .pilih-cara button.aktif b{color:var(--merah)}
   .pilih-cara button.aktif .cara-titik{border:6px solid var(--merah)}
   .pilih-cara button:disabled{opacity:.5}
+  .pilih-cara button.lewat:disabled{opacity:1;background:#f1efeb;border-style:dashed;color:var(--abu)}
+  .pilih-cara button.lewat .cara-ikon{filter:grayscale(1);opacity:.55}
   .pilih-tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .pilih-tiga button{padding:11px 4px;border:2px solid var(--garis);border-radius:12px;background:#fff;font:inherit;font-weight:800;color:var(--tinta);font-size:var(--f-kecil)}
   .pilih-tiga button.aktif{border-color:var(--merah);color:var(--merah);background:#fdeceb}
@@ -333,53 +341,105 @@
     .tirai{align-items:center}
     .lembar{border-radius:20px}
   }
-  /* ===== Layar pembuka (video piring jatuh) ===== */
-  #intro{position:fixed;inset:0;z-index:999;background:#19532B;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease}
-  #intro[hidden]{display:none}
-  #intro.tutup{opacity:0;pointer-events:none}
-  #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
-  #intro.main video{opacity:1}
-  #intro .intro-logo{position:relative;width:min(62vw,300px);height:auto;opacity:1;transform:scale(1);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
-  #intro.main .intro-logo{opacity:0;transform:scale(.8)}
-  #intro.akhir .intro-logo{opacity:1;transform:scale(1)}
-  #intro.akhir video{filter:brightness(.55);transition:filter .4s ease,opacity .3s ease}
-  #intro-lewati{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;min-height:48px;padding:0 18px;border:0;border-radius:999px;
-    background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  html.intro-aktif,html.intro-aktif body{overflow:hidden}
+  /* ===== Layar sambutan (foto + satu tombol), muncul sekali tiap kunjungan ===== */
+  #sambut{position:fixed;inset:0;z-index:999;background:var(--tinta);color:#fff;display:flex;flex-direction:column;overflow:hidden;
+    transition:transform .5s cubic-bezier(.7,0,.3,1),opacity .5s ease}
+  #sambut[hidden]{display:none}
+  #sambut.tutup{transform:translateY(-100%);opacity:.6;pointer-events:none}
+  .sambut-foto{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+  .sambut-foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .sambut-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,83,43,0) 45%,rgba(25,83,43,.75) 82%,var(--tinta) 100%)}
+  .sambut-isi{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;
+    margin-top:-64px;padding:0 22px calc(22px + env(safe-area-inset-bottom))}
+  .sambut-logo{width:min(46vw,190px);height:auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.45))}
+  .sambut-judul{margin:2px 0 0;font-size:28px;line-height:1.15;font-weight:900}
+  .sambut-sub{margin:0;font-size:17px;opacity:.9}
+  .sambut-status{margin:6px 0 4px;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.14);font-size:16px;font-weight:800}
+  .sambut-status i{width:11px;height:11px;border-radius:50%;background:var(--kiwi);flex:none}
+  .sambut-status.tutup i{background:var(--wortel)}
+  #sambut-masuk{width:100%;max-width:420px;min-height:62px;margin-top:6px;border:0;border-radius:18px;background:var(--kuning);color:var(--kiwi-tulisan);
+    font:inherit;font-size:21px;font-weight:900;cursor:pointer;transition:transform .12s ease}
+  #sambut-masuk:active{transform:scale(.97)}
+  .sambut-tautan{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .sambut-tautan a{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);
+    color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+  html.sambut-aktif,html.sambut-aktif body{overflow:hidden}
+  @media (max-height:640px){ .sambut-logo{width:min(34vw,130px)} .sambut-judul{font-size:24px} .sambut-isi{gap:5px} }
+  @media (min-width:761px) and (orientation:landscape){
+    #sambut{flex-direction:row-reverse}
+    .sambut-foto{flex:1 1 52%}
+    .sambut-foto::after{background:linear-gradient(90deg,var(--tinta) 0,rgba(25,83,43,0) 30%)}
+    .sambut-isi{flex:1 1 48%;justify-content:center;margin:0;padding:32px;gap:12px}
+    .sambut-logo{width:min(24vw,280px)} .sambut-judul{font-size:40px} .sambut-sub{font-size:20px}
+  }
+  /* ===== Gerak halus (dimatikan otomatis kalau HP diatur "kurangi gerakan") ===== */
+  @media (prefers-reduced-motion:no-preference){
+    .sambut-foto img{animation:sambut-zoom 9s ease-out both}
+    .sambut-isi > *{animation:naik-halus .6s cubic-bezier(.2,.8,.2,1) both}
+    .sambut-isi > :nth-child(1){animation:logo-pop .7s cubic-bezier(.2,.9,.3,1.25) .15s both}
+    .sambut-isi > :nth-child(2){animation-delay:.35s} .sambut-isi > :nth-child(3){animation-delay:.45s}
+    .sambut-isi > :nth-child(4){animation-delay:.55s} .sambut-isi > :nth-child(5){animation-delay:.7s}
+    .sambut-isi > :nth-child(6){animation-delay:.85s}
+    #sambut-masuk{animation:naik-halus .6s cubic-bezier(.2,.8,.2,1) .7s both, denyut 2.2s ease-out 1.6s infinite}
+    .sambut-status:not(.tutup) i, .titik:not(.tutup){animation:titik-hidup 2s ease-out infinite}
+    #daftar.masuk .kartu{animation:naik-halus .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--urut,0) * 45ms)}
+    .kartu .tambah, .bar button, .bawah button, .samping button, .lembar button:not(.hapus), header a, header button{transition:transform .12s ease, background-color .15s, border-color .15s}
+    .kartu .tambah:active, .bar button:active, .bawah button:active, .samping button:active, .lembar button:not(.hapus):active, header a:active, header button:active{transform:scale(.96)}
+    .tirai{transition:opacity .25s ease}
+    .lembar{transform:translateY(44px);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+    .lonjak{animation:lonjak .38s cubic-bezier(.3,1.6,.5,1)}
+  }
+  @keyframes sambut-zoom{from{transform:scale(1.14)}to{transform:scale(1)}}
+  @keyframes naik-halus{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes logo-pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+  @keyframes denyut{0%{box-shadow:0 0 0 0 rgba(255,202,38,.55)}70%,100%{box-shadow:0 0 0 16px rgba(255,202,38,0)}}
+  @keyframes titik-hidup{0%{box-shadow:0 0 0 0 rgba(154,188,4,.6)}70%,100%{box-shadow:0 0 0 7px rgba(154,188,4,0)}}
+  @keyframes lonjak{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+  /* ===== Warna diredam: merah hanya untuk yang ditekan (tombol Pesan, Cek pesanan) ===== */
+  .kartu .harga, .lembar .harga-besar{color:var(--tinta)}
+  .samping .warna{background:var(--tinta) !important}
+  .samping button.aktif{border-color:var(--tinta)}
+  .langkah li{padding:6px 2px;font-size:15px}
+  .langkah li b{width:24px;height:24px;font-size:14px}
+  .langkah li.aktif{border-color:var(--tinta)}
+  .langkah li.aktif b, .langkah li.lewat b{background:var(--tinta);color:#fff}
+  .info-banyak{margin:24px 0 0;background:var(--kertas);border:1.5px solid var(--garis)}
+  .bantuan{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff}
+  .laris{background:var(--tinta);box-shadow:none}
+  .laris-teks{color:var(--abu)}
+  .cari .kaca{display:flex;opacity:.55}
+  .cari .kaca svg{width:20px;height:20px}
+  .info a{color:var(--tinta)}
 </style>
 </head>
 <body>
-<div id="intro" hidden>
-  <video id="intro-vid" muted playsinline preload="auto" aria-hidden="true"></video>
-  <img class="intro-logo" src="logo.svg" alt="Cak Mul" width="300" height="224">
-  <button id="intro-lewati" type="button">Lewati →</button>
+<div id="sambut" hidden>
+  <div class="sambut-foto"><img src="foto/P2.jpg" alt="Nasi bebek bumbu hitam Cak Mul" width="800" height="800"></div>
+  <div class="sambut-isi">
+    <img class="sambut-logo" src="logo.svg" alt="Cak Mul" width="300" height="224">
+    <p class="sambut-judul">Nasi Bebek Madura</p>
+    <p class="sambut-sub">Jl. Pitara, Depok</p>
+    <p class="sambut-status" id="sambut-status"><i></i><span>Buka setiap hari</span></p>
+    <button id="sambut-masuk" type="button">Lihat menu &amp; pesan</button>
+    <div class="sambut-tautan"><a id="sambut-peta" href="#" target="_blank" rel="noopener">Lokasi warung</a><a id="sambut-wa" href="#" target="_blank" rel="noopener">Chat WA</a></div>
+  </div>
 </div>
 <script>
-/* Layar pembuka: video ±5 detik, lalu logo, lalu masuk menu. Muncul tiap web dibuka (bukan saat halaman
-   muat ulang sendiri), tidak muncul di mode kasir. Kalau video gagal dimuat, langsung masuk menu. */
+/* Layar sambutan: foto + satu tombol. Muncul sekali tiap kunjungan (tidak muncul lagi saat halaman muat ulang
+   atau kembali dari keranjang), dan tidak muncul di mode kasir. */
 (function(){
-  var VIDEO_SIAP = false; /* jadikan true kalau file video di folder intro/ sudah ada */
-  if (!VIDEO_SIAP) return;
-  var q = new URLSearchParams(location.search), el = document.getElementById("intro"), v = document.getElementById("intro-vid");
-  var sudah = false; try { sudah = sessionStorage.getItem("cakmul_intro") === "1"; } catch(e){}
-  if (q.get("mode") === "kasir" || sudah || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var beres = false, jaga;
-  function selesai(){
-    if (beres) return; beres = true; clearTimeout(jaga);
-    try { sessionStorage.setItem("cakmul_intro", "1"); } catch(e){}
-    el.classList.add("tutup"); document.documentElement.classList.remove("intro-aktif");
-    setTimeout(function(){ try { v.pause(); } catch(e){} el.remove(); }, 500);
-  }
-  function akhir(){ if (beres) return; el.classList.add("akhir"); setTimeout(selesai, 1100); }
-  el.hidden = false; document.documentElement.classList.add("intro-aktif");
-  document.getElementById("intro-lewati").onclick = selesai;
-  v.poster = "intro/intro-poster.jpg";
-  v.src = innerHeight >= innerWidth ? "intro/intro-hp.mp4" : "intro/intro-lebar.mp4";
-  v.addEventListener("playing", function(){ el.classList.add("main"); clearTimeout(jaga); jaga = setTimeout(akhir, 9000); });
-  v.addEventListener("ended", akhir);
-  v.addEventListener("error", selesai);
-  jaga = setTimeout(selesai, 3500);                       /* internet lambat: jangan tahan pembeli */
-  var p = v.play(); if (p && p.catch) p.catch(function(){ setTimeout(selesai, 1200); });  /* HP melarang putar otomatis: logo sebentar lalu masuk */
+  var el = document.getElementById("sambut"), sudah = false;
+  try { sudah = sessionStorage.getItem("cakmul_sambut") === "1"; } catch(e){}
+  if (new URLSearchParams(location.search).get("mode") === "kasir" || sudah){ el.remove(); return; }
+  el.hidden = false; document.documentElement.classList.add("sambut-aktif");
+  var tombol = document.getElementById("sambut-masuk");
+  tombol.onclick = function(){
+    try { sessionStorage.setItem("cakmul_sambut", "1"); } catch(e){}
+    el.classList.add("tutup"); document.documentElement.classList.remove("sambut-aktif");
+    var d = document.getElementById("daftar"); if (d && window.gerakDaftar) gerakDaftar();
+    setTimeout(function(){ el.remove(); }, 550);
+  };
+  try { tombol.focus({preventScroll:true}); } catch(e){}
 })();
 </script>
 
@@ -387,7 +447,7 @@
   <a class="logo" href="#"><img id="logo-gbr" src="logo.svg" alt="Cak Mul" width="70" height="52"></a>
   <div class="kanan-kepala">
     <div class="status"><span class="titik" id="titik"></span><span id="teks-status">Buka</span></div>
-    <a class="bantuan" id="bantuan" target="_blank" rel="noopener">💬 Bantuan</a>
+    <a class="bantuan" id="bantuan" target="_blank" rel="noopener">Bantuan</a>
   </div>
 </header>
 <div id="pita"></div>
@@ -398,12 +458,12 @@
     <div id="langkah-utama"></div>
     <div class="judul-kat"><h1 id="judul-kat"></h1><p id="sub-kat"></p></div>
     <div class="cari" role="search">
-      <span class="kaca" aria-hidden="true">🔍</span>
+      <span class="kaca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
       <input type="search" id="cari" placeholder="Cari menu, mis. bebek, es teh" autocomplete="off" enterkeyhint="search" aria-label="Cari menu">
       <button class="hapus" id="cari-hapus" aria-label="Hapus pencarian" hidden>×</button>
     </div>
-    <a class="info-banyak" id="info-banyak" target="_blank" rel="noopener" hidden></a>
     <div id="daftar"></div>
+    <a class="info-banyak" id="info-banyak" target="_blank" rel="noopener" hidden></a>
     <div class="info" id="lokasi">
       <p><b>Alamat:</b> <span id="alamat"></span> · <a id="peta" href="#" target="_blank" rel="noopener">Google Maps →</a></p>
       <p><b>Jam buka:</b> <span id="jam-buka"></span> · <b>WA:</b> <a id="wa-langsung" href="#" target="_blank" rel="noopener"></a></p>
@@ -427,7 +487,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798042318;
+window.VERSI_WEB = 1798044715;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -438,9 +498,9 @@ window.VERSI_WEB = 1798042318;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798042318"></script>
-<script src="menu.js?v=1798042318"></script>
-<script src="struk.js?v=1798042318"></script>
+<script src="cloud.js?v=1798044715"></script>
+<script src="menu.js?v=1798044715"></script>
+<script src="struk.js?v=1798044715"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -474,8 +534,9 @@ const ikonDari = m => {
   return "gelas";
 };
 // Pesanan: tiap baris = menu + pilihannya
-const LARIS = `<span class="laris">👍 Best Seller</span>`;
-// Urutan tampil: Best Seller dulu, lalu bebek, kepala bebek, ati ampela bebek, ayam, lainnya (tempe, tahu).
+/* Ikon tambahan halaman ini, gaya sama dengan ikonSiluet di struk.js (boleh dipindah ke sana) */
+const LARIS = `<span class="laris">${ikonSiluet("bintang", 1)} Paling laris</span>`;
+// Urutan tampil: paling laris dulu, lalu bebek, kepala bebek, ati ampela bebek, ayam, lainnya (tempe, tahu).
 const jenisMenu = m => /^(Nasi )?Bebek/.test(m.nama) ? 0 : m.nama === "Kepala Bebek" ? 0.5 : m.nama === "Ati Ampela Bebek" ? 0.6 : /^(Nasi )?Ayam/.test(m.nama) ? 1 : 2;
 const urutMenu = (x,y) => (menuHabis(x.no) - menuHabis(y.no)) || (!!y.laris - !!x.laris) || (jenisMenu(x) - jenisMenu(y));   // menu habis paling bawah
 const pesanan = [];        // {kunci, no, bagian, pisah, extra:[nama], n}
@@ -514,7 +575,7 @@ function kartu(m){
     <div class="kartu ${n?"ada":""} ${habis?"habis":""}">
       <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${katDari(m).warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${m.laris && !habis ? LARIS : ""}${habis ? `<span class="cap-habis">Habis</span>` : ""}</div>
       <div class="teks">
-        ${m.laris && !habis ? `<span class="laris-teks">👍 Paling laris</span>` : ""}
+        ${m.laris && !habis ? `<span class="laris-teks">${ikonSiluet("bintang", 1)} Paling laris</span>` : ""}
         <h3>${m.nama}</h3>
         <p class="ket">${habis ? "Maaf, sedang habis. Coba menu lain dulu ya." : m.ket || ""}</p>
         <div class="bawah">
@@ -566,6 +627,8 @@ function hitung(){   // subtotal = harga semua menu, total = setelah potongan (s
   $("ringkas").innerHTML = jml ? `${jml} item dipilih${diskon ? `<span class="hp-sembunyi"> · </span><span class="hemat">hemat ${rp(diskon)}</span>` : ""}` : "Belum ada pesanan";
   $("total").textContent = rp(total);
   $("lihat").classList.toggle("mati", !jml); $("lihat").setAttribute("aria-disabled", !jml);
+  if (hitung.jml !== undefined && jml > hitung.jml) for (const e of [$("lihat"), $("total")]){ e.classList.remove("lonjak"); void e.offsetWidth; e.classList.add("lonjak"); }   // keranjang bertambah: tombol & total "melonjak" sebentar
+  hitung.jml = jml;
   document.documentElement.style.setProperty("--tinggi-bar", document.querySelector(".bar").offsetHeight + "px");   // bar bisa lebih tinggi (ada "hemat"): isi & tombol nomor pesanan ikut naik
   return {jml, subtotal, diskon, promo, total};
 }
@@ -578,7 +641,7 @@ const tokoTutup = () => !!setelanWarung.tutup;
 const teksTutup = () => "Maaf, warung sedang tutup sementara" + (setelanWarung.tutup_ket ? ` · ${setelanWarung.tutup_ket}` : "");
 const promoAktif = () => { const p = setelanWarung.promo; return p && p.aktif && (Number(p.persen) > 0 || Number(p.potong) > 0) ? p : null; };
 const teksPotongan = p => Number(p.persen) > 0 ? `${Number(p.persen).toLocaleString("id-ID")}%` : rp(parseInt(p.potong) || 0);
-const teksPromo = p => `🎉 ${p.nama || "Promo"}: ${parseInt(p.min) > 0 ? `belanja ${rp(parseInt(p.min))} dapat potongan` : "potongan"} ${teksPotongan(p)}`;
+const teksPromo = p => `${p.nama || "Promo"}: ${parseInt(p.min) > 0 ? `belanja ${rp(parseInt(p.min))} dapat potongan` : "potongan"} ${teksPotongan(p)}`;
 /* Kasir: sumber pesanan (pembeli di warung / ojol) dan diskon manual */
 const OJOL = {gofood:"GoFood", grabfood:"GrabFood", shopeefood:"ShopeeFood"};
 let sumberKasir = "warung", diskonKasir = 0;
@@ -603,25 +666,31 @@ function isiJumlah(h){
       ${h.diskon ? `<p><span>Subtotal</span><span>${rp(h.subtotal)}</span></p>
       <p class="potong"><span>Potongan${h.promo ? ` (${esc(h.promo)})` : ""}</span><span>−${rp(h.diskon)}</span></p>` : ""}
       <p class="jumlah-akhir"><span>Total bayar</span><span>${rp(h.total)}</span></p>
-      ${kurang ? `<span class="hint-promo">🎉 Tambah ${rp(kurang)} lagi untuk dapat potongan ${teksPotongan(pr)}</span>` : ""}
+      ${kurang ? `<span class="hint-promo">${ikonSiluet("label")} Tambah ${rp(kurang)} lagi untuk dapat potongan ${teksPotongan(pr)}</span>` : ""}
     </div>`;
 }
 const langkahHTML = aktif => MODE_KASIR ? "" : `<ol class="langkah" aria-label="Langkah pesan">${["Pilih menu","Cek pesanan","Bayar"].map((t,i) =>
-  `<li class="${i+1===aktif ? "aktif" : i+1<aktif ? "lewat" : ""}"${i+1===aktif ? ' aria-current="step"' : ""}><b>${i+1<aktif ? "✓" : i+1}</b><span>${t}</span></li>`).join("")}</ol>`;
+  `<li class="${i+1===aktif ? "aktif" : i+1<aktif ? "lewat" : ""}"${i+1===aktif ? ' aria-current="step"' : ""}><b>${i+1<aktif ? ikonSiluet("centang", 1.1) : i+1}</b><span>${t}</span></li>`).join("")}</ol>`;
 const linkBantuan = () => `https://wa.me/${WARUNG.wa}?text=` + encodeURIComponent(`Halo ${WARUNG.nama}, saya butuh bantuan pesan lewat web.`);
-const tombolBantuan = () => MODE_KASIR ? "" : `<a class="bantuan-bawah" href="${linkBantuan()}" target="_blank" rel="noopener">💬 Butuh bantuan? Chat WA</a>`;
+const tombolBantuan = () => MODE_KASIR ? "" : `<a class="bantuan-bawah" href="${linkBantuan()}" target="_blank" rel="noopener">Butuh bantuan? Chat WA</a>`;
 function gambarPita(){
   let h = "";
   if (tokoTutup()) h += MODE_KASIR
-    ? `<div class="pita-tutup kecil">⛔ Warung ditandai TUTUP untuk pembeli online. Kasir tetap bisa mencatat pesanan.</div>`
+    ? `<div class="pita-tutup kecil">${ikonSiluet("larang")} Warung ditandai TUTUP untuk pembeli online. Kasir tetap bisa mencatat pesanan.</div>`
     : `<div class="pita-tutup"><b>${esc(teksTutup())}</b>Menu masih bisa dilihat, tapi pesanan belum bisa dikirim.</div>`;
-  const pr = promoAktif(); if (pr) h += `<div class="pita-promo">${esc(teksPromo(pr))}</div>`;
+  const pr = promoAktif(); if (pr) h += `<div class="pita-promo">${ikonSiluet("label")} ${esc(teksPromo(pr))}</div>`;
   $("pita").innerHTML = h;
 }
 function gambarStatus(){
   if (MODE_KASIR){ $("teks-status").textContent = "Mode kasir"; return; }
   const tutupSkrg = tokoTutup() || !lagiBuka;
   $("titik").classList.toggle("tutup", tutupSkrg);
+  const ss = $("sambut-status");
+  if (ss){
+    ss.classList.toggle("tutup", tutupSkrg);
+    ss.querySelector("span").textContent = tokoTutup() ? "Sedang tutup sementara" : lagiBuka ? `Buka sekarang · sampai ${WARUNG.tutup}.00` : `Sedang tutup · buka jam ${WARUNG.buka}.00`;
+    $("sambut-masuk").textContent = tutupSkrg ? "Lihat menu" : "Lihat menu & pesan";
+  }
   $("teks-status").innerHTML = tokoTutup() ? `Tutup<span class="hp-sembunyi"> sementara</span>` : lagiBuka ? `Buka<span class="hp-sembunyi"> · sampai ${WARUNG.tutup}.00</span>` : `Tutup<span class="hp-sembunyi"> · buka ${WARUNG.buka}.00</span>`;
 }
 function terapkanSetelan(d){
@@ -786,7 +855,7 @@ function gambarPilihan(){
   const m = menuDari(opsiNo), k = katDari(m);
   const satu = m.harga + [...opsiExtra].reduce((a,e) => a + OPSI.extra.find(x => x.nama===e).harga, 0);
   $("lembar").innerHTML = `
-    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">×</button>
+    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
     <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${k.warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${m.laris ? LARIS : ""}</div>
     <h2>${m.nama}</h2>
     <p class="sub">${m.ket || ""}</p>
@@ -805,7 +874,7 @@ function gambarPilihan(){
     <div class="opsi-grup"><h4>Tambahan <small>(boleh tidak dipilih)</small></h4>
       ${OPSI.extra.map((e,i) => { if (e.hanyaBumbuHitam && !m.nama.includes("Bumbu Hitam")) return ""; const on = opsiExtra.has(e.nama); return `
       <button class="centang ${on?"aktif":""}" data-extra="${i}" aria-pressed="${on}">
-        <span class="kotak-c">${on?"✓":""}</span><span class="nm-e">${e.nama}</span><span class="hrg-e">+${rp(e.harga)}</span>
+        <span class="kotak-c">${on ? ikonSiluet("centang", 1.15) : ""}</span><span class="nm-e">${e.nama}</span><span class="hrg-e">+${rp(e.harga)}</span>
       </button>`; }).join("")}
     </div>
     <div class="kaki">
@@ -829,7 +898,7 @@ function kotakQris(total){
       <p class="bayar-nominal">${rp(total)}</p>
       ${qrSVG(m)}
       <p class="bayar-nama">a.n. ${WARUNG.namaQris}</p>
-      <a class="tombol-simpan" href="${qrPNG(m)}" download="QRIS Cak Mul ${total}.png">⬇️ Simpan gambar QR</a>
+      <a class="tombol-simpan" href="${qrPNG(m)}" download="QRIS Cak Mul ${total}.png">${ikonSiluet("unduh")} Simpan gambar QR</a>
       ${MODE_KASIR ? "" : `<ol class="cara-qris">
         <li>Tekan <b>Simpan gambar QR</b>.</li>
         <li>Buka aplikasi bank / DANA / OVO / GoPay / ShopeePay.</li>
@@ -841,6 +910,9 @@ function kotakQris(total){
    Kalau web dibuka lewat server Cak Mul, pesanan masuk ke papan kasir (kasir.html).
    Kalau dibuka tanpa server, pesanan dikirim lewat WA seperti biasa. */
 const MODE_KASIR = new URLSearchParams(location.search).get("mode") === "kasir";
+// Ditanam = halaman ini dibuka DI DALAM papan kasir (bukan halaman sendiri). Kabar ke papan dikirim lewat pesanKePapan().
+const DITANAM = MODE_KASIR && new URLSearchParams(location.search).get("tanam") === "1" && window.parent !== window;
+const pesanKePapan = (apa, isi = {}) => { try { window.parent.postMessage({cakmul: apa, ...isi}, location.origin); } catch(e){} };
 let adaServer = false;
 const pembeli = {nama:"", wa:"", catatan:"", ambil:"ambil", jamAmbil:"", makan:"sini", meja:"", alamat:"", lok:null, lokPesan:""};
 const ANTAR = WARUNG.antar || {aktif:false};
@@ -854,34 +926,36 @@ function jarakKm(a, b){  // garis lurus (haversine)
 const kmTampil = k => k.toLocaleString("id-ID", {maximumFractionDigits:1});
 const linkPeta = (lat, lng) => `https://maps.google.com/?q=${lat},${lng}`;
 function cekAntar(subtotal){  // null = boleh, teks = alasan belum bisa. Minimal antar dihitung dari harga menu (sebelum potongan).
-  if (pembeli.ambil === "antar" && (!antarBuka || !bisaAntar())) pembeli.ambil = "ambil";
+  if (pembeli.ambil === "antar" && (!antarBuka || !bisaAntar())) pembeli.ambil = ambilLewat() ? "toko" : "ambil";
   if (pembeli.ambil !== "antar") return null;
   if (subtotal < ANTAR.minimal) return `Untuk diantar, belanja minimal ${rp(ANTAR.minimal)}. Kurang ${rp(ANTAR.minimal - subtotal)} lagi.`;
   if (pembeli.lok && pembeli.lok.km != null && pembeli.lok.km > ANTAR.maksKm) return `Rumahmu ± ${kmTampil(pembeli.lok.km)} km, terlalu jauh untuk diantar (maks. ${ANTAR.maksKm} km). Pilih ambil sendiri ya.`;
+  if (!pembeli.lok) return 'Tekan "Kirim lokasi saya" dulu, supaya jarak rumahmu bisa dicek.';   // lokasi wajib untuk antar (keputusan Topan, 24 Des 2026)
   if (!pembeli.alamat.trim()) return "Tulis alamat rumahmu dulu.";
   return null;
 }
 function ambilLokasi(){
-  if (!navigator.geolocation){ pembeli.lokPesan = "HP ini tidak bisa kirim lokasi. Isi alamat saja."; return gambarKeranjang(); }
+  if (!navigator.geolocation){ pembeli.lokPesan = "HP ini tidak bisa kirim lokasi, jadi belum bisa pesan antar dari sini. Pesan antar lewat Chat WA, atau pilih ambil sendiri ya."; return gambarKeranjang(); }
   pembeli.lokPesan = "Mencari lokasimu..."; gambarKeranjang();
   navigator.geolocation.getCurrentPosition(p => {
     const lok = {lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), km: null};
     if (ANTAR.lat != null && ANTAR.lng != null) lok.km = +jarakKm({lat:ANTAR.lat, lng:ANTAR.lng}, lok).toFixed(2);
     pembeli.lok = lok; pembeli.lokPesan = ""; gambarKeranjang();
-  }, () => { pembeli.lokPesan = "Lokasi tidak bisa diambil (izin ditolak). Isi alamat saja, kasir yang cek jaraknya."; gambarKeranjang(); },
+  }, () => { pembeli.lokPesan = "Lokasi belum bisa diambil. Izinkan lokasi di HP-mu lalu tekan tombolnya lagi. Kalau tetap tidak bisa, pesan antar lewat Chat WA atau pilih ambil sendiri."; gambarKeranjang(); },
   {enableHighAccuracy:true, timeout:15000});
 }
 function kotakAntar(subtotal){   // "Mau pesan untuk apa?": di warung / ambil nanti / diantar
   if (MODE_KASIR) return "";
   const cara = pembeli.ambil, kurang = subtotal < ANTAR.minimal, lok = pembeli.lok;
   const bisaLokasi = window.isSecureContext && "geolocation" in navigator;
-  const tombol = (k, ikon, judul, ket, mati = false) => `<button class="${cara===k?"aktif":""}" data-ambil="${k}" aria-pressed="${cara===k}" ${mati ? "disabled" : ""}>
+  const lewat = ambilLewat();
+  const tombol = (k, ikon, judul, ket, mati = false, kelas = "") => `<button class="${cara===k?"aktif":""} ${kelas}" data-ambil="${k}" aria-pressed="${cara===k}" ${mati ? "disabled" : ""}>
       <span class="cara-ikon">${ikon}</span><span><b>${judul}</b><small>${ket}</small></span><span class="cara-titik"></span></button>`;
   let isi = "";
   if (cara === "toko") isi = `
     <div class="pilih-dua" style="margin-top:10px">
-      <button class="${pembeli.makan==="sini"?"aktif":""}" data-makan="sini" aria-pressed="${pembeli.makan==="sini"}">🍽️ Makan di sini</button>
-      <button class="${pembeli.makan==="bungkus"?"aktif":""}" data-makan="bungkus" aria-pressed="${pembeli.makan==="bungkus"}">🥡 Dibungkus</button>
+      <button class="${pembeli.makan==="sini"?"aktif":""}" data-makan="sini" aria-pressed="${pembeli.makan==="sini"}">${ikonSiluet("makan")} Makan di sini</button>
+      <button class="${pembeli.makan==="bungkus"?"aktif":""}" data-makan="bungkus" aria-pressed="${pembeli.makan==="bungkus"}">${ikonSiluet("bungkus")} Dibungkus</button>
     </div>
     ${pembeli.makan === "sini" ? `<label class="label" for="isi-meja">Nomor meja <small>(kalau ada)</small></label><input class="isian" id="isi-meja" value="${esc(pembeli.meja)}" placeholder="mis. 5" maxlength="10" inputmode="numeric">` : ""}`;
   else if (cara === "antar") isi = `
@@ -889,23 +963,23 @@ function kotakAntar(subtotal){   // "Mau pesan untuk apa?": di warung / ambil na
     ${kurang ? `<p class="peringatan-antar">Belanja ${rp(ANTAR.minimal - subtotal)} lagi supaya bisa diantar.</p>` : ""}
     <label class="label" for="isi-alamat">Alamat rumah</label>
     <input class="isian" id="isi-alamat" value="${esc(pembeli.alamat)}" placeholder="Alamat + patokan (mis. pagar hijau)" maxlength="200" autocomplete="street-address">
-    ${bisaLokasi ? `<button class="tombol-lokasi" data-aksi="lokasi">📍 ${lok ? "Perbarui lokasi saya" : "Kirim lokasi saya (biar kurir gampang)"}</button>` : ""}
+    ${bisaLokasi ? `<button class="tombol-lokasi" data-aksi="lokasi">${ikonSiluet("lokasi")} ${lok ? "Perbarui lokasi saya" : "Kirim lokasi saya (wajib, untuk cek jarak)"}</button>` : `<p class="peringatan-antar">HP ini tidak bisa kirim lokasi, jadi belum bisa pesan antar dari sini. Pesan antar lewat Chat WA, atau pilih ambil sendiri ya.</p>`}
     ${pembeli.lokPesan ? `<p class="catatan-bayar">${esc(pembeli.lokPesan)}</p>` : ""}
-    ${lok ? `<p class="${lok.km != null && lok.km > ANTAR.maksKm ? "peringatan-antar" : "ok-antar"}">${lok.km != null ? `Jarak ± ${kmTampil(lok.km)} km ${lok.km > ANTAR.maksKm ? "— terlalu jauh" : "✓ bisa diantar gratis"}` : "Lokasi terkirim ✓"}</p>` : ""}`;
+    ${lok ? `<p class="${lok.km != null && lok.km > ANTAR.maksKm ? "peringatan-antar" : "ok-antar"}">${lok.km != null ? `Jarak ± ${kmTampil(lok.km)} km ${lok.km > ANTAR.maksKm ? "— terlalu jauh" : `${ikonSiluet("centang", 1)} bisa diantar gratis`}` : `Lokasi terkirim ${ikonSiluet("centang", 1)}`}</p>` : ""}`;
   return `<div class="opsi-grup"><h4>Mau pesan untuk apa?</h4>
     <div class="pilih-cara">
-      ${tombol("toko", "🍽️", "Saya sudah di warung", "Makan di sini atau dibungkus")}
-      ${tombol("ambil", "🏪", "Pesan dulu, ambil nanti", "Pilih jam, lalu ambil di warung")}
-      ${ANTAR.aktif ? tombol("antar", "🛵", "Antar ke rumah", antarBuka ? `Gratis sampai ${ANTAR.maksKm} km, min. belanja ${rp(ANTAR.minimal)}` : "Sedang tutup (lagi ramai)", !antarBuka) : ""}
+      ${tombol("toko", ikonSiluet("makan"), "Saya sudah di warung", "Makan di sini atau dibungkus")}
+      ${tombol("ambil", ikonSiluet("toko"), "Pesan dulu, ambil nanti", lewat ? "Sudah lewat jam pesan, datang langsung saja" : "Pilih jam, lalu ambil di warung", lewat, lewat ? "lewat" : "")}
+      ${ANTAR.aktif ? tombol("antar", ikonSiluet("motor"), "Antar ke rumah", antarBuka ? `Gratis sampai ${ANTAR.maksKm} km, min. belanja ${rp(ANTAR.minimal)}` : "Sedang tutup (lagi ramai)", !antarBuka) : ""}
     </div>${isi}
   </div>`;
 }
 let terakhir = null, pantau = null;
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TEKS_STATUS = {baru:"Menunggu kasir", proses:"Pesanan sedang dibuat", siap:"Siap diambil", selesai:"Selesai, terima kasih!", batal:"Dibatalkan"};
-const TEKS_DINE = {siap:"Pesanan sedang diantar ke mejamu 🍽️", selesai:"Selamat makan!"};
-const TEKS_ANTAR = {siap:"Sedang diantar 🛵", selesai:"Sudah sampai, selamat makan!"};
-const teksStatus = t => t.status === "baru" ? (t.lunas ? "Pembayaran diterima, pesanan sedang dibuat" : t.bayar === "tunai" ? "Silakan bayar di kasir" : "Pembayaran sedang dicek kasir") : (t.antar && TEKS_ANTAR[t.status]) || (/dine/i.test(t.toko || "") && TEKS_DINE[t.status]) || TEKS_STATUS[t.status];
+const TEKS_DINE = {siap:`Pesanan sedang diantar ke mejamu ${ikonSiluet("makan")}`, selesai:"Selamat makan!"};
+const TEKS_ANTAR = {siap:`Sedang diantar ${ikonSiluet("motor")}`, selesai:"Sudah sampai, selamat makan!"};
+const teksStatus = t => t.status === "baru" ? (t.lunas ? "Pembayaran diterima, pesanan sedang dibuat" : t.bayar === "tunai" ? "Silakan bayar di kasir" : "Pembayaran sedang dicek kasir") : (t.antar && TEKS_ANTAR[t.status]) || (/dine|makan di sini/i.test(t.toko || "") && TEKS_DINE[t.status]) || TEKS_STATUS[t.status];
 const isiPesanan = () => pesanan.map(p => ({no:p.no, nama:menuDari(p.no).nama, ket:keteranganPilihan(p), bagian:p.bagian || "", extra:[...p.extra], n:p.n, harga:hargaSatu(p)}));
 const sidikPesanan = () => JSON.stringify(pesanan.map(p => [p.kunci, p.n]));
 function tolakServer(d, status){   // pesanan ditolak warung (409): jelaskan dengan bahasa sehari-hari
@@ -943,12 +1017,12 @@ async function kirimKeKasir(jendela){
                             diskon: MODE_KASIR && !ojol ? diskonKasir : 0,
                             antar: pembeli.ambil === "antar", alamat: pembeli.alamat.trim(),
                             wa: MODE_KASIR || !waSah(pembeli.wa) ? "" : normalWA(pembeli.wa), jam_ambil: !MODE_KASIR && pembeli.ambil === "ambil" ? pembeli.jamAmbil : "",
-                            toko: ojol ? "Take away" : MODE_KASIR || pembeli.ambil === "toko" ? teksToko() : "",
+                            toko: ojol ? "Dibungkus" : MODE_KASIR || pembeli.ambil === "toko" ? teksToko() : "",
                             uang: MODE_KASIR && !ojol && caraBayar === "tunai" ? uangDiterima : null,
                             lat: pembeli.lok?.lat ?? null, lng: pembeli.lok?.lng ?? null, jarak: pembeli.lok?.km ?? null})});
     let d = null; try { d = await r.json(); } catch(e){}
     if (!r.ok && jendela && !jendela.closed) jendela.close();
-    if (r.status === 401 && MODE_KASIR){ location.href = "kasir.html"; return; }
+    if (r.status === 401 && MODE_KASIR){ if (DITANAM) pesanKePapan("pin"); else location.href = "kasir.html"; return; }
     if (r.status === 409) return tolakServer(d, r.status);
     if (!r.ok || !d) throw new Error((d && d.error) || "");
     terakhir = d;
@@ -957,9 +1031,10 @@ async function kirimKeKasir(jendela){
     segarkan();
     if (MODE_KASIR){
       tutup();
+      if (DITANAM) pesanKePapan("dicatat", {nomor: terakhir.nomor});   // papan tahu ini pesanan kasir sendiri: tidak perlu bunyi/notif
       const t = terakhir, kembali = t.uang ? Math.max(0, t.uang - t.total) : null;
       kabar(`Pesanan #${t.nomor} tersimpan · Total ${rp(t.total)}${t.diskon ? ` (potongan ${rp(t.diskon)})` : ""}${kembali != null ? ` · Kembalian ${rp(kembali)}` : ""}`, 6000);
-      setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); }, 400);
+      setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); if (DITANAM) pesanKePapan("tersimpan", {nomor: t.nomor}); }, 400);
       return;
     }
     gambarTerkirim(); keAtasLembar(); mulaiPantau();
@@ -976,17 +1051,17 @@ async function kirimKeKasir(jendela){
 function gambarTerkirim(){
   lembarJenis = "terkirim";
   const t = terakhir, j = jenisPesanan(t), ns = noStruk(t);
-  const detail = t.antar ? `🛵 Diantar ke: ${esc(t.alamat || "")}<br>Sampai sekitar ${ANTAR.estimasi} setelah bayar.`
+  const detail = t.antar ? `${ikonSiluet("motor")} Diantar ke: ${esc(t.alamat || "")}<br>Sampai sekitar ${ANTAR.estimasi} setelah bayar.`
     : t.toko ? (t.lunas ? "" : t.bayar === "tunai" ? "Silakan bayar tunai di kasir. Struk dicetak kasir." : "Kasir sedang cek pembayaran QRIS-mu. Struk dicetak kasir.")
-    : t.jam_ambil ? `🏪 Ambil di warung jam <b>${esc(t.jam_ambil)}</b>` : "";
+    : t.jam_ambil ? `${ikonSiluet("toko")} Ambil di warung jam <b>${esc(t.jam_ambil)}</b>` : "";
   $("lembar").innerHTML = `
-    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">×</button>
+    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
     <div class="terkirim">
-      <p class="judul-terkirim">✓ Pesanan terkirim</p>
+      <p class="judul-terkirim">${ikonSiluet("centang", 1)} Pesanan terkirim</p>
       <p class="sub">Nomor pesananmu:</p>
       <p class="nomor-antre">#${t.nomor}</p>
       ${ns ? `<p class="no-struk">No. struk ${ns}</p>` : ""}
-      ${j.jenis ? `<p class="jenis-pesanan">${j.ikon} ${j.jenis}${j.ket && !t.antar && t.toko ? ` · ${esc(j.ket)}` : ""}</p><br>` : ""}
+      ${j.jenis ? `<p class="jenis-pesanan">${ikonSiluet(j.siluet)} ${j.jenis}${j.ket && !t.antar && t.toko ? ` · ${esc(j.ket)}` : ""}</p><br>` : ""}
       <p class="status-antre status-${t.status}">${teksStatus(t)}</p>${detail ? `<p class="sub">${detail}</p>` : ""}
       <p class="r-total" style="justify-content:center"><span>Total</span><b>${rp(t.total)}</b></p>
       ${t.diskon ? `<p class="sub">Sudah dipotong ${rp(t.diskon)}${t.promo ? ` (${esc(t.promo)})` : ""}</p>` : ""}
@@ -1023,12 +1098,14 @@ function kabar(teks, lama = 3000){ const k = $("kabar"); k.textContent = teks; k
 /* ===== Data pemesan, jam ambil, syarat kirim ===== */
 const normalWA = t => { let d = String(t).replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d; };
 const waSah = t => /^628\d{7,12}$/.test(normalWA(t));
-const waTampil = t => "0" + normalWA(t).slice(2);
+const waTampil = t => waStrip(normalWA(t));
 function slotJam(){  // pilihan jam ambil: tiap jam, paling akhir 1 jam sebelum tutup
   const h = new Date().getHours(), slot = [];
   for (let j = Math.max(WARUNG.buka, h + 1); j <= WARUNG.tutup - 1; j++) slot.push(`${String(j).padStart(2,"0")}.00`);
   return slot;
 }
+// Warung masih buka tapi jam ambil hari ini sudah habis (kira-kira 1 jam sebelum tutup): "ambil nanti" dimatikan
+const ambilLewat = () => !MODE_KASIR && lagiBuka && !slotJam().length;
 let kolomKurang = "";   // kotak isian yang masih kurang (untuk ditandai merah)
 function cekData(h){  // null = siap kirim, teks = yang masih kurang. Urut sesuai urutan di layar.
   kolomKurang = "";
@@ -1052,10 +1129,10 @@ function cekData(h){  // null = siap kirim, teks = yang masih kurang. Urut sesua
   if (!pembeli.nama.trim()){ kolomKurang = "isi-nama"; return "Tulis nama kamu dulu."; }
   if (pembeli.ambil === "toko"){
     if (pembeli.wa.trim() && !waSah(pembeli.wa)){ kolomKurang = "isi-wa"; return "Nomor WA belum benar. Boleh dikosongkan."; }
-  } else if (!waSah(pembeli.wa)){ kolomKurang = "isi-wa"; return "Tulis nomor WA yang benar, mis. 0812 3456 7890."; }
+  } else if (!waSah(pembeli.wa)){ kolomKurang = "isi-wa"; return "Tulis nomor WA yang benar, mis. 0812-3456-7890."; }
   return null;
 }
-const teksToko = () => pembeli.makan === "sini" ? `Dine in${pembeli.meja.trim() ? ` · Meja ${pembeli.meja.trim()}` : ""}` : "Take away";
+const teksToko = () => pembeli.makan === "sini" ? `Makan di sini${pembeli.meja.trim() ? ` · Meja ${pembeli.meja.trim()}` : ""}` : "Dibungkus";
 function kotakJam(){
   if (MODE_KASIR || pembeli.ambil !== "ambil") return "";
   const slot = slotJam();
@@ -1087,7 +1164,7 @@ function kotakUang(total){
     </div>`;
 }
 function areaBayar(total){
-  if (kasirOjol()) return `<p class="info-ojol">✓ Sudah dibayar lewat aplikasi ${OJOL[sumberKasir]}. Tidak perlu terima uang.</p>`;
+  if (kasirOjol()) return `<p class="info-ojol">${ikonSiluet("centang", 1)} Sudah dibayar lewat aplikasi ${OJOL[sumberKasir]}. Tidak perlu terima uang.</p>`;
   if (MODE_KASIR && caraBayar === "tunai") return kotakUang(total);
   if (caraBayar !== "qris") return `<p class="catatan-bayar">${MODE_KASIR ? "Terima uang tunai, lalu simpan." : pembeli.ambil === "toko" ? "Bayar tunai di kasir, lalu pesanan dibuat." : pembeli.ambil === "antar" ? "Bayar tunai ke kurir saat pesanan sampai." : "Bayar tunai saat ambil pesanan."}</p>`;
   if (!MODE_KASIR && (!pembeli.nama.trim() || (pembeli.ambil !== "toko" && !waSah(pembeli.wa)))) return `<p class="catatan-bayar">Isi ${pembeli.ambil === "toko" ? "nama" : "nama dan nomor WA"} dulu, lalu QR pembayaran muncul di sini.</p>`;
@@ -1096,9 +1173,9 @@ function areaBayar(total){
 function areaKirim(h){
   const alasan = cekData(h), mati = !!alasan;
   const tombol = adaServer
-    ? `<button class="tombol-besar wa" id="kirim-kasir" ${mati ? "disabled" : ""}>${MODE_KASIR ? (kasirOjol() ? `Simpan pesanan ${OJOL[sumberKasir]}` : "Simpan pesanan · Lunas") : pembeli.ambil === "toko" ? (caraBayar === "qris" ? "✓ Sudah bayar, kirim ke kasir" : "✓ Kirim pesanan ke kasir") : caraBayar === "qris" ? "✓ Sudah bayar, kirim pesanan" : "✓ Kirim pesanan"}</button>`
-    : `<a class="tombol-besar wa ${mati ? "mati" : ""}" id="kirim" href="${pesanWA()}" target="_blank" rel="noopener">${caraBayar === "qris" ? "✓ Sudah bayar, kirim pesanan via WA" : "Pesan via WA"}</a>`;
-  return `${MODE_KASIR ? "" : `<p class="tidak-batal">⚠️ Pesanan yang sudah dikirim <b>tidak dapat dibatalkan</b>.</p>`}
+    ? `<button class="tombol-besar wa" id="kirim-kasir" ${mati ? "disabled" : ""}>${MODE_KASIR ? (kasirOjol() ? `Simpan pesanan ${OJOL[sumberKasir]}` : "Simpan pesanan · Lunas") : pembeli.ambil === "toko" ? (caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim ke kasir` : `${ikonSiluet("centang", 1)} Kirim pesanan ke kasir`) : caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim pesanan` : `${ikonSiluet("centang", 1)} Kirim pesanan`}</button>`
+    : `<a class="tombol-besar wa ${mati ? "mati" : ""}" id="kirim" href="${pesanWA()}" target="_blank" rel="noopener">${caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim pesanan via WA` : "Pesan via WA"}</a>`;
+  return `${MODE_KASIR ? "" : `<p class="tidak-batal">${ikonSiluet("peringatan")} Pesanan yang sudah dikirim <b>tidak dapat dibatalkan</b>.</p>`}
     ${tombol}${alasan ? `<p class="alasan-kirim">${alasan}</p>` : ""}`;
 }
 function areaLanjut(h){   // langkah 2 -> 3 (pembeli)
@@ -1116,6 +1193,7 @@ function segarkanBawah(){  // ganti bagian jumlah, bayar & tombol saja (biar ket
 function gambarKeranjang(){   // pembeli: langkah 2 (cek) atau 3 (bayar). Kasir: satu layar.
   if (!pesanan.length){ tutup(); return; }
   lembarJenis = "keranjang";
+  if (pembeli.ambil === "ambil" && ambilLewat()) pembeli.ambil = "toko";   // jam ambil habis: pindah ke "sudah di warung"
   if (!MODE_KASIR && WARUNG.qris && pembeli.ambil !== "toko") caraBayar = "qris";   // antar & ambil: wajib bayar QRIS dulu
   const h = hitung();
   if (!MODE_KASIR && langkah === 3 && !cekData(h)) return gambarBayar(h);
@@ -1135,7 +1213,7 @@ function bagianKasir(){
   const ojol = kasirOjol(), pilih = (k, teks) => `<button class="${sumberKasir===k?"aktif":""}" data-sumber="${k}" aria-pressed="${sumberKasir===k}">${teks}</button>`;
   return `
     <div class="opsi-grup"><h4>Pesanan dari mana?</h4>
-      <div class="pilih-sumber">${pilih("warung", "🏪 Pembeli di warung")}${pilih("gofood", "GoFood")}${pilih("grabfood", "GrabFood")}${pilih("shopeefood", "ShopeeFood")}</div>
+      <div class="pilih-sumber">${pilih("warung", `${ikonSiluet("toko")} Pembeli di warung`)}${pilih("gofood", "GoFood")}${pilih("grabfood", "GrabFood")}${pilih("shopeefood", "ShopeeFood")}</div>
     </div>
     <div class="opsi-grup"><h4>${ojol ? "Nama / kode pesanan dari aplikasi" : "Nama"} <small>(boleh kosong)</small></h4>
       <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="${ojol ? "mis. GF-123 · Budi" : "mis. Pak Budi"}" maxlength="40">
@@ -1143,8 +1221,8 @@ function bagianKasir(){
     ${ojol ? "" : `
     <div class="opsi-grup"><h4>Makan di mana?</h4>
       <div class="pilih-dua">
-        <button class="${pembeli.makan==="sini"?"aktif":""}" data-makan="sini" aria-pressed="${pembeli.makan==="sini"}">🍽️ Makan di sini</button>
-        <button class="${pembeli.makan==="bungkus"?"aktif":""}" data-makan="bungkus" aria-pressed="${pembeli.makan==="bungkus"}">🥡 Dibungkus</button>
+        <button class="${pembeli.makan==="sini"?"aktif":""}" data-makan="sini" aria-pressed="${pembeli.makan==="sini"}">${ikonSiluet("makan")} Makan di sini</button>
+        <button class="${pembeli.makan==="bungkus"?"aktif":""}" data-makan="bungkus" aria-pressed="${pembeli.makan==="bungkus"}">${ikonSiluet("bungkus")} Dibungkus</button>
       </div>
       ${pembeli.makan === "sini" ? `<input class="isian" id="isi-meja" value="${esc(pembeli.meja)}" placeholder="Nomor meja (kalau ada)" maxlength="10" inputmode="numeric" style="margin-top:8px">` : ""}
     </div>
@@ -1161,12 +1239,12 @@ function bagianKasir(){
 }
 function gambarCek(h){
   $("lembar").innerHTML = `
-    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">×</button>
+    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
     ${langkahHTML(2)}
     <h2>${MODE_KASIR ? "Catat pesanan" : "Cek pesananmu"}</h2>
     <p class="sub">${MODE_KASIR ? "Pesanan langsung di warung atau dari aplikasi ojol." : "Sudah benar? Tekan + atau − untuk ubah jumlah."}</p>
-    ${pemberitahuan ? `<p class="pemberitahuan">⚠️ ${esc(pemberitahuan)}</p>` : ""}
-    ${!MODE_KASIR && tokoTutup() ? `<p class="pemberitahuan">⛔ ${esc(teksTutup())}. Pesanan belum bisa dikirim.</p>` : ""}
+    ${pemberitahuan ? `<p class="pemberitahuan">${ikonSiluet("peringatan")} ${esc(pemberitahuan)}</p>` : ""}
+    ${!MODE_KASIR && tokoTutup() ? `<p class="pemberitahuan">${ikonSiluet("larang")} ${esc(teksTutup())}. Pesanan belum bisa dikirim.</p>` : ""}
     <div style="margin-top:8px">${daftarIsi()}</div>
     <div id="area-jumlah">${isiJumlah(h)}</div>
     ${MODE_KASIR ? `${bagianKasir()}
@@ -1178,17 +1256,17 @@ function gambarCek(h){
       <label class="label" for="isi-nama">Nama kamu</label>
       <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="mis. Bu Sri" maxlength="40" autocomplete="name">
       <label class="label" for="isi-wa">Nomor WA ${pembeli.ambil === "toko" ? "<small>(boleh kosong)</small>" : "<small>(untuk kabar pesanan)</small>"}</label>
-      <input class="isian" id="isi-wa" value="${esc(pembeli.wa)}" placeholder="mis. 0812 3456 7890" maxlength="20" inputmode="tel" autocomplete="tel">
+      <input class="isian" id="isi-wa" value="${esc(pembeli.wa)}" placeholder="mis. 0812-3456-7890" maxlength="20" inputmode="tel" autocomplete="tel">
     </div>
     <div id="area-lanjut">${areaLanjut(h)}</div>`}
     <button class="tombol-tipis" data-aksi="tutup">+ Tambah menu lain</button>
     ${tombolBantuan()}`;
 }
 function gambarBayar(h){   // langkah 3: ringkasan besar + bayar + kirim
-  const cara = pembeli.ambil === "toko" ? (pembeli.makan === "sini" ? `🍽️ Makan di warung${pembeli.meja.trim() ? ` · Meja ${esc(pembeli.meja.trim())}` : ""}` : "🥡 Dibungkus, di warung")
-    : pembeli.ambil === "antar" ? `🛵 Antar ke: ${esc(pembeli.alamat.trim())}` : `🏪 Ambil di warung jam ${esc(pembeli.jamAmbil)}`;
+  const cara = pembeli.ambil === "toko" ? (pembeli.makan === "sini" ? `${ikonSiluet("makan")} Makan di warung${pembeli.meja.trim() ? ` · Meja ${esc(pembeli.meja.trim())}` : ""}` : `${ikonSiluet("bungkus")} Dibungkus, di warung`)
+    : pembeli.ambil === "antar" ? `${ikonSiluet("motor")} Antar ke: ${esc(pembeli.alamat.trim())}` : `${ikonSiluet("toko")} Ambil di warung jam ${esc(pembeli.jamAmbil)}`;
   $("lembar").innerHTML = `
-    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">×</button>
+    <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
     ${langkahHTML(3)}
     <h2>Periksa lagi, lalu bayar</h2>
     <div class="ringkasan">
@@ -1204,10 +1282,10 @@ function gambarBayar(h){   // langkah 3: ringkasan besar + bayar + kirim
     ${pembeli.ambil === "toko" && WARUNG.qris ? `
     <div class="opsi-grup"><h4>Mau bayar pakai apa?</h4>
       <div class="pilih-dua">
-        <button class="${caraBayar==="qris"?"aktif":""}" data-bayar="qris" aria-pressed="${caraBayar==="qris"}">📱 QRIS</button>
-        <button class="${caraBayar==="tunai"?"aktif":""}" data-bayar="tunai" aria-pressed="${caraBayar==="tunai"}">💵 Tunai</button>
+        <button class="${caraBayar==="qris"?"aktif":""}" data-bayar="qris" aria-pressed="${caraBayar==="qris"}">${ikonSiluet("qris")} QRIS</button>
+        <button class="${caraBayar==="tunai"?"aktif":""}" data-bayar="tunai" aria-pressed="${caraBayar==="tunai"}">${ikonSiluet("uang")} Tunai</button>
       </div></div>` : ""}
-    ${WARUNG.qris && pembeli.ambil !== "toko" ? `<p class="info-antar">💳 Pesanan online <b>wajib bayar dulu</b> lewat QRIS. Pesanan dibuat setelah pembayaran dicek kasir.</p>` : ""}
+    ${WARUNG.qris && pembeli.ambil !== "toko" ? `<p class="info-antar">${ikonSiluet("qris")} Pesanan online <b>wajib bayar dulu</b> lewat QRIS. Pesanan dibuat setelah pembayaran dicek kasir.</p>` : ""}
     <div id="area-bayar">${areaBayar(h.total)}</div>
     <div id="area-kirim">${areaKirim(h)}</div>
     <button class="tombol-tipis" data-aksi="kembali">← Kembali, ubah pesanan</button>
@@ -1217,12 +1295,18 @@ function gambarBayar(h){   // langkah 3: ringkasan besar + bayar + kirim
 function buka(){ $("tirai").inert = false; $("tirai").classList.add("buka"); document.body.style.overflow="hidden"; $("lembar").scrollTop = 0; }
 function tutup(){ $("tirai").inert = true; $("tirai").classList.remove("buka"); document.body.style.overflow=""; lembarJenis = ""; pemberitahuan = ""; }
 const keAtasLembar = () => { $("lembar").scrollTop = 0; };
+function gerakDaftar(){   // kartu menu muncul berurutan; kelasnya dilepas lagi supaya tidak terulang tiap keranjang berubah
+  const d = $("daftar"); clearTimeout(gerakDaftar.t);
+  d.classList.remove("masuk"); void d.offsetWidth;
+  d.querySelectorAll(".kartu").forEach((k, i) => k.style.setProperty("--urut", Math.min(i, 8)));
+  d.classList.add("masuk"); gerakDaftar.t = setTimeout(() => d.classList.remove("masuk"), 900);
+}
 function segarkan(){ gambarMenu(); hitung(); }
 
 $("kategori").addEventListener("click", e => {
   const b = e.target.closest("[data-k]"); if (!b) return;
   katAktif = b.dataset.k; kataCari = ""; $("cari").value = ""; $("cari-hapus").hidden = true;
-  gambarKategori(); gambarMenu();
+  gambarKategori(); gambarMenu(); gerakDaftar();
   window.scrollTo({top:0, behavior:"smooth"});
   $("kategori").querySelector(".aktif").scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"});
 });
@@ -1318,21 +1402,26 @@ const lagiBuka = jam >= WARUNG.buka && jam < WARUNG.tutup;
 gambarStatus();
 $("bantuan").href = linkBantuan();
 $("langkah-utama").innerHTML = langkahHTML(1);
+$("cari-hapus").innerHTML = ikonSiluet("silang", .62);
 
 
+if ($("sambut")){
+  $("sambut-peta").href = WARUNG.peta; $("sambut-peta").insertAdjacentHTML("afterbegin", ikonSiluet("lokasi", 1) + " ");
+  $("sambut-wa").href = `https://wa.me/${WARUNG.wa}`; $("sambut-wa").insertAdjacentHTML("afterbegin", ikonSiluet("chat", 1) + " ");
+}
 $("alamat").textContent = WARUNG.alamat;
 $("peta").href = WARUNG.peta;
 $("jam-buka").textContent = `Setiap hari, ${WARUNG.buka}.00–${WARUNG.tutup}.00`;
 $("wa-langsung").href = `https://wa.me/${WARUNG.wa}`;
-$("wa-langsung").textContent = "0" + WARUNG.wa.slice(2);
+$("wa-langsung").textContent = waStrip(WARUNG.wa);
 $("tahun").textContent = new Date().getFullYear();
 if (WARUNG.pesananBanyak?.aktif && !MODE_KASIR){
   const h = WARUNG.pesananBanyak.hMin, ib = $("info-banyak");
   ib.hidden = false;
   ib.href = `https://wa.me/${WARUNG.wa}?text=` + encodeURIComponent(`Halo ${WARUNG.nama}, saya mau pesan dalam jumlah banyak untuk tanggal ...`);
-  ib.innerHTML = `<span style="font-size:24px">📦</span><span><b>Pesan jumlah banyak?</b><br>Untuk acara, kantor, atau hajatan, pesan lewat WA paling lambat H-${h}.</span><span class="panah">Chat WA →</span>`;
+  ib.innerHTML = `<span><b>Pesan jumlah banyak?</b><br>Untuk acara, kantor, atau hajatan, pesan lewat WA paling lambat H-${h}.</span><span class="panah">Chat WA →</span>`;
 }
-gambarKategori(); segarkan();
+gambarKategori(); segarkan(); if (!document.getElementById("sambut")) gerakDaftar();
 addEventListener("resize", hitung);   // lebar layar berubah (HP diputar): tinggi bar dihitung ulang
 const SIAP_MUAT_ULANG = () => !$("tirai").classList.contains("buka") && !pesanan.length && !terakhir && !document.querySelector("input:focus");
 /* muat ulang otomatis kalau web diperbarui (cek tiap 30 detik, hanya saat tidak sedang dipakai) */
@@ -1360,6 +1449,7 @@ if (MODE_KASIR){
   $("teks-status").textContent = "Mode kasir";
   $("bantuan").hidden = true;
   document.querySelector("header").insertAdjacentHTML("beforeend", `<a class="ke-papan" href="kasir.html">← Papan kasir</a>`);
+  if (DITANAM) document.querySelector(".ke-papan").addEventListener("click", e => { e.preventDefault(); pesanKePapan("tutup"); });
 }
 </script>
 </body>
