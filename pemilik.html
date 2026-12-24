@@ -734,7 +734,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798106439;
+window.VERSI_WEB = 1798108482;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -745,9 +745,9 @@ window.VERSI_WEB = 1798106439;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798106439"></script>
-<script src="menu.js?v=1798106439"></script>
-<script src="struk.js?v=1798106439"></script>
+<script src="cloud.js?v=1798108482"></script>
+<script src="menu.js?v=1798108482"></script>
+<script src="struk.js?v=1798108482"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1868,18 +1868,27 @@ const lamaTarget = () => { const n = +localStorage.getItem("cakmul_lama_target")
 const bulatRibu = n => Math.ceil(n / 1000) * 1000;
 const hitungTarget = (modal, kali) => bulatRibu(modal * kali);
 const belanjaBahan = k => k.bahan_id || ["Bahan","Gas","Kemasan"].includes(k.kategori);
+/* Bumbu hitam sekali bikin buat 5 hari: modalnya dibagi rata per hari, yang dihitung cuma hari yang sudah jalan di belanjaan ini. */
+const HARI_BUMBU = 5;
+const bumbuHitam = k => /bumbu\s*hitam/i.test(`${k.bahan || ""} ${k.keterangan || ""}`);
+const selisihHari = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);   // b - a
+function modalTarget(k, mulai, kini){
+  if (!bumbuHitam(k)) return k.tanggal >= mulai ? k.nominal : 0;
+  const awal = Math.max(0, selisihHari(k.tanggal, mulai)), akhir = Math.min(HARI_BUMBU - 1, selisihHari(k.tanggal, kini));
+  return Math.round(k.nominal / HARI_BUMBU * Math.max(0, akhir - awal + 1));
+}
 let TARGET = null;   // {mulai, modal, masuk, hariKe}; modal 0 = belum ada belanja
 async function muatTarget(){
   const n = new Date(), kini = tgl(n), awal = tgl(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 45));
   try {
-    const beli = (await api(`keluar?dari=${awal}&sampai=${kini}`, undefined, true)).filter(belanjaBahan);
-    const akhir = f => beli.filter(f).reduce((a, k) => k.tanggal > a ? k.tanggal : a, ""), isi = kata => k => kata.test(`${k.bahan || ""} ${k.keterangan || ""}`);
+    const beli = (await api(`keluar?dari=${awal}&sampai=${kini}`, undefined, true)).filter(k => belanjaBahan(k) || bumbuHitam(k));
+    const akhir = f => beli.filter(k => !bumbuHitam(k) && f(k)).reduce((a, k) => k.tanggal > a ? k.tanggal : a, ""), isi = kata => k => kata.test(`${k.bahan || ""} ${k.keterangan || ""}`);
     const mulai = akhir(isi(/bebek/i)) || akhir(isi(/ayam/i)) || akhir(() => true);
     if (!mulai) TARGET = {modal: 0};
     else {
       const jual = await api(`pesanan?dari=${mulai}&sampai=${kini}`, undefined, true);
-      TARGET = {mulai, modal: jumlah(beli.filter(k => k.tanggal >= mulai), k => k.nominal), masuk: jumlah(jual.filter(p => p.lunas && p.status !== "batal")),
-        hariKe: Math.round((new Date(kini + "T12:00") - new Date(mulai + "T12:00")) / 864e5) + 1};
+      TARGET = {mulai, modal: jumlah(beli, k => modalTarget(k, mulai, kini)), bumbu: beli.some(k => bumbuHitam(k) && modalTarget(k, mulai, kini) > 0), masuk: jumlah(jual.filter(p => p.lunas && p.status !== "batal")),
+        hariKe: selisihHari(mulai, kini) + 1};
     }
     segarkanMudah();
   } catch(e){}   // gagal dimuat: angka terakhir tetap dipakai
@@ -1898,7 +1907,7 @@ function kartuTarget(){
 const LAYAR = {
   target(){
     const m = TARGET && TARGET.modal || 0, kali = kaliTarget(), lama = lamaTarget();
-    return kepalaM("Target belanjaan") + `${m ? `<p>Belanja bahan sejak ${tglIndo(TARGET.mulai)}: <b>${rp(m)}</b></p>` : ""}
+    return kepalaM("Target belanjaan") + `${m ? `<p>Belanja bahan sejak ${tglIndo(TARGET.mulai)}: <b>${rp(m)}</b>${TARGET.bumbu ? `<br><small>Bumbu hitam dibagi ${HARI_BUMBU} hari, jadi nambah sedikit tiap hari.</small>` : ""}</p>` : ""}
       <p class="m-sub">Mau untung seberapa?</p>
       <div class="m-kali">${KALI_TARGET.map(([k, t]) => `<button type="button" data-m-kali="${k}" class="${k === kali ? "aktif" : ""}" aria-pressed="${k === kali}"><span>${t}</span>${m ? `<b>${rp(hitungTarget(m, k))}</b><small>Lebihnya ${rp(hitungTarget(m, k) - m)} dari uang belanja</small>` : `<small>Belanja Rp100.000, targetnya ${rp(hitungTarget(100000, k))}</small>`}</button>`).join("")}</div>
       <p class="m-sub" style="margin-top:20px">Bebek biasanya habis berapa hari?</p>
