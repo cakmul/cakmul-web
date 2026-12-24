@@ -382,9 +382,25 @@
   .m-uang > b{display:block;font-size:min(42px,10.5vw);line-height:1.15;margin:2px 0}
   .m-uang > small{font-size:16px;opacity:.9}
   .m-uang .m-dua{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  .m-uang .m-dua div{background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px;min-width:0}
+  .m-uang .m-dua div{background:rgba(255,255,255,.13);border-radius:14px;padding:10px;min-width:0}
   .m-uang .m-dua span{display:block;font-size:16px}
-  .m-uang .m-dua b{font-size:min(22px,5.6vw);overflow-wrap:anywhere}
+  .m-uang .m-dua b{font-size:min(22px,4.7vw);white-space:nowrap}
+  .m-target{display:block;width:100%;text-align:left;font:inherit;color:var(--tinta);background:#fff;border:3px solid var(--tinta);border-radius:20px;padding:14px 18px;margin-top:10px;--lubang-ikon:#fff}
+  .m-target > span{display:block;font-weight:700;font-size:18px}
+  .m-target > b{display:block;font-size:min(34px,8.8vw);line-height:1.2}
+  .m-target > strong{display:block;font-size:20px;color:var(--merah)}
+  .m-target.capai > strong{color:#2f6b1f}
+  .m-target > small{display:block;font-size:16px;margin-top:2px}
+  .m-batang{display:block;height:16px;border-radius:8px;background:#e6dfc8;overflow:hidden;margin:8px 0}
+  .m-batang i{display:block;height:100%;background:var(--merah);border-radius:8px}
+  .m-target.capai .m-batang i{background:#3f8f2b}
+  .m-kali{display:grid;gap:10px}
+  .m-kali button{font:inherit;text-align:left;color:var(--tinta);background:#fff;border:3px solid #e0d6b0;border-radius:18px;padding:14px 18px}
+  .m-kali button.aktif{border-color:var(--tinta);background:var(--kuning)}
+  .m-kali span,.m-kali b,.m-kali small{display:block}
+  .m-kali span{font-weight:700;font-size:18px}
+  .m-kali b{font-size:26px;line-height:1.25}
+  .m-kali small{font-size:16px}
   .m-info{display:flex;gap:10px;align-items:center;background:var(--kuning);border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700;--lubang-ikon:var(--kuning)}
   .m-info.merah{background:#fdeceb;color:var(--merah);--lubang-ikon:#fdeceb}
   .m-tombol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
@@ -712,7 +728,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798105166;
+window.VERSI_WEB = 1798105347;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -723,9 +739,9 @@ window.VERSI_WEB = 1798105166;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798105166"></script>
-<script src="menu.js?v=1798105166"></script>
-<script src="struk.js?v=1798105166"></script>
+<script src="cloud.js?v=1798105347"></script>
+<script src="menu.js?v=1798105347"></script>
+<script src="struk.js?v=1798105347"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1733,6 +1749,7 @@ const BANTUAN = {
     "Habis belanja, tekan <b>Catat belanja</b>. Pilih barangnya, isi jumlah dan harganya, lalu <b>Simpan</b>.",
     "Salah catat? Buka <b>Catat belanja</b>, cari di bawah, tekan <b>Hapus</b>, lalu catat lagi.",
     "Ada makanan yang habis? Tekan <b>Menu habis</b>, lalu tekan gambarnya.",
+    "<b>Target jualan</b> dihitung dari belanja bahan hari itu. Tekan kotaknya kalau mau mengubah untungnya.",
     "Mau lihat uang kemarin? Tekan <b>Kemarin</b> di atas.",
     "Bingung mau balik? Tekan <b>← Kembali</b>."]],
   ringkasan: ["Ringkasan", [
@@ -1815,7 +1832,7 @@ const kepalaM = judul => `<div class="m-kepala"><button class="m-kembali" type="
 const statusM = b => b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Tinggal sedikit","l-kuning"] : ["Ada","l-hijau"];
 
 /* Tombol kembali di HP ikut jalan: depan → daftar → isian, mundurnya selalu satu langkah walau sudah mencatat banyak barang */
-const DALAM = {depan: 0, beli: 1, beres: 1, stok: 1, habis: 1, jual: 1, isi: 2, sisa: 2}, INDUK = {isi: "beli", sisa: "stok"};
+const DALAM = {depan: 0, target: 1, beli: 1, beres: 1, stok: 1, habis: 1, jual: 1, isi: 2, sisa: 2}, INDUK = {isi: "beli", sisa: "stok"};
 let tujuM = null;
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // tiap layar mulai dari atas, tombol Kembali selalu kelihatan
 function keLayar(nama, data = null){
@@ -1835,7 +1852,29 @@ function aturMudah(nyala){
   gambarMudah(); scrollTo(0, 0);
 }
 
+/* Target jualan sehari = belanja bahan hari itu x pengali, dibulatkan ke atas per Rp1.000. Pengali disimpan di perangkat ini. */
+const KALI_TARGET = [[1.5, "Untung sedikit"], [2, "Untung sedang"], [2.5, "Untung banyak"], [3, "Untung paling banyak"]];
+const kaliTarget = () => { const k = +localStorage.getItem("cakmul_kali_target"); return KALI_TARGET.some(([x]) => x === k) ? k : 2; };
+const belanjaBahan = () => jumlah(KELUAR.filter(k => k.bahan_id || ["Bahan","Gas","Kemasan"].includes(k.kategori)), k => k.nominal);
+const hitungTarget = (belanja, kali) => Math.ceil(belanja * kali / 1000) * 1000;
+function kartuTarget(a){
+  if (!a || !["hari","kemarin"].includes(periode)) return "";
+  const kini = periode === "hari", belanja = belanjaBahan(), judul = `Target jualan ${kini ? "hari ini" : "kemarin"}`;
+  if (!belanja) return `<div class="m-target"><span>${judul}</span><small>${kini ? "Catat belanja dulu. Targetnya nanti muncul di sini." : "Kemarin tidak ada belanja bahan yang dicatat."}</small></div>`;
+  const target = hitungTarget(belanja, kaliTarget()), kurang = target - a.masuk, persen = Math.min(100, Math.floor(a.masuk / target * 100));
+  return `<button type="button" class="m-target${kurang <= 0 ? " capai" : ""}" data-m="target"><span>${judul}</span><b>${rp(target)}</b>
+    <i class="m-batang" aria-hidden="true"><i style="width:${persen}%"></i></i>
+    <strong>${kurang <= 0 ? `${ik("centang-bulat")} Target tercapai` : (kini ? `Kurang ${rp(kurang)} lagi` : `Kurang ${rp(kurang)}`)}</strong>
+    <small>Dari belanja bahan ${rp(belanja)}. Tekan untuk mengubah.</small></button>`;
+}
+
 const LAYAR = {
+  target(){
+    const siap = uangTermuat === $("dari").value + $("sampai").value, b = siap ? belanjaBahan() : 0, kali = kaliTarget(), nama = periode === "kemarin" ? "kemarin" : "hari ini";
+    return kepalaM("Target jualan") + `<p>${b ? `Belanja bahan ${nama} <b>${rp(b)}</b>. Mau untung seberapa?` : "Mau untung seberapa?"}</p>
+      <div class="m-kali">${KALI_TARGET.map(([k, t]) => `<button type="button" data-m-kali="${k}" class="${k === kali ? "aktif" : ""}" aria-pressed="${k === kali}"><span>${t}</span>${b ? `<b>${rp(hitungTarget(b, k))}</b><small>Lebihnya ${rp(hitungTarget(b, k) - b)} dari uang belanja</small>` : `<small>Belanja Rp100.000, targetnya ${rp(hitungTarget(100000, k))}</small>`}</button>`).join("")}</div>
+      <p>Lebihnya belum dipotong gaji, listrik, dan sewa.</p>`;
+  },
   depan(){
     const siap = uangTermuat === $("dari").value + $("sampai").value, a = siap ? hitungAngka() : null, u = n => siap ? rp(n) : "…";
     const belum = a ? a.belum : [], stokHabis = BAHAN.filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0)).length, nHabis = (SET.habis || []).length;
@@ -1844,6 +1883,7 @@ const LAYAR = {
       <div class="m-hari">${[["hari","Hari ini"],["kemarin","Kemarin"],["bulan","Bulan ini"]].map(([k, t]) => `<button type="button" data-m-hari="${k}" class="${periode === k ? "aktif" : ""}">${t}</button>`).join("")}</div>
       <div class="m-uang"><span>Uang masuk</span><b>${a ? u(a.masuk) : "…"}</b><small>${a ? `${a.nLunas} pesanan sudah dibayar` : "Sedang memuat"}</small>
         <div class="m-dua"><div><span>Uang keluar</span><b>${a ? u(a.keluar) : "…"}</b></div><div><span>Sisanya</span><b>${a ? u(a.untung) : "…"}</b></div></div></div>
+      ${kartuTarget(a)}
       ${belum.length ? `<div class="m-info">${ik("peringatan")}<div>${belum.length} pesanan belum dibayar: ${rp(jumlah(belum))}</div></div>` : ""}
       ${a && a.laciSelisih < 0 ? `<div class="m-info merah">${ik("peringatan")}<div>Uang di laci kurang ${rp(-a.laciSelisih)}</div></div>` : ""}
       <div class="m-tombol">
@@ -1922,6 +1962,7 @@ $("mudah").addEventListener("input", e => {
 $("mudah").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.mHari){ aturPeriode(t.dataset.mHari); gambarMudah(); return muatSemua(); }
+  if (t.dataset.mKali){ localStorage.setItem("cakmul_kali_target", t.dataset.mKali); kabar("Target diganti", "ok"); return keLayar("depan"); }
   if (t.dataset.mBeli) return keLayar("isi", JSON.parse(t.dataset.mBeli));
   if (t.dataset.mSisa) return keLayar("sisa", {id: +t.dataset.mSisa});
   if (t.dataset.mTambah){ const i = $("m-jumlah"); i.value = angkaTampil(Math.max(0, angkaKetik(i.value) + +t.dataset.mTambah)); return; }
