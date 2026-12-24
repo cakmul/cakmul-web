@@ -54,21 +54,21 @@ const MENU = [
   {no:"S8",  nama:"Bebek Bakar Besar",             harga:33000, ket:"Bebek bakar + sambel merah, tanpa nasi, porsi besar", foto:"foto/S8.jpg"},
   {no:"S9",  nama:"Bebek Kremes Sedang",           harga:18000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi sedang", foto:"foto/S9.jpg"},
   {no:"S10", nama:"Bebek Kremes Besar",            harga:33000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi besar", foto:"foto/S10.jpg"},
-  {no:"S11", nama:"Ayam Kresjo",                   harga:17000, ket:"Ayam kresjo (kremes ijo) + sambel merah, tanpa nasi"},
-  {no:"S12", nama:"Tempe",                         harga:2000, ket:"Lauk tambahan"},
-  {no:"S15", nama:"Tahu",                          harga:2000, ket:"Lauk tambahan"},
-  {no:"S16", nama:"Nasi Putih",                    harga:6000, ket:"Satu porsi nasi putih"},
-  {no:"S13", nama:"Ati Ampela Bebek",              harga:10000, ket:"Lauk tambahan"},
-  {no:"S14", nama:"Kepala Bebek Bumbu Hitam",      harga:10000, ket:"Lauk tambahan, pakai bumbu hitam"},
-  {no:"S17", nama:"Kepala Bebek Biasa",            harga:7000, ket:"Lauk tambahan, tanpa bumbu hitam"},
-  {no:"S18", nama:"Ayam Mentah",                   harga:15000, ket:"Per potong, belum dimasak", hanyaKasir:true},   // langganan kafe; pembeli online tidak melihat & tidak bisa pesan
+  {no:"S11", nama:"Ayam Kresjo",                   harga:17000, ket:"Ayam kresjo (kremes ijo) + sambel merah, tanpa nasi", foto:"foto/S11.jpg"},
+  {no:"S12", nama:"Tempe",                         harga:2000, ket:"Lauk tambahan", foto:"foto/S12.jpg"},
+  {no:"S15", nama:"Tahu",                          harga:2000, ket:"Lauk tambahan", foto:"foto/S15.jpg"},
+  {no:"S16", nama:"Nasi Putih",                    harga:6000, ket:"Satu porsi nasi putih", foto:"foto/S16.jpg"},
+  {no:"S13", nama:"Ati Ampela Bebek",              harga:10000, ket:"Lauk tambahan", foto:"foto/S13.jpg"},
+  {no:"S14", nama:"Kepala Bebek Bumbu Hitam",      harga:10000, ket:"Lauk tambahan, pakai bumbu hitam", foto:"foto/S14.jpg"},
+  {no:"S17", nama:"Kepala Bebek Biasa",            harga:7000, ket:"Lauk tambahan, tanpa bumbu hitam", foto:"foto/S17.jpg"},
+  {no:"S18", nama:"Ayam Mentah",                   harga:15000, ket:"Per potong, belum dimasak", foto:"foto/S18.jpg", hanyaKasir:true},   // langganan kafe; pembeli online tidak melihat & tidak bisa pesan
 
-  {no:"M1",  nama:"Es Teh Manis",                  harga:5000, ket:"Teh manis dingin"},
-  {no:"M2",  nama:"Teh Manis Hangat",              harga:4000, ket:"Teh manis hangat"},
-  {no:"M3",  nama:"Es Teh Tawar / Hangat",         harga:2000, ket:"Teh tawar, dingin atau hangat"},
-  {no:"M4",  nama:"Es Jeruk",                      harga:7000, ket:"Jeruk dingin"},
-  {no:"M5",  nama:"Le Mineral",                    harga:5000, ket:"Air mineral botol"},
-  {no:"M6",  nama:"Teh Pucuk",                     harga:5000, ket:"Teh botol"}
+  {no:"M1",  nama:"Es Teh Manis",                  harga:5000, ket:"Teh manis dingin", foto:"foto/M1.jpg"},
+  {no:"M2",  nama:"Teh Manis Hangat",              harga:4000, ket:"Teh manis hangat", foto:"foto/M2.jpg"},
+  {no:"M3",  nama:"Es Teh Tawar / Hangat",         harga:2000, ket:"Teh tawar, dingin atau hangat", foto:"foto/M3.jpg"},
+  {no:"M4",  nama:"Es Jeruk",                      harga:7000, ket:"Jeruk dingin", foto:"foto/M4.jpg"},
+  {no:"M5",  nama:"Le Mineral",                    harga:5000, ket:"Air mineral botol", foto:"foto/M5.jpg"},
+  {no:"M6",  nama:"Teh Pucuk",                     harga:5000, ket:"Teh botol", foto:"foto/M6.jpg"}
 ];
 // Pilihan di dalam menu (muncul saat tekan + di menu makanan)
 const OPSI = {
