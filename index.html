@@ -557,7 +557,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798117730;
+window.VERSI_WEB = 1798118101;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -568,9 +568,9 @@ window.VERSI_WEB = 1798117730;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798117730"></script>
-<script src="menu.js?v=1798117730"></script>
-<script src="struk.js?v=1798117730"></script>
+<script src="cloud.js?v=1798118101"></script>
+<script src="menu.js?v=1798118101"></script>
+<script src="struk.js?v=1798118101"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -608,7 +608,37 @@ const ikonDari = m => {
 const LARIS = `<span class="laris">${ikonSiluet("bintang", 1)} Paling laris</span>`;
 // Urutan tampil: paling laris dulu, lalu bebek, kepala bebek, ati ampela bebek, ayam, lainnya (tempe, tahu).
 const jenisMenu = m => /^(Nasi )?Bebek/.test(m.nama) ? 0 : m.nama.startsWith("Kepala Bebek") ? 0.5 : m.nama === "Ati Ampela Bebek" ? 0.6 : /^(Nasi )?Ayam/.test(m.nama) ? 1 : 2;
-const urutMenu = (x,y) => (menuHabis(x.no) - menuHabis(y.no)) || (!!y.laris - !!x.laris) || (jenisMenu(x) - jenisMenu(y));   // menu habis paling bawah
+/* Kasir: menu yang paling sering dibeli (30 hari sampai kemarin) otomatis di atas. Dihitung sekali sehari supaya letak menu tidak pindah-pindah
+   waktu dipakai. Datanya masih sedikit (di bawah LARIS_MIN pesanan) atau belum ada: urutan biasa. Halaman pembeli tidak ikut. */
+const LARIS_MIN = 20, LARIS_ATAS = 4;
+const hariIni = () => new Date().toLocaleDateString("sv", {timeZone:"Asia/Jakarta"});
+let larisKasir = null, larisCoba = {pin:null, jam:0};
+if (new URLSearchParams(location.search).get("mode") === "kasir") try { larisKasir = JSON.parse(localStorage.getItem("cakmul_laris")); } catch(e){}
+const larisCukup = () => !!larisKasir && larisKasir.pesanan >= LARIS_MIN;
+const seringDibeli = m => (larisCukup() && larisKasir.menu[m.no]) || [0, 0];   // [berapa kali dibeli, jumlah porsi]
+const bedaLaris = (x,y) => seringDibeli(y)[0] - seringDibeli(x)[0] || seringDibeli(y)[1] - seringDibeli(x)[1];
+const palingAtas = () => larisCukup() ? MENU.filter(m => seringDibeli(m)[0] && !menuHabis(m.no) && !(m.hanyaKasir && kasirOjol())).sort(urutMenu).slice(0, LARIS_ATAS) : [];
+const tandaLaris = m => larisCukup() ? palingAtas().includes(m) : m.laris;
+async function cekLaris(){
+  if (!MODE_KASIR || !adaServer || (larisKasir && larisKasir.hari === hariIni())) return;
+  // jangan menggeser menu yang sedang dilihat: tunggu sampai pilih menu ditutup / keranjang kosong
+  const diam = () => !pesanan.length && !$("tirai").classList.contains("buka") && !rapiCari(kataCari)
+    && (DITANAM ? !parent.document.getElementById("pilih-menu").classList.contains("tampil") : scrollY < 10);
+  if (!diam()) return;
+  const pin = localStorage.getItem("cakmul_pin") || "";
+  if (larisCoba.pin === pin && Date.now() - larisCoba.jam < 600000) return;   // baru saja gagal: coba lagi 10 menit kemudian
+  larisCoba = {pin, jam: Date.now()};
+  try {
+    const r = await fetch("api/kasir/laris", {cache:"no-store", headers:{"X-PIN": pin}});
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d || !d.menu) return;
+    if (!diam()){ larisCoba.jam = 0; return; }
+    larisKasir = d; try { localStorage.setItem("cakmul_laris", JSON.stringify(d)); } catch(e){}
+    segarkan();
+  } catch(e){}
+}
+const urutMenu = (x,y) => (menuHabis(x.no) - menuHabis(y.no)) || bedaLaris(x,y) || (!!y.laris - !!x.laris) || (jenisMenu(x) - jenisMenu(y));   // menu habis paling bawah
 const pesanan = [];        // {kunci, no, bagian, pisah, extra:[nama], n}
 const menuDari = no => MENU.find(m => m.no===no);
 const jumlahMenu = no => pesanan.filter(p => p.no===no).reduce((a,p) => a+p.n, 0);
@@ -643,9 +673,9 @@ function kartu(m){
   const n = jumlahMenu(m.no), habis = menuHabis(m.no);
   return `
     <div class="kartu ${n?"ada":""} ${habis?"habis":""}">
-      <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${katDari(m).warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${m.laris && !habis ? LARIS : ""}${habis ? `<span class="cap-habis">Habis</span>` : ""}</div>
+      <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${katDari(m).warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${tandaLaris(m) && !habis ? LARIS : ""}${habis ? `<span class="cap-habis">Habis</span>` : ""}</div>
       <div class="teks">
-        ${m.laris && !habis ? `<span class="laris-teks">${ikonSiluet("bintang", 1)} Paling laris</span>` : ""}
+        ${tandaLaris(m) && !habis ? `<span class="laris-teks">${ikonSiluet("bintang", 1)} Paling laris</span>` : ""}
         <h3>${m.nama}</h3>
         <p class="ket">${habis ? "Maaf, sedang habis. Coba menu lain dulu ya." : m.ket || ""}</p>
         <div class="bawah">
@@ -684,7 +714,12 @@ function gambarMenu(){
   $("judul-kat").textContent = k.nama;
   $("sub-kat").textContent = k.sub + `. Tekan "+ Pesan" untuk memesan.`;
   const bagian = semua ? KATEGORI : [k];
-  $("daftar").innerHTML = bagian.map(b => `
+  const atas = semua ? palingAtas() : [];
+  $("daftar").innerHTML = (atas.length ? `
+    <div class="kelompok">
+      <h2>Paling sering dibeli <small>30 hari terakhir</small></h2>
+      <div class="grid">${atas.map(kartu).join("")}</div>
+    </div>` : "") + bagian.map(b => `
     <div class="kelompok">
       ${semua ? `<h2>${b.nama} <small>${b.sub}</small></h2>` : ""}
       <div class="grid">${MENU.filter(m => katDari(m)===b && !(m.hanyaKasir && kasirOjol())).sort(urutMenu).map(kartu).join("")}</div>
@@ -800,6 +835,7 @@ function terapkanSetelan(d){
 }
 function cekSetelan(){
   if (!adaServer) return Promise.resolve(false);
+  cekLaris();
   return fetch("api/setelan", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => d ? terapkanSetelan(d) : false).catch(() => false);
 }
 /* ===== QRIS nominal otomatis =====
@@ -940,7 +976,7 @@ function gambarPilihan(){
   const satu = m.harga + [...opsiExtra].reduce((a,e) => a + OPSI.extra.find(x => x.nama===e).harga, 0);
   $("lembar").innerHTML = `
     <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
-    <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${k.warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${m.laris ? LARIS : ""}</div>
+    <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${k.warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${tandaLaris(m) ? LARIS : ""}</div>
     <h2>${m.nama}</h2>
     <p class="sub">${m.ket || ""}</p>
     <p class="harga-besar">${rp(m.harga)}</p>
