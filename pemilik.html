@@ -445,6 +445,9 @@
   .m-menu .habis{border-color:var(--merah)}
   .m-menu .habis img,.m-menu .habis .m-tanpa{filter:grayscale(1);opacity:.45}
   .m-menu .habis span{background:var(--merah);color:#fff;--lubang-ikon:var(--merah)}
+  .kel-bahan{grid-column:1/-1;margin:18px 0 0;font-size:18px;border-bottom:3px solid var(--tinta);padding-bottom:4px}
+  .kel-bahan:first-child{margin-top:0}
+  .m-daftar + .m-sub{margin-top:20px}
 </style>
 </head>
 <body>
@@ -709,7 +712,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798104893;
+window.VERSI_WEB = 1798105166;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -720,9 +723,9 @@ window.VERSI_WEB = 1798104893;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798104893"></script>
-<script src="menu.js?v=1798104893"></script>
-<script src="struk.js?v=1798104893"></script>
+<script src="cloud.js?v=1798105166"></script>
+<script src="menu.js?v=1798105166"></script>
+<script src="struk.js?v=1798105166"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -740,6 +743,9 @@ for (const k in IKON_PEMILIK) if (!IKON_SILUET[k]) IKON_SILUET[k] = IKON_PEMILIK
 const ik = (nama, skala) => ikonSiluet(nama, skala);
 document.querySelectorAll("i[data-ikon]").forEach(e => e.outerHTML = ik(e.dataset.ikon));   // ikon di HTML tetap (judul, tombol, menu bawah)
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Nama rapi: huruf depan tiap kata besar ("bawang putih" → "Bawang Putih", "BEBEK" → "Bebek"). Satuan selalu huruf kecil. */
+const namaRapi = t => { t = String(t ?? "").trim().replace(/\s+/g, " "); if (t.length > 4 && t === t.toUpperCase()) t = t.toLowerCase(); return t.replace(/(^|[\s(/-])(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase()); };
+const satuanRapi = t => String(t ?? "").trim().toLowerCase();
 const angkaTampil = n => (Math.round(n * 100) / 100).toLocaleString("id-ID");
 const tgl = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const tglIndo = t => { const [y,m,d] = t.split("-"); return `${+d} ${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][m-1]}`; };
@@ -840,7 +846,10 @@ async function muatSemua(){
       api(`kas?dari=${d}&sampai=${s}`, undefined, true).catch(() => [])]);
     if (hasil.some(h => h.status === "rejected" && h.reason.message === "pin")) return;   // layar PIN sudah dibuka
     const ada = hasil.map(h => h.status === "fulfilled"), nilai = (i, lama) => ada[i] ? hasil[i].value : lama;
-    PESANAN = nilai(0, PESANAN); KELUAR = nilai(1, KELUAR); BAHAN = nilai(2, BAHAN); RESEP = nilai(3, RESEP); KOREKSI = nilai(4, KOREKSI); KAS = nilai(5, KAS);
+    PESANAN = nilai(0, PESANAN); KELUAR = nilai(1, KELUAR); BAHAN = nilai(2, BAHAN);
+    BAHAN.forEach(b => { b.nama = namaRapi(b.nama); b.satuan = satuanRapi(b.satuan); }); RESEP = nilai(3, RESEP); KOREKSI = nilai(4, KOREKSI);
+    [...KELUAR, ...KOREKSI].forEach(k => { if (k.bahan){ k.bahan = namaRapi(k.bahan); k.satuan = satuanRapi(k.satuan); } });
+    KAS = nilai(5, KAS);
     // Satu data gagal dimuat atau satu bagian galat tidak boleh mengosongkan bagian lain. Angka uang hanya digambar kalau datanya lengkap.
     const gbr = (boleh, f) => { if (boleh) try { f(); } catch(e){ console.error(e); } };
     gbr(ada[2], gambarPilihBahan); gbr(ada[0] && ada[1] && ada[2] && ada[3], gambarRingkasan); gbr(ada[0], gambarPenjualan);
@@ -1227,7 +1236,7 @@ $("k-bahan").addEventListener("change", aturFormKeluar);
 /* Isi pilihan Bahan. Paling bawah selalu ada "+ Bahan baru", jadi belanja bisa dicatat walau daftar bahan masih kosong. */
 let isiPilihBahan = "";
 function gambarPilihBahan(){
-  const el = $("k-bahan"), html = BAHAN.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("") + `<option value="baru">+ Baru</option>`;
+  const el = $("k-bahan"), html = perKelompok(BAHAN).map(([j, isi]) => `<optgroup label="${esc(j)}">${isi.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("")}</optgroup>`).join("") + `<option value="baru">+ Baru</option>`;
   if (html === isiPilihBahan) return;   // tidak berubah: jangan digambar ulang, pilihan yang sedang dibuka bisa tertutup sendiri
   const pilih = el.value;
   el.innerHTML = isiPilihBahan = html;
@@ -1249,6 +1258,7 @@ function gambarBelanja(){
     : `<div class="kosong">Belum ada pengeluaran di tanggal ini</div>`;
 }
 async function cariAtauBuatBahan(nama, satuan){   // nama yang sudah ada dipakai lagi, tidak dobel
+  nama = namaRapi(nama); satuan = satuanRapi(satuan);
   const sama = BAHAN.find(b => b.nama.trim().toLowerCase() === nama.toLowerCase());
   if (sama) return sama.id;
   const {id} = await api("bahan", {nama, satuan, minimum: 0});
@@ -1296,10 +1306,10 @@ function gambarStok(){
     <button class="tombol hijau" id="isi-bahan-warung">Isi ${kurang.length} bahan sekaligus</button></div>`;
   $("daftar-bahan").hidden = !BAHAN.length;
   $("daftar-bahan").innerHTML = BAHAN.length ? `<div class="daftar-bahan">${
-    BAHAN.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
+    perKelompok(BAHAN).map(([j, isi]) => `<h4 class="kel-bahan">${esc(j)}</h4>` + isi.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
       return `<div class="bahan"><div class="bahan-info"><b>${esc(b.nama)}</b><small>min. ${angkaTampil(b.minimum)} ${esc(b.satuan)}</small></div>
         <div class="bahan-stok"><b>${angkaTampil(b.stok)}</b> ${esc(b.satuan)}<span class="label ${st[1]}">${st[0]}</span></div>
-        <div class="bahan-tombol"><button class="kecil-btn" data-hitung="${b.id}">Hitung ulang</button><button class="kecil-btn" data-ubah-bahan="${b.id}">Ubah</button></div></div>`; }).join("")}</div>
+        <div class="bahan-tombol"><button class="kecil-btn" data-hitung="${b.id}">Hitung ulang</button><button class="kecil-btn" data-ubah-bahan="${b.id}">Ubah</button></div></div>`; }).join("")).join("")}</div>
     <p class="sub" style="margin:10px 0 0">“Hitung ulang” = isi jumlah yang benar-benar ada di dapur (stok opname).</p>` : `<div class="kosong">Belum ada bahan</div>`;
   const riwayat = (KOREKSI || []).slice(0, 30);
   $("riwayat-stok").innerHTML = riwayat.length ? `<table><tr><th>Waktu</th><th>Bahan</th><th class="kanan">Ubah</th><th>Catatan</th></tr>${
@@ -1320,7 +1330,7 @@ $("form-bahan").addEventListener("submit", async e => {
   e.preventDefault();
   const baru = $("b-nama").value.trim().toLowerCase();
   if (BAHAN.some(b => b.nama.trim().toLowerCase() === baru)) return kabar(`Bahan "${$("b-nama").value.trim()}" sudah ada di daftar`, "gagal");
-  try { await api("bahan", {nama: $("b-nama").value, satuan: $("b-satuan").value, minimum: +$("b-min").value || 0});
+  try { await api("bahan", {nama: namaRapi($("b-nama").value), satuan: satuanRapi($("b-satuan").value), minimum: +$("b-min").value || 0});
     $("b-nama").value = $("b-satuan").value = $("b-min").value = ""; kabar("Bahan ditambah", "ok"); muatSemua(); } catch(e){}
 });
 
@@ -1363,7 +1373,7 @@ document.addEventListener("click", async e => {
           : `${esc(bhn.join(", "))} juga ada di resep bagian: ${esc(lawan.join(", "))}. Tiap porsi terjual, stok dan modalnya terpotong dua kali. Kosongkan ${esc(bhn.join(", "))} di resep ini, cukup isi nasi, sambel, bumbu.`}</small></div></div>` : ""}
       ${utama && menuBerbagian(utama) ? `<p class="catatan">Menu ini punya pilihan Paha / Dada / Sayap. Dagingnya diisi di kotak bagian (mis. “Paha ${jenisDaging(utama.nama)}”), bukan di sini. Di sini cukup nasi, sambel, bumbu.</p>` : ""}
       ${m.bagian ? `<p class="catatan">Isi bahan potongan saja (mis. 1 ${esc(m.nama.toLowerCase())}). Resep menu utamanya cukup nasi, sambel, bumbu.</p>` : ""}
-      <form id="form-resep" data-kode="${esc(m.kode)}">${BAHAN.map(b => `<div class="baris-bahan"><span>${esc(b.nama)}</span>
+      <form id="form-resep" data-kode="${esc(m.kode)}">${perKelompok(BAHAN).flatMap(([, isi]) => isi).map(b => `<div class="baris-bahan"><span>${esc(b.nama)}</span>
       <input type="number" inputmode="decimal" step="any" min="0" data-bahan="${b.id}" value="${isi(b.id)}"><span>${esc(b.satuan)}</span></div>`).join("")}
       <div class="aksi"><button class="tombol tipis" type="button" data-tutup>Batal</button><button class="tombol hijau">Simpan resep</button></div></form>`);
   }
@@ -1374,16 +1384,27 @@ document.addEventListener("submit", async e => {
   e.preventDefault();
   try {
     if (f.id === "form-hitung"){ const r = await api("koreksi", {bahan_id: +f.dataset.id, stok: +$("h-stok").value, catatan: $("h-cat").value}); kabar(r.beda ? `Disesuaikan ${r.beda > 0 ? "+" : ""}${angkaTampil(r.beda)}` : "Sudah sesuai"); }
-    if (f.id === "form-ubah-bahan") { await api("bahan", {id: +f.dataset.id, nama: $("u-nama").value, satuan: $("u-satuan").value, minimum: +$("u-min").value || 0}); kabar("Tersimpan", "ok"); }
+    if (f.id === "form-ubah-bahan") { await api("bahan", {id: +f.dataset.id, nama: namaRapi($("u-nama").value), satuan: satuanRapi($("u-satuan").value), minimum: +$("u-min").value || 0}); kabar("Tersimpan", "ok"); }
     if (f.id === "form-resep") { await api("resep", {kode: f.dataset.kode, isi: [...f.querySelectorAll("[data-bahan]")].map(i => ({bahan_id: +i.dataset.bahan, jumlah: +i.value || 0}))}); kabar("Resep tersimpan", "ok"); }
     tutup(); muatSemua();
   } catch(e){}
 });
 
-/* Daftar bahan warung dari Topan (24 Des 2026). Satuannya tebakan, bisa diganti lewat tombol "Ubah" di tab Stok. */
-const BAHAN_WARUNG = [["Bebek","ekor"], ["Ayam","ekor"], ["Beras","kg"], ["Minyak","liter"], ["Timun","kg"], ["Kol","kg"], ["Cabe","kg"],
-  ["Bawang merah","kg"], ["Bawang putih","kg"], ["Lengkuas","kg"], ["Jahe","kg"], ["Kunyit","kg"], ["Sereh","ikat"], ["Ketumbar","kg"], ["Jinten","kg"],
-  ["Garam","bungkus"], ["Royco","bungkus"], ["Gula","kg"], ["Micin","bungkus"], ["Kemasan","pcs"], ["Gas","tabung"]];
+/* Daftar bahan warung dari Topan (24 Des 2026), dikelompokkan supaya gampang dicari. Satuannya tebakan, bisa diganti lewat tombol "Ubah" di tab Stok. */
+const KELOMPOK_BAHAN = [
+  ["Daging & Lauk", [["Bebek","ekor"], ["Ayam","ekor"], ["Tempe","papan"], ["Tahu","bungkus"]]],
+  ["Sayur & Cabe", [["Timun","kg"], ["Kol","kg"], ["Cabe","kg"]]],
+  ["Bumbu Dapur", [["Bawang Merah","kg"], ["Bawang Putih","kg"], ["Lengkuas","kg"], ["Jahe","kg"], ["Kunyit","kg"], ["Sereh","ikat"], ["Ketumbar","kg"], ["Jinten","kg"]]],
+  ["Garam, Gula & Penyedap", [["Garam","bungkus"], ["Gula","kg"], ["Royco","bungkus"], ["Micin","bungkus"]]],
+  ["Beras, Tepung & Minyak", [["Beras","kg"], ["Tapioka","kg"], ["Tepung Beras","kg"], ["Minyak","liter"]]],
+  ["Gas & Kemasan", [["Gas","tabung"], ["Kemasan","pcs"]]]];
+const BAHAN_WARUNG = KELOMPOK_BAHAN.flatMap(([, isi]) => isi);
+const kunciBahan = n => String(n).trim().toLowerCase();
+/* Susun daftar bahan per kelompok: [[judul, [bahan, ...]], ...]. Bahan yang ditambah sendiri masuk "Lain-lain". */
+function perKelompok(daftar){
+  const sisa = new Set(daftar), hasil = KELOMPOK_BAHAN.map(([judul, isi]) => [judul, isi.flatMap(([n]) => daftar.filter(b => kunciBahan(b.nama) === kunciBahan(n) && sisa.delete(b)))]);
+  return [...hasil, ["Lain-lain", [...sisa]]].filter(([, isi]) => isi.length);
+}
 const bahanKurang = () => BAHAN_WARUNG.filter(([n]) => !BAHAN.some(b => b.nama.trim().toLowerCase() === n.toLowerCase()));
 async function isiBahanWarung(tombol){
   tombol.disabled = true; tombol.textContent = "Mengisi...";
@@ -1778,6 +1799,10 @@ const GBR_BAHAN = {
   gula: '<path d="M12 13h24l3 25c0 4-3 6-7 6H16c-4 0-7-2-7-6z" fill="#F4F7FA" stroke="#A9B8C6" stroke-width="2"/><path d="M14 13c-1-4 3-6 3-9h14c0 3 4 5 3 9z" fill="#E79AB4"/><g fill="#D5DEE7"><rect x="16" y="27" width="7" height="7" rx="1"/><rect x="25" y="25" width="7" height="7" rx="1"/><rect x="21" y="35" width="7" height="6" rx="1"/></g>',
   micin: '<path d="M10 7h28l-2 4 2 27-2 4H12l-2-4 2-27z" fill="#fff" stroke="#C7B9A8" stroke-width="2"/><path d="M12 15h24v7H12z" fill="#D42518"/><path d="M18 28l3 8M25 27l-2 8M31 28l-2 7" stroke="#B9C6CF" stroke-width="2.4" stroke-linecap="round"/>',
   kemasan: '<path d="M7 18h34l-4 23H11z" fill="#C9995B"/><path d="M4 11h40v7H4z" fill="#E0B87C"/><path d="M17 28h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  tempe: '<path d="M7 18l22-8 13 7v13l-22 9-13-8z" fill="#D9B77E"/><path d="M7 18l13 8v13L7 31z" fill="#B98F52"/><path d="M7 18l22-8 13 7-22 9z" fill="#F0DDB4"/><g fill="#C9A063"><circle cx="18" cy="18" r="1.6"/><circle cx="25" cy="16" r="1.6"/><circle cx="31" cy="17" r="1.6"/><circle cx="22" cy="21" r="1.6"/><circle cx="26" cy="29" r="1.6"/><circle cx="33" cy="25" r="1.6"/><circle cx="37" cy="29" r="1.6"/></g>',
+  tahu: '<path d="M8 18l16-8 16 8v13l-16 9-16-9z" fill="#F3E3B0"/><path d="M8 18l16 8v14L8 31z" fill="#E0C67F"/><path d="M8 18l16-8 16 8-16 8z" fill="#FFF8E1"/>',
+  tapioka: '<path d="M12 12h24l3 26c0 4-3 6-7 6H16c-4 0-7-2-7-6z" fill="#fff" stroke="#B9AE96" stroke-width="2"/><path d="M12 12l2-7h20l2 7z" fill="#3F9142"/><path d="M17 28c3-6 11-6 14 0 2 5-3 9-7 9s-9-4-7-9z" fill="#A9713F"/><path d="M20 27l3 2M26 32l3 1" stroke="#F1E3C8" stroke-width="2" stroke-linecap="round"/>',
+  "tepung beras": '<path d="M12 12h24l3 26c0 4-3 6-7 6H16c-4 0-7-2-7-6z" fill="#fff" stroke="#B9AE96" stroke-width="2"/><path d="M12 12l2-7h20l2 7z" fill="#D42518"/><path d="M24 40V24M24 28c-5 0-7-3-7-6 5 0 7 3 7 6zM24 28c5 0 7-3 7-6-5 0-7 3-7 6zM24 35c-5 0-7-3-7-6 5 0 7 3 7 6zM24 35c5 0 7-3 7-6-5 0-7 3-7 6z" fill="#E0B13C" stroke="#E0B13C" stroke-width="1.5"/>',
   gas: '<rect x="10" y="15" width="28" height="26" rx="9" fill="#5FAF3E"/><path d="M16 15V7h16v8" fill="none" stroke="#3E7D28" stroke-width="3.5"/><rect x="21" y="9" width="6" height="7" rx="1.5" fill="#777"/><rect x="14" y="40" width="20" height="4" rx="1.5" fill="#3E7D28"/><path d="M24 21c4 5 5 6 5 9a5 5 0 0 1-10 0c0-3 3-4 5-9z" fill="#fff"/>',
 };
 const gbrBahan = nama => { const g = GBR_BAHAN[String(nama).trim().toLowerCase()];
@@ -1792,6 +1817,7 @@ const statusM = b => b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? [
 /* Tombol kembali di HP ikut jalan: depan → daftar → isian, mundurnya selalu satu langkah walau sudah mencatat banyak barang */
 const DALAM = {depan: 0, beli: 1, beres: 1, stok: 1, habis: 1, jual: 1, isi: 2, sisa: 2}, INDUK = {isi: "beli", sisa: "stok"};
 let tujuM = null;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // tiap layar mulai dari atas, tombol Kembali selalu kelihatan
 function keLayar(nama, data = null){
   const beda = DALAM[nama] - ((history.state || {}).dalam || 0), isi = {mudah: nama, data, dalam: DALAM[nama]};
   if (beda < 0){ tujuM = isi; return history.go(beda); }
@@ -1832,19 +1858,17 @@ const LAYAR = {
       <div class="m-bawah"><a href="kasir.html">Papan kasir</a><button type="button" data-m="lengkap">Tampilan lengkap</button></div>`;
   },
   beli(){
-    const kunci = n => n.trim().toLowerCase(), punya = new Map(BAHAN.map(b => [kunci(b.nama), b]));
-    const daftar = BAHAN_WARUNG.map(([nama, satuan]) => punya.get(kunci(nama)) || {nama, satuan});
-    BAHAN.forEach(b => { if (!BAHAN_WARUNG.some(([n]) => kunci(n) === kunci(b.nama))) daftar.push(b); });
+    const daftar = [...BAHAN, ...bahanKurang().map(([nama, satuan]) => ({nama, satuan}))];
     const hariIni = KELUAR.filter(k => k.tanggal === tgl(new Date()));
-    return kepalaM("Beli apa?") + `<div class="m-pilih">${daftar.map(b => `<button type="button" data-m-beli="${esc(JSON.stringify({id: b.id || null, nama: b.nama, satuan: b.satuan}))}">${gbrBahan(b.nama)}${esc(b.nama)}</button>`).join("")}
-        <button type="button" class="m-baru" data-m-beli='{"baru":true}'>${ik("tambah")}Barang lain</button></div>
+    return kepalaM("Beli apa?") + perKelompok(daftar).map(([j, isi]) => `<p class="m-sub">${esc(j)}</p><div class="m-pilih">${isi.map(b => `<button type="button" data-m-beli="${esc(JSON.stringify({id: b.id || null, nama: b.nama, satuan: b.satuan}))}">${gbrBahan(b.nama)}${esc(b.nama)}</button>`).join("")}</div>`).join("")
+      + `<p class="m-sub">Tidak ada di atas?</p><div class="m-pilih"><button type="button" class="m-baru" data-m-beli='{"baru":true}'>${ik("tambah")}Barang lain</button></div>
       <p class="m-sub">Bayar yang lain</p>
-      <div class="m-pilih">${BIAYA.map(([k, i]) => `<button type="button" data-m-beli="${esc(JSON.stringify({biaya: k}))}">${ik(i)}${esc(k)}</button>`).join("")}</div>
-      ${hariIni.length ? `<p class="m-sub">Sudah dicatat hari ini</p><div class="m-daftar">${hariIni.map(k => `<div class="m-baris"><div><b>${k.bahan_id ? esc(k.bahan || "Bahan") : esc(k.kategori)}</b>
+      <div class="m-pilih">${BIAYA.map(([k, i]) => `<button type="button" data-m-beli="${esc(JSON.stringify({biaya: k}))}">${ik(i)}${esc(namaRapi(k))}</button>`).join("")}</div>
+      ${hariIni.length ? `<p class="m-sub">Sudah dicatat hari ini</p><div class="m-daftar">${hariIni.map(k => `<div class="m-baris"><div><b>${k.bahan_id ? esc(k.bahan || "Bahan") : esc(namaRapi(k.kategori))}</b>
         <small>${k.bahan_id ? `${angkaTampil(k.jumlah)} ${esc(k.satuan || "")} · ` : ""}${rp(k.nominal)}${k.keterangan ? ` · ${esc(k.keterangan)}` : ""}</small></div><button type="button" class="kecil-btn merah" data-hapus-keluar="${k.id}">Hapus</button></div>`).join("")}</div>` : ""}`;
   },
   isi(){
-    const p = pilihM, judul = p.baru ? "Barang lain" : p.biaya || p.nama;
+    const p = pilihM, judul = p.baru ? "Barang lain" : namaRapi(p.biaya || p.nama);
     return kepalaM("Catat belanja") + `<form class="m-isi" id="m-form" novalidate>
       <div class="m-gbr">${p.biaya ? ik(BIAYA.find(b => b[0] === p.biaya)[1]) : gbrBahan(p.nama || "")}<span>${esc(judul)}</span></div>
       ${p.baru ? `<label>Nama barangnya<input class="m-teks" id="m-nama" maxlength="40" autocomplete="off" placeholder="mis. Tahu"></label>
@@ -1858,10 +1882,10 @@ const LAYAR = {
   beres(){ return `<div class="m-isi m-ok">${ik("centang-bulat")}<h2>Sudah dicatat</h2><p>${esc(beresM)}</p>
       <button type="button" class="tombol hijau" data-m="beli">Catat belanja lagi</button><button type="button" class="tombol tipis" data-m="pulang">Selesai</button></div>`; },
   stok(){
-    const urut = BAHAN.slice().sort((a, b) => (a.stok > 0) - (b.stok > 0) || a.nama.localeCompare(b.nama));
-    return kepalaM("Sisa bahan") + (urut.length ? `<p>Tekan <b>Hitung</b> kalau angkanya beda dengan yang ada di dapur.</p><div class="m-daftar">${urut.map(b => { const s = statusM(b);
-        return `<div class="m-baris">${gbrBahan(b.nama)}<div><b>${esc(b.nama)}</b><small>${b.stok > 0 ? `${angkaTampil(b.stok)} ${esc(b.satuan)} ` : ""}<span class="label ${s[1]}">${s[0]}</span></small></div>
-          <button type="button" class="kecil-btn" data-m-sisa="${b.id}">Hitung</button></div>`; }).join("")}</div>`
+    const baris = b => { const s = statusM(b);
+      return `<div class="m-baris">${gbrBahan(b.nama)}<div><b>${esc(b.nama)}</b><small>${b.stok > 0 ? `${angkaTampil(b.stok)} ${esc(b.satuan)} ` : ""}<span class="label ${s[1]}">${s[0]}</span></small></div>
+          <button type="button" class="kecil-btn" data-m-sisa="${b.id}">Hitung</button></div>`; };
+    return kepalaM("Sisa bahan") + (BAHAN.length ? `<p>Tekan <b>Hitung</b> kalau angkanya beda dengan yang ada di dapur.</p>${perKelompok(BAHAN).map(([j, isi]) => `<p class="m-sub">${esc(j)}</p><div class="m-daftar">${isi.map(baris).join("")}</div>`).join("")}`
       : `<div class="m-isi"><p style="margin-top:0">Belum ada bahan. Sisa bahan muncul sendiri sesudah belanja dicatat.</p><button type="button" class="tombol hijau m-simpan" data-m="beli">Catat belanja</button></div>`);
   },
   sisa(){
@@ -1877,7 +1901,7 @@ const LAYAR = {
   },
   jual(){
     const S = sah().slice().sort((a, b) => b.id - a.id), nama = {hari: "hari ini", kemarin: "kemarin", bulan: "bulan ini"}[periode] || "";
-    return kepalaM(`Pesanan ${nama}`) + (S.length ? `<div class="m-daftar">${S.slice(0, 100).map(p => `<div class="m-baris"><div><b>#${p.nomor} ${esc(p.nama || "")}</b>
+    return kepalaM(`Pesanan ${nama}`) + (S.length ? `<div class="m-daftar">${S.slice(0, 100).map(p => `<div class="m-baris"><div><b>#${p.nomor} ${esc(namaRapi(p.nama))}</b>
         <small>${periode === "bulan" ? tglIndo(p.tanggal) + " · " : ""}${p.waktu.slice(11, 16).replace(":", ".")} · ${p.isi.map(x => `${x.n} ${esc(x.nama)}`).join(", ")}</small></div>
         <div class="m-kanan"><b>${rp(p.total)}</b><span class="label ${p.lunas ? "l-hijau" : "l-kuning"}">${p.lunas ? "Lunas" : "Belum bayar"}</span></div></div>`).join("")}</div>${S.length > 100 ? `<p>Yang tampil 100 pesanan terbaru.</p>` : ""}`
       : `<div class="kosong">Belum ada pesanan ${nama}</div>`);
@@ -1938,7 +1962,7 @@ $("mudah").addEventListener("submit", async e => {
     catch(x){ tombol.disabled = false; }
     return;
   }
-  const p = pilihM, nama = p.baru ? $("m-nama").value.trim().replace(/^./, c => c.toUpperCase()) : p.nama, satuan = p.baru ? $("m-satuan").value.trim() : p.satuan, n = hargaM();
+  const p = pilihM, nama = p.baru ? namaRapi($("m-nama").value) : p.nama, satuan = p.baru ? satuanRapi($("m-satuan").value) : p.satuan, n = hargaM();
   if (p.baru && !nama) return salah("m-nama", "Tulis nama barangnya dulu");
   if (p.baru && !satuan) return salah("m-satuan", "Isi dihitung per apa, mis. kg");
   if (!p.biaya && !(jml > 0)) return salah("m-jumlah", "Isi beli berapa dulu");
@@ -1948,7 +1972,7 @@ $("mudah").addEventListener("submit", async e => {
   try {
     const id = p.biaya ? null : p.id || await cariAtauBuatBahan(nama, satuan);
     await api("keluar", {kategori: p.biaya || "Bahan", tanggal: tgl(new Date()), keterangan: p.biaya ? $("m-ket").value.trim() : "", nominal: n, bahan_id: id, jumlah: jml});
-    beresM = p.biaya ? `${p.biaya}, ${rp(n)}` : `${nama} ${angkaTampil(jml)} ${(BAHAN.find(b => b.id === id) || {satuan}).satuan}, ${rp(n)}`;
+    beresM = p.biaya ? `${namaRapi(p.biaya)}, ${rp(n)}` : `${nama} ${angkaTampil(jml)} ${(BAHAN.find(b => b.id === id) || {satuan}).satuan}, ${rp(n)}`;
     keLayar("beres"); muatSemua();
   } catch(x){ tombol.disabled = false; tombol.textContent = "Simpan"; }
 });
