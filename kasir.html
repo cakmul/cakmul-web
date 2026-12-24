@@ -187,8 +187,12 @@
   @media (max-width:420px){ .bawah{gap:4px;padding-left:5px;padding-right:5px} .bawah button{font-size:12.5px;padding:4px 0} }
   @media (max-width:350px){ .bawah button{font-size:11.5px} }
   /* ===== Utang ===== */
-  @media (max-width:350px){ .dapur-baru{flex-wrap:wrap} .dapur-baru .pesan{flex:1 0 100%} .dapur-baru .ojol{flex:1} #pita-kas{flex-wrap:wrap} }
-  @media (max-width:480px){ .dapur-baru .ojol svg{display:none} .dapur-baru .ojol{padding:0 14px} .dapur-baru .pesan{font-size:20px;white-space:nowrap} }
+  @media (max-width:350px){ #pita-kas{flex-wrap:wrap} }
+  @media (max-width:480px){ #dapur .dapur-baru{flex-wrap:wrap} #dapur .dapur-baru .pesan{flex:1 0 100%;min-height:58px} #dapur .dapur-baru .ojol{flex:1 1 auto;min-height:52px;padding:0 8px;white-space:nowrap} #dapur .dapur-baru .ojol svg{display:none} }
+  /* ===== Ambil uang buat pribadi ===== */
+  .ambil-untuk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .ambil-untuk button{min-height:92px;padding:8px 4px;border:3px solid var(--garis);border-radius:16px;background:#fff;color:var(--tinta);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;--lubang-ikon:#fff}
+  .ambil-untuk button.pilih{border-color:var(--tinta);background:#eef5d6;--lubang-ikon:#eef5d6}
   .utang-total{clear:both;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;background:var(--kuning);font-weight:800;font-size:19px;margin:8px 0}
   .utang-total b{font-size:28px;white-space:nowrap}
   .utang-orang{background:#fff;border:2px solid var(--garis);border-radius:16px;padding:12px 14px;margin-top:10px;--lubang-ikon:#fff}
@@ -387,6 +391,7 @@
     .dapur-kepala{min-height:76px}
     .dapur-baru{position:absolute;top:calc(8px + env(safe-area-inset-top));left:300px;right:210px;padding:0;background:none}
     .dapur-baru button{min-height:60px}
+    #dapur .dapur-baru .pesan{font-size:18px;white-space:nowrap;padding:0 8px}
   }
   /* ===== Tablet miring & laptop: tiga kolom berkotak, info sebaris, lipatan berdampingan ===== */
   @media (min-width:901px){
@@ -546,6 +551,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
     <button class="pesan" data-dapur-baru>+ Pesanan baru</button>
     <button class="ojol" data-buka-ojol><i data-ikon="motor" data-skala="1.1"></i> Ojol</button>
     <button class="ojol" data-buka="utang">Utang</button>
+    <button class="ojol" data-buka="ambil">Ambil uang</button>
   </div>
   <div id="dapur-isi"></div>
 </div>
@@ -566,7 +572,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798109262;
+window.VERSI_WEB = 1798109580;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -577,10 +583,10 @@ window.VERSI_WEB = 1798109262;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798109262"></script>
-<script src="menu.js?v=1798109262"></script>
+<script src="cloud.js?v=1798109580"></script>
+<script src="menu.js?v=1798109580"></script>
 <script>window.HALAMAN_KASIR = true;</script>
-<script src="struk.js?v=1798109262"></script>
+<script src="struk.js?v=1798109580"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -590,7 +596,11 @@ Object.assign(IKON_SILUET, {
   hapus: '<path d="M9 5h10.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.5-7z"/>' + _l("M11.5 9.5l5 5M16.5 9.5l-5 5", 2),
   "uang-keluar": '<rect x="2.5" y="10.5" width="19" height="11" rx="2.5"/>' + _lb('<circle cx="12" cy="16" r="2.5"/>') + _g("M12 7.5V2.5M9.2 4.8L12 2.2l2.8 2.6", 2.4),
   payung: '<path d="M2.5 12.5a9.5 9.5 0 0 1 19 0z"/>' + _g("M12 3V2M12 12.5v6.3a2.2 2.2 0 0 1-4.4 0", 2.2),
-  "panah-kiri": _g("M19.5 12h-15M10.5 6l-6 6 6 6", 3)
+  "panah-kiri": _g("M19.5 12h-15M10.5 6l-6 6 6 6", 3),
+  rokok: '<rect x="2" y="14" width="13.5" height="5" rx="1"/><rect x="17" y="14" width="5" height="5" rx="1"/>' + _g("M19.5 11.5c0-3-3-2.5-3-5.5V4", 2),
+  kopi: '<path d="M3.5 9.5h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/>' + _g("M16.5 11.5h1.7a2.3 2.3 0 0 1 0 4.6h-1.9M7.5 6.5v-3M12 6.5v-3", 2),
+  bensin: '<path d="M4 4.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17H4z"/>' + _lb('<rect x="6.3" y="5" width="5.4" height="4.5" rx="1"/>') + _g("M14 12h1.5a1.5 1.5 0 0 1 1.5 1.5v3.5a1.7 1.7 0 0 0 3.4 0V9l-3-3", 2),
+  rumah: '<path d="M12 2.5l10 8.5h-2.5v10h-5.5v-6h-4v6H4.5V11H2z"/>'
 });
 const ik = ikonSiluet;
 document.querySelectorAll("[data-ikon]").forEach(e => e.innerHTML = ik(e.dataset.ikon, +e.dataset.skala || 1.15));
@@ -859,7 +869,7 @@ const LEMBAR = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
 const UNTUK = ["Beli es batu", "Beli gas", "Beli bahan", "Parkir / kebersihan", "Bayar galon"];
 const JUDUL_KAS = {
   buka: [`${ik("toko")} Buka kas`, "Hitung uang di laci sekarang (uang kembalian/modal), lalu masukkan jumlahnya."],
-  keluar: [`${ik("uang-keluar")} Ambil uang laci`, "Berapa uang yang diambil dari laci, dan untuk apa?"],
+  keluar: [`${ik("uang-keluar")} Beli keperluan warung`, "Berapa uang yang diambil dari laci, dan untuk beli apa?"],
   tutup: [`${ik("gembok")} Tutup kas`, "Hitung SEMUA uang di laci sekarang, lalu masukkan jumlahnya."]
 };
 function gambarKas(){
@@ -903,11 +913,12 @@ function gambarKas(){
       </div>
       ${hasil}
       <div class="dua">
-        <button class="tombol-penuh gelap" data-kas-mode="keluar">${ik("uang-keluar")} Ambil uang</button>
+        <button class="tombol-penuh gelap" data-kas-mode="keluar">${ik("uang-keluar")} Beli keperluan warung</button>
         <button class="tombol-penuh" data-kas-mode="tutup">${ik("gembok")} ${sudahTutup ? "Hitung ulang" : "Tutup kas"}</button>
       </div>
       <p class="sub dengan-link" style="margin-top:10px"><span>QRIS dan GoFood/Grab/Shopee tidak masuk laci.</span><button class="link-kecil" data-kas-mode="buka">Ubah modal awal</button></p>`}
-    ${k.catatan.length ? `<h3>Catatan hari ini</h3><ul class="catatan-kas">${k.catatan.slice().reverse().map(c =>
+    <button class="tombol-penuh putih" data-buka="ambil">${ik("uang-keluar")} Ambil uang buat pribadi${uangPribadi() ? ` · ${rp(uangPribadi())}` : ""}</button>
+    ${k.catatan.length ? `<h3>Catatan hari ini</h3><ul class="catatan-kas">${k.catatan.filter(c => c.jenis !== "batal").reverse().map(c =>
       `<li>${jamDari(c.waktu)} · <b>${jenisNama[c.jenis] || c.jenis}</b> ${rp(c.uang)}${c.catatan ? ` · ${esc(c.catatan)}` : ""}${c.oleh ? ` · oleh ${esc(c.oleh)}` : ""}</li>`).join("")}</ul>` : ""}`, "kas");
 }
 function gambarLayarKas(){ const l = $("layar-kas"); if (l) l.textContent = rp(kasNilai); }
@@ -930,6 +941,46 @@ async function simpanKas(){
     KAS = d; kasMode = null; gambarPitaKas(); gambarKas();
     kabar(mode === "buka" ? "Kas dibuka. Selamat jualan!" : mode === "keluar" ? "Uang keluar dicatat" : "Uang laci sudah dihitung", false, "centang");
   } catch(e){ kabar("Gagal menyimpan. Coba lagi.", true); }
+}
+
+/* ===== Ambil uang buat pribadi (rokok, kopi, dll). Tersimpan sebagai uang keluar laci dengan catatan "Pribadi: ..."; bukan biaya warung. ===== */
+const UNTUK_PRIBADI = [["Rokok", "rokok"], ["Kopi / jajan", "kopi"], ["Makan", "makan"], ["Bensin", "bensin"], ["Buat rumah", "rumah"], ["Lainnya", "uang"]];
+let ambilUntuk = "";
+const daftarPribadi = () => ((KAS || {}).catatan || []).filter(c => c.jenis === "keluar" && /^Pribadi: /.test(c.catatan || ""));
+const uangPribadi = () => daftarPribadi().reduce((a, c) => a + c.uang, 0);
+function gambarAmbil(){
+  const isi = daftarPribadi().reverse();
+  bukaSheet(`<h2>${ik("uang-keluar")} Ambil uang</h2><p class="sub">Uang laci yang diambil buat sendiri, bukan buat warung.</p>
+    <h3>Buat apa?</h3>
+    <div class="ambil-untuk">${UNTUK_PRIBADI.map(([n, i]) => `<button data-ambil-untuk="${n}" class="${ambilUntuk === n ? "pilih" : ""}" aria-pressed="${ambilUntuk === n}">${ik(i, 2)}${n}</button>`).join("")}</div>
+    <h3>Berapa?</h3>
+    <div class="layar-angka" id="layar-kas">${rp(kasNilai)}</div>
+    <p class="sub dengan-link"><span>Tekan uangnya. Bisa ditekan berkali-kali.</span><button class="link-kecil" data-kas-ulang>Ulang dari 0</button></p>
+    <div class="cepat">${[50000, 20000, 10000, 5000, 2000, 1000].map(u => `<button data-lembar="${u}">+ ${rp(u)}</button>`).join("")}</div>
+    <button class="tombol-penuh hijau" id="simpan-ambil">${ik("centang")} Simpan</button>
+    ${isi.length ? `<h3>Diambil hari ini: ${rp(uangPribadi())}</h3>` + isi.map(c => `<div class="utang-baris"><div>${esc(c.catatan.slice(9))} <b>${rp(c.uang)}</b><small>${jamDari(c.waktu)}${c.oleh ? ` · dicatat ${esc(c.oleh)}` : ""}</small></div><button data-ambil-batal="${c.id}">Salah catat</button></div>`).join("") : ""}`, "ambil");
+}
+async function kirimKas(isi){
+  try {
+    const r = await fetch("api/kas", {method:"POST", headers: kepalaPin({"Content-Type":"application/json"}), body: JSON.stringify(isi)});
+    if (r.status === 401){ mintaPin(); return false; }
+    const d = await r.json(); if (!r.ok){ kabar(d.error || "Gagal menyimpan", true); return false; }
+    KAS = d; gambarPitaKas(); return true;
+  } catch(e){ kabar("Tidak tersambung. Coba lagi.", true); return false; }
+}
+async function bukaAmbil(){ kasMode = null; kasNilai = 0; ambilUntuk = ""; gambarAmbil(); await muatKas(); if (sheetAktif === "ambil") gambarAmbil(); }
+async function simpanAmbil(b){
+  if (!ambilUntuk) return kabar("Tekan dulu gambarnya: buat apa", true);
+  if (kasNilai <= 0) return kabar("Tekan dulu uangnya berapa", true);
+  const teks = `${ambilUntuk} ${rp(kasNilai)}`;
+  b.disabled = true; const ok = await kirimKas({jenis: "keluar", uang: kasNilai, catatan: "Pribadi: " + ambilUntuk}); b.disabled = false;
+  if (!ok) return;
+  kasNilai = 0; ambilUntuk = ""; tutupSheet(); kabar(`${teks} dicatat`, false, "centang");
+}
+async function batalAmbil(id){
+  const c = daftarPribadi().find(x => x.id == id); if (!c) return;
+  if (!(await tanya({judul: "Batalkan catatan ini?", teks: `${esc(c.catatan.slice(9))} · ${rp(c.uang)}`, ya: "Ya, batalkan", tidak: "Jangan", bahaya: true}))) return;
+  if (await kirimKas({jenis: "batal", id: c.id})){ kabar("Catatan dibatalkan", false, "balik"); gambarAmbil(); }
 }
 
 /* ===== Utang: orang dekat warung yang bayar belakangan. Dicatat per nama, uangnya masuk hitungan di hari dibayar. ===== */
@@ -1340,6 +1391,10 @@ document.addEventListener("click", async e => {
   if (b.dataset.buka === "warung"){ tutupPilih = ""; gambarWarung(); return; }
   if (b.dataset.buka === "stok") return bukaStok();
   if (b.dataset.buka === "utang") return bukaUtang();
+  if (b.dataset.buka === "ambil") return bukaAmbil();
+  if (b.dataset.ambilUntuk){ ambilUntuk = b.dataset.ambilUntuk; b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("pilih", x === b); x.setAttribute("aria-pressed", x === b); }); return; }
+  if (b.id === "simpan-ambil") return simpanAmbil(b);
+  if (b.dataset.ambilBatal) return batalAmbil(b.dataset.ambilBatal);
   if (b.id === "simpan-utang" || b.id === "bayar-sebagian" || Object.keys(b.dataset).some(k => k.startsWith("utang"))) return klikUtang(b);
   if (b.dataset.buka === "dapur") return aturDapur(true);
   if (b.dataset.keluarDapur !== undefined){

@@ -519,7 +519,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798109262;
+window.VERSI_WEB = 1798109580;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -530,9 +530,9 @@ window.VERSI_WEB = 1798109262;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798109262"></script>
-<script src="menu.js?v=1798109262"></script>
-<script src="struk.js?v=1798109262"></script>
+<script src="cloud.js?v=1798109580"></script>
+<script src="menu.js?v=1798109580"></script>
+<script src="struk.js?v=1798109580"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -626,7 +626,7 @@ let kataCari = "";
 const rapiCari = t => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
 function gambarCari(){   // hasil cari: semua kategori, kategori aktif diabaikan
   const kata = rapiCari(kataCari).split(" ");
-  const cocok = MENU.filter(m => { const t = rapiCari(m.nama + " " + (m.ket || "")); return kata.every(k => t.includes(k)); });
+  const cocok = MENU.filter(m => { if (m.hanyaKasir && kasirOjol()) return false; const t = rapiCari(m.nama + " " + (m.ket || "")); return kata.every(k => t.includes(k)); });
   $("judul-kat").textContent = "Hasil cari";
   $("sub-kat").textContent = cocok.length ? `${cocok.length} menu cocok. Tekan "+ Pesan" untuk memesan.` : "Coba kata lain.";
   $("daftar").innerHTML = cocok.length
@@ -649,7 +649,7 @@ function gambarMenu(){
   $("daftar").innerHTML = bagian.map(b => `
     <div class="kelompok">
       ${semua ? `<h2>${b.nama} <small>${b.sub}</small></h2>` : ""}
-      <div class="grid">${MENU.filter(m => katDari(m)===b).sort(urutMenu).map(kartu).join("")}</div>
+      <div class="grid">${MENU.filter(m => katDari(m)===b && !(m.hanyaKasir && kasirOjol())).sort(urutMenu).map(kartu).join("")}</div>
     </div>`).join("");
 }
 function hitung(){   // subtotal = harga semua menu, total = setelah potongan (sama dengan hitungan server)

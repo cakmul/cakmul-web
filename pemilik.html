@@ -537,6 +537,7 @@
       <div><h3><i data-ikon="uang"></i> Uang laci</h3><p class="sub">Uang tunai di laci dibanding catatan, per hari.</p><div class="kartu" id="kas-laci"></div></div>
     </div>
     <h3><i data-ikon="catatan"></i> Utang pembeli</h3><p class="sub">Dicatat kasir. Tekan nama untuk lihat rinciannya. Uangnya baru dihitung masuk di hari utangnya dibayar.</p><div class="kartu" id="daftar-utang"></div>
+    <h3><i data-ikon="uang"></i> Uang diambil buat pribadi</h3><p class="sub">Rokok, kopi, dan lain-lain dari uang laci. Dicatat kasir. Bukan biaya warung, jadi tidak mengurangi untung.</p><div class="kartu" id="daftar-ambil"></div>
     <h3><i data-ikon="kantong-uang"></i> Untung per menu</h3>
     <p class="sub">Uang masuk dikurangi modal bahan (dari resep × harga belanja rata-rata). Hanya pesanan yang sudah lunas atau diutang, dan tidak batal; uang masuk sudah dikurangi diskon.</p>
     <div class="kartu" id="untung-menu"></div>
@@ -742,7 +743,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798109262;
+window.VERSI_WEB = 1798109580;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -753,9 +754,9 @@ window.VERSI_WEB = 1798109262;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798109262"></script>
-<script src="menu.js?v=1798109262"></script>
-<script src="struk.js?v=1798109262"></script>
+<script src="cloud.js?v=1798109580"></script>
+<script src="menu.js?v=1798109580"></script>
+<script src="struk.js?v=1798109580"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -901,6 +902,9 @@ function orangUtang(){   // [{nama, sisa, baris}] yang masih utang, paling besar
 }
 const daftarUtang = () => orangUtang().map(o => `<details class="utang"><summary><b>${esc(o.nama)}</b><b>${rp(o.sisa)}</b></summary>${o.baris.slice().reverse().map(r =>
   `<div><span>${tglIndo(r.tanggal)} · ${r.jenis === "utang" ? "Utang" : `Bayar ${r.cara === "qris" ? "QRIS" : "tunai"}`}${r.catatan ? `<small>${esc(r.catatan)}</small>` : ""}${r.oleh ? `<small>Dicatat ${esc(r.oleh)}</small>` : ""}</span><b class="${r.jenis === "utang" ? "" : "hijau-t"}">${r.jenis === "utang" ? "" : "−"}${rp(r.uang)}</b></div>`).join("")}</details>`).join("");
+/* Uang laci yang diambil buat pribadi (dicatat kasir). Bukan biaya warung, jadi tidak ikut Pengeluaran dan Untung. */
+const ambilPribadi = () => KAS.flatMap(k => (k.catatan || []).filter(c => c.jenis === "keluar" && /^Pribadi: /.test(c.catatan || ""))).reverse();
+const daftarAmbil = () => ambilPribadi().map(c => `<div class="baris"><div><b>${esc(c.catatan.slice(9))}</b><small>${tglIndo(c.tanggal)} ${c.waktu.slice(11, 16).replace(":", ".")}${c.oleh ? ` · dicatat ${esc(c.oleh)}` : ""}</small></div><div class="kanan"><b>${rp(c.uang)}</b></div></div>`).join("");
 const jumlah = (arr, f = p => p.total) => arr.reduce((a, x) => a + f(x), 0);
 
 /* ===== ringkasan ===== */
@@ -926,6 +930,7 @@ function hitungAngka(){
     nOjol: ojol.length, uangOjol: jumlah(ojol.filter(p => p.lunas)),
     diskon: jumlah(pakaiDiskon, p => p.diskon), nDiskon: pakaiDiskon.length,
     belum: S.filter(p => !p.lunas && !diutang(p)), batal: PESANAN.filter(p => p.status === "batal"), diantar: S.filter(p => p.antar).length,
+    pribadi: jumlah(ambilPribadi(), c => c.uang), nPribadi: ambilPribadi().length,
     laciDihitung, laciSelisih: jumlah(laciDihitung, k => k.selisih), laciKurangHari: laciDihitung.filter(k => k.selisih < 0).length};
 }
 function kotakLaci(a){
@@ -948,7 +953,9 @@ function gambarRingkasan(){
     kotakLaci(a) +
     kotak("Belum lunas", rp(jumlah(a.belum)), `${a.belum.length} pesanan`, a.belum.length ? "rugi" : "") +
     kotak("Utang pembeli", rp(a.utangUang), a.utang.length ? `${a.utang.length} orang belum bayar, semua tanggal` : "tidak ada yang utang", a.utang.length ? "rugi" : "") +
+    kotak("Diambil buat pribadi", rp(a.pribadi), a.nPribadi ? `${a.nPribadi} kali · tidak mengurangi untung` : "tidak ada") +
     kotak("Batal", a.batal.length, rp(jumlah(a.batal)));
+  $("daftar-ambil").innerHTML = daftarAmbil() || `<div class="kosong">Tidak ada uang yang diambil</div>`;
   if (!document.querySelector("#daftar-utang details[open]")) $("daftar-utang").innerHTML = daftarUtang() || `<div class="kosong">Tidak ada yang utang</div>`;
 
   // asal pesanan
@@ -1025,7 +1032,7 @@ function modalSatu(x){
 }
 /* Bahan yang sama ada di resep menu utama DAN resep bagiannya (mis. Bebek di "Nasi Bebek" dan di "Paha Bebek"):
    modal & stok jadi terhitung dua kali. Rumusnya tidak diubah (stok memakai aturan yang sama), jadi cukup diberi peringatan. */
-const menuBerbagian = m => OPSI.bagian.length > 0 && /^(Nasi )?(Bebek|Ayam)/.test(m.nama);
+const menuBerbagian = m => OPSI.bagian.length > 0 && !m.hanyaKasir && /^(Nasi )?(Bebek|Ayam)/.test(m.nama);
 const jenisDaging = nama => /bebek/i.test(nama) ? "Bebek" : "Ayam";
 const bahanResep = kode => RESEP.filter(r => r.kode === kode && BAHAN.some(b => b.id === r.bahan_id)).map(r => r.bahan_id);
 const namaBahan = id => (BAHAN.find(b => b.id === id) || {}).nama || "";
@@ -1125,6 +1132,7 @@ function htmlLaporan(){
       ["Diskon diberikan (pesanan lunas)", `${rp(a.diskon)} (${a.nDiskon} pesanan)`],
       ["Belum lunas", `${rp(jumlah(a.belum))} (${a.belum.length} pesanan)`],
       ["Dari bayar utang (sudah termasuk penjualan)", rp(a.bayarUtang)], ["Utang pembeli yang belum dibayar", `${rp(a.utangUang)} (${a.utang.length} orang)`],
+      ["Uang laci diambil buat pribadi (tidak mengurangi untung)", `${rp(a.pribadi)} (${a.nPribadi} kali)`],
       ["Batal", `${rp(jumlah(a.batal))} (${a.batal.length} pesanan)`],
       ...sumber.map(k => ["Pesanan " + NAMA_SUMBER[k], `${a.perSumber[k].n} pesanan · ${rp(a.perSumber[k].uang)}`])
     ], [1])}
@@ -1599,7 +1607,7 @@ $("form-harga").addEventListener("submit", async e => {
 /* harga ojol: per aplikasi, per menu. Kosong = ikut harga warung. Ketikan yang belum disimpan dipegang di drafOjol supaya pindah aplikasi tidak hilang. */
 let HARGA_OJOL = {}, ojolTab = "gofood";
 const drafOjol = {gofood: {}, grabfood: {}, shopeefood: {}};
-const daftarH = () => [...MENU.map(m => [m.no, m.nama, hargaKini(m.no, m.harga), m.no[0]]), ...OPSI.extra.map(e => [e.nama, e.nama, hargaKini(e.nama, e.harga), "+"])];
+const daftarH = () => [...MENU.filter(m => !m.hanyaKasir).map(m => [m.no, m.nama, hargaKini(m.no, m.harga), m.no[0]]), ...OPSI.extra.map(e => [e.nama, e.nama, hargaKini(e.nama, e.harga), "+"])];
 const simpananOjol = (a, k) => Number.isInteger((HARGA_OJOL[a] || {})[k]) ? HARGA_OJOL[a][k] : null;
 const nilaiOjol = (a, k) => k in drafOjol[a] ? drafOjol[a][k] : (simpananOjol(a, k) == null ? "" : String(simpananOjol(a, k)));
 const kosongOjol = a => daftarH().filter(([k]) => nilaiOjol(a, k) === "").length;
@@ -1953,6 +1961,7 @@ const LAYAR = {
       ${kartuTarget()}
       ${belum.length ? `<div class="m-info">${ik("peringatan")}<div>${belum.length} pesanan belum dibayar: ${rp(jumlah(belum))}</div></div>` : ""}
       ${a && a.utang.length ? `<button type="button" class="m-info m-utang" data-m="utang">${ik("catatan")}<div>${a.utang.length} orang masih utang: ${rp(a.utangUang)}</div><span>Lihat</span></button>` : ""}
+      ${a && a.pribadi ? `<button type="button" class="m-info m-utang" data-m="ambil">${ik("uang")}<div>Diambil buat pribadi: ${rp(a.pribadi)}</div><span>Lihat</span></button>` : ""}
       ${a && a.laciSelisih < 0 ? `<div class="m-info merah">${ik("peringatan")}<div>Uang di laci kurang ${rp(-a.laciSelisih)}</div></div>` : ""}
       <div class="m-tombol">
         <button type="button" class="m-besar" data-m="beli">${ik("keranjang")} Catat belanja</button>
@@ -1964,6 +1973,10 @@ const LAYAR = {
       ${"tutup" in SET || "antar" in SET ? `<div class="m-warung"><div><b class="${SET.tutup ? "merah-t" : "hijau-t"}">Warung ${SET.tutup ? "TUTUP" : "BUKA"}</b><small>${SET.tutup ? "Pembeli di web tidak bisa pesan" : "Pembeli di web bisa pesan"}</small></div>
         <button type="button" class="tombol ${SET.tutup ? "hijau" : ""}" data-m="warung">${SET.tutup ? "Buka lagi" : "Tutup"}</button></div>` : ""}
       <div class="m-bawah"><a href="kasir.html">Papan kasir</a><button type="button" data-m="lengkap">Tampilan lengkap</button></div>`;
+  },
+  ambil(){
+    const s = jumlah(ambilPribadi(), c => c.uang);
+    return kepalaM("Diambil buat pribadi") + (s ? `<div class="m-info"><div>${{hari: "Hari ini", kemarin: "Kemarin", bulan: "Bulan ini"}[periode] || "Semuanya"} ${rp(s)}</div></div><p>Uang laci yang diambil buat rokok, kopi, dan lain-lain. Ini bukan biaya warung, jadi belum dipotong dari “Sisanya”.</p><div class="m-daftar">${daftarAmbil()}</div>` : `<div class="kosong">Tidak ada uang yang diambil</div>`);
   },
   utang(){
     const o = orangUtang();

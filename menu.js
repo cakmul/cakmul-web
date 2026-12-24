@@ -61,6 +61,7 @@ const MENU = [
   {no:"S13", nama:"Ati Ampela Bebek",              harga:10000, ket:"Lauk tambahan"},
   {no:"S14", nama:"Kepala Bebek Bumbu Hitam",      harga:10000, ket:"Lauk tambahan, pakai bumbu hitam"},
   {no:"S17", nama:"Kepala Bebek Biasa",            harga:7000, ket:"Lauk tambahan, tanpa bumbu hitam"},
+  {no:"S18", nama:"Ayam Mentah",                   harga:15000, ket:"Per potong, belum dimasak", hanyaKasir:true},   // langganan kafe; pembeli online tidak melihat & tidak bisa pesan
 
   {no:"M1",  nama:"Es Teh Manis",                  harga:5000, ket:"Teh manis dingin"},
   {no:"M2",  nama:"Teh Manis Hangat",              harga:4000, ket:"Teh manis hangat"},
@@ -78,6 +79,9 @@ const OPSI = {
     {nama:"Extra Sambel",      harga:5000},
     {nama:"Extra Nasi",        harga:6000}
   ],
-  tanpaPilihan: ["S12","S13","S14","S15","S16","S17"]  // langsung masuk tanpa pilihan (semua minuman juga)
+  tanpaPilihan: ["S12","S13","S14","S15","S16","S17","S18"]  // langsung masuk tanpa pilihan (semua minuman juga)
 };
 /* ========================= */
+/* Menu bertanda hanyaKasir dibuang dari halaman pembeli; kasir & pemilik tetap melihatnya */
+if (!/(kasir|pemilik)(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get("mode") !== "kasir")
+  for (let i = MENU.length - 1; i >= 0; i--) if (MENU[i].hanyaKasir) MENU.splice(i, 1);
