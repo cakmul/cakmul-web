@@ -113,12 +113,13 @@
 
   /* Bar pesanan (selalu kelihatan) */
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tinta);color:#fff;
-    padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-  .bar .dalam{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+    padding:5px 16px max(5px,env(safe-area-inset-bottom))}   /* di tablet Android, jatah tombol sistem sudah cukup jadi jarak bawah */
+  .bar .dalam{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+  .bar .dalam > div{display:flex;flex-direction:column-reverse;min-width:0}
   .bar .ringkas{font-size:var(--f-kecil);opacity:.85}
   .bar .hemat{white-space:nowrap}
-  .bar .total{font-weight:800;font-size:20px}
-  .bar button{min-height:52px;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:18px;white-space:nowrap;
+  .bar .total{font-weight:800;font-size:26px;line-height:1.1;white-space:nowrap}
+  .bar button{min-height:50px;border:0;border-radius:12px;padding:10px 20px;font-weight:800;font-size:18px;white-space:nowrap;
     background:var(--kiwi);color:var(--kiwi-tulisan)}
   .bar button:disabled, .bar button.mati{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6);cursor:default}
 
@@ -375,6 +376,17 @@
   }
   @media (max-width:350px){ body:not(.mode-kasir) .logo img{height:72px} }
   @media (min-width:761px){
+    /* Bar satu baris: nominal besar, jumlah item di sampingnya */
+    .bar .dalam > div{flex-direction:row-reverse;align-items:baseline;gap:14px}
+    .bar .total{font-size:34px;line-height:1}
+    .bar .ringkas{font-size:18px}
+    /* Harga di baris sendiri, tombol selebar kartu: tombol + tidak kepotong */
+    .kartu .bawah{flex-direction:column;align-items:stretch;gap:8px}
+    .kartu .harga{font-size:20px}
+    .kartu .atur-kecil{justify-content:space-between}
+    .kartu .atur-kecil button.lebar, .kartu .atur-kecil button.tombol-habis{flex:1}
+    .kartu .atur-kecil button:not(.lebar):not(.tombol-habis){width:56px}
+    .kartu .atur-kecil span{font-size:24px}
     .tirai{align-items:center}
     .lembar{border-radius:20px}
   }
@@ -545,7 +557,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798117230;
+window.VERSI_WEB = 1798117730;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -556,9 +568,9 @@ window.VERSI_WEB = 1798117230;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798117230"></script>
-<script src="menu.js?v=1798117230"></script>
-<script src="struk.js?v=1798117230"></script>
+<script src="cloud.js?v=1798117730"></script>
+<script src="menu.js?v=1798117730"></script>
+<script src="struk.js?v=1798117730"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 

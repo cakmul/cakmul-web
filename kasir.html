@@ -336,6 +336,8 @@
   .kas-tabel div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--garis);font-size:var(--f-isi)}
   .kas-tabel div:last-child{border-bottom:0}
   .kas-tabel .jumlah{font-weight:800;font-size:21px}
+  input.layar-angka{display:block;width:100%;box-sizing:border-box;color:var(--tinta);font-family:inherit}
+  input.layar-angka::placeholder{color:var(--abu);font-size:22px;font-weight:700}
   .layar-angka{background:#fff;border:3px solid var(--tinta);border-radius:14px;padding:10px 14px;text-align:right;font-size:36px;font-weight:800;margin:8px 0}
   .hasil-kas{border-radius:16px;padding:14px;margin:10px 0;font-size:var(--f-isi)}
   .hasil-kas .kas-tabel{margin:8px 0 10px}
@@ -568,7 +570,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798117230;
+window.VERSI_WEB = 1798117730;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -579,10 +581,10 @@ window.VERSI_WEB = 1798117230;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798117230"></script>
-<script src="menu.js?v=1798117230"></script>
+<script src="cloud.js?v=1798117730"></script>
+<script src="menu.js?v=1798117730"></script>
 <script>window.HALAMAN_KASIR = true;</script>
-<script src="struk.js?v=1798117230"></script>
+<script src="struk.js?v=1798117730"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -875,8 +877,8 @@ function gambarKas(){
   if (kasMode){
     const [judul, sub] = JUDUL_KAS[kasMode];
     return bukaSheet(`<h2>${judul}</h2><p class="sub">${sub}</p>
-      <div class="layar-angka" id="layar-kas">${rp(kasNilai)}</div>
-      <p class="sub dengan-link"><span>Tekan lembar uang untuk menambah, atau tekan angka.</span><button class="link-kecil" data-kas-ulang>Ulang dari 0</button></p>
+      ${kotakUangKas()}
+      <p class="sub dengan-link"><span>Ketik jumlahnya, atau tekan uang di bawah.</span><button class="link-kecil" data-kas-ulang>Ulang dari 0</button></p>
       <div class="cepat">${LEMBAR.slice(0, 6).map(u => `<button data-lembar="${u}">+ ${rp(u)}</button>`).join("")}</div>
       <div class="keypad" data-kp-untuk="kas">${KEYPAD_HTML}</div>
       ${kasMode === "keluar" ? `<h3>Untuk apa?</h3>
@@ -920,7 +922,15 @@ function gambarKas(){
     ${k.catatan.length ? `<h3>Catatan hari ini</h3><ul class="catatan-kas">${k.catatan.filter(c => c.jenis !== "batal").reverse().map(c =>
       `<li>${jamDari(c.waktu)} · <b>${jenisNama[c.jenis] || c.jenis}</b> ${rp(c.uang)}${c.catatan ? ` · ${esc(c.catatan)}` : ""}${c.oleh ? ` · oleh ${esc(c.oleh)}` : ""}</li>`).join("")}</ul>` : ""}`, "kas");
 }
-function gambarLayarKas(){ const l = $("layar-kas"); if (l) l.textContent = rp(kasNilai); }
+/* Kotak jumlah uang: bisa diketik (papan angka HP keluar), bisa juga lewat tombol + Rp di bawahnya */
+const kotakUangKas = () => `<input class="layar-angka" id="layar-kas" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="Ketik di sini" aria-label="Jumlah uang" value="${kasNilai ? rp(kasNilai) : ""}">`;
+function gambarLayarKas(){ const l = $("layar-kas"); if (l) l.value = kasNilai ? rp(kasNilai) : ""; }
+document.addEventListener("input", e => {
+  if (e.target.id !== "layar-kas") return;
+  kasNilai = Math.min(99999999, angkaDari(e.target.value)); gambarLayarKas();
+  e.target.setSelectionRange(e.target.value.length, e.target.value.length);
+});
+document.addEventListener("keydown", e => { if (e.target.id === "layar-kas" && e.key === "Enter") e.target.blur(); });
 async function bukaKas(mode = null){
   kasMode = mode; kasNilai = 0; kasUntuk = "";
   gambarKas();
@@ -953,8 +963,8 @@ function gambarAmbil(){
     <h3>Buat apa?</h3>
     <div class="ambil-untuk">${UNTUK_PRIBADI.map(([n, i]) => `<button data-ambil-untuk="${n}" class="${ambilUntuk === n ? "pilih" : ""}" aria-pressed="${ambilUntuk === n}">${ik(i, 2)}${n}</button>`).join("")}</div>
     <h3>Berapa?</h3>
-    <div class="layar-angka" id="layar-kas">${rp(kasNilai)}</div>
-    <p class="sub dengan-link"><span>Tekan uangnya. Bisa ditekan berkali-kali.</span><button class="link-kecil" data-kas-ulang>Ulang dari 0</button></p>
+    ${kotakUangKas()}
+    <p class="sub dengan-link"><span>Ketik jumlahnya, atau tekan uang di bawah.</span><button class="link-kecil" data-kas-ulang>Ulang dari 0</button></p>
     <div class="cepat">${[50000, 20000, 10000, 5000, 2000, 1000].map(u => `<button data-lembar="${u}">+ ${rp(u)}</button>`).join("")}</div>
     <button class="tombol-penuh hijau" id="simpan-ambil">${ik("centang")} Simpan</button>
     ${isi.length ? `<h3>Diambil hari ini: ${rp(uangPribadi())}</h3>` + isi.map(c => `<div class="utang-baris"><div>${esc(c.catatan.slice(9))} <b>${rp(c.uang)}</b><small>${jamDari(c.waktu)}${c.oleh ? ` · dicatat ${esc(c.oleh)}` : ""}</small></div><button data-ambil-batal="${c.id}">Salah catat</button></div>`).join("") : ""}`, "ambil");
@@ -967,7 +977,7 @@ async function kirimKas(isi){
     KAS = d; gambarPitaKas(); return true;
   } catch(e){ kabar("Tidak tersambung. Coba lagi.", true); return false; }
 }
-async function bukaAmbil(){ kasMode = null; kasNilai = 0; ambilUntuk = ""; gambarAmbil(); await muatKas(); if (sheetAktif === "ambil") gambarAmbil(); }
+async function bukaAmbil(){ kasMode = null; kasNilai = 0; ambilUntuk = ""; gambarAmbil(); await muatKas(); if (sheetAktif === "ambil" && document.activeElement !== $("layar-kas")) gambarAmbil(); }   // sedang mengetik: jangan digambar ulang, papan ketiknya bisa tertutup
 async function simpanAmbil(b){
   if (!ambilUntuk) return kabar("Tekan dulu gambarnya: buat apa", true);
   if (kasNilai <= 0) return kabar("Tekan dulu uangnya berapa", true);
