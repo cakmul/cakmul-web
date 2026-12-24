@@ -519,7 +519,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798101341;
+window.VERSI_WEB = 1798102846;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -530,9 +530,9 @@ window.VERSI_WEB = 1798101341;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798101341"></script>
-<script src="menu.js?v=1798101341"></script>
-<script src="struk.js?v=1798101341"></script>
+<script src="cloud.js?v=1798102846"></script>
+<script src="menu.js?v=1798102846"></script>
+<script src="struk.js?v=1798102846"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -1082,7 +1082,8 @@ async function kirimKeKasir(jendela){
       const t = terakhir, kembali = t.uang ? Math.max(0, t.uang - t.total) : null;
       kabar(`Pesanan #${t.nomor} tersimpan · Total ${rp(t.total)}${t.diskon ? ` (potongan ${rp(t.diskon)})` : ""}${kembali != null ? ` · Kembalian ${rp(kembali)}` : ""}`, 6000);
       if (tadiOjol){ if (DITANAM) setTimeout(() => pesanKePapan("tersimpan", {nomor: t.nomor}), 400); return; }   // ojol: tidak ada struk/kembalian
-      setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); if (DITANAM) pesanKePapan("tersimpan", {nomor: t.nomor}); }, 400);
+      if (DITANAM){ setTimeout(() => pesanKePapan("tersimpan", {nomor: t.nomor, bayar: true}), 400); return; }   // papan kasir yang menampilkan kembalian & urusan cetak
+      setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); }, 400);
       return;
     }
     clearTimeout(kabar.t); $("kabar").classList.remove("muncul");   // pesan gagal sebelumnya jangan ikut tampil

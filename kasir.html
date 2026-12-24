@@ -314,6 +314,20 @@
   .sub.dengan-link span{flex:1}
   .sub.dengan-link .link-kecil{flex:none;white-space:nowrap}
   /* bantuan */
+  /* printer struk */
+  .cara-cetak{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .cara-cetak button{min-height:56px;border:2px solid var(--garis);border-radius:14px;background:#fff;color:var(--tinta);font-weight:800}
+  .cara-cetak button.pilih{border-color:var(--tinta);background:var(--tinta);color:#fff}
+  .printer-belum{padding:12px 14px;border-radius:12px;background:#fdeceb;color:var(--merah);font-weight:700;--lubang-ikon:#fdeceb}
+  .saklar{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 14px;border:2px solid var(--garis);border-radius:14px;background:#fff;color:var(--tinta);text-align:left}
+  .saklar span{flex:1}
+  .saklar b,.saklar small{display:block}
+  .saklar small{color:var(--abu);font-size:var(--f-kecil)}
+  .saklar i{flex:none;width:56px;height:32px;border-radius:99px;background:var(--garis);position:relative;transition:background-color .15s}
+  .saklar i::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+  .saklar.nyala i{background:var(--tinta)}
+  .saklar.nyala i::after{transform:translateX(24px)}
+  .langkah-bantu a{color:var(--tinta);font-weight:800}
   .langkah-bantu{list-style:none;margin:0;padding:0;counter-reset:l}
   .langkah-bantu li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--garis)}
   .langkah-bantu .ikon{flex:0 0 56px;height:56px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative}
@@ -347,6 +361,7 @@
   .notif button{animation-name:turun2}
   @keyframes turun2{from{transform:translateY(-20px);opacity:0}}
   .pita-grup,.lipatan{display:contents}
+  @media (max-width:420px){ .dapur-kepala{gap:6px} .dapur-kepala b{font-size:19px} .dapur-kepala span{min-width:0;font-size:14px;white-space:nowrap} .dapur-kepala button{padding:0 10px} }
   /* Layar mudah di tablet miring yang pendek: tombol pesanan baru naik sebaris dengan kepala */
   @media (min-width:900px) and (max-height:820px){
     .dapur-kepala{min-height:76px}
@@ -529,7 +544,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798101341;
+window.VERSI_WEB = 1798102846;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -540,9 +555,10 @@ window.VERSI_WEB = 1798101341;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798101341"></script>
-<script src="menu.js?v=1798101341"></script>
-<script src="struk.js?v=1798101341"></script>
+<script src="cloud.js?v=1798102846"></script>
+<script src="menu.js?v=1798102846"></script>
+<script>window.HALAMAN_KASIR = true;</script>
+<script src="struk.js?v=1798102846"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -960,8 +976,34 @@ function bukaBantuan(){
       <li><div class="ikon">${ik("toko", 1)}</div><div><b>Warung buka/tutup</b><span>Tutup sementara untuk pesanan online (libur, ramai, bahan habis). Buka antar / tutup antar.</span></div></li>
       <li><div class="ikon">${ik("orang", 1)}</div><div><b>Ganti kasir</b><span>Tekan nama kasir di atas, lalu orang berikutnya masukkan PIN sendiri.</span></div></li>
     </ol>
+    <button class="tombol-penuh putih" data-buka="printer">${ik("cetak")} Printer struk</button>
     <button class="tombol-penuh hijau" data-tutup-sheet>Mengerti ${ik("jempol")}</button>`, "bantuan");
 }
+
+/* ===== Printer struk ===== */
+/* Sesudah lunas: cetak sendiri kalau "Cetak otomatis" nyala, kalau tidak ditanya dulu. Kembalian selalu ditampilkan besar. */
+async function selesaiBayar(p){
+  const judul = p.uang ? `Kembalian ${rp(Math.max(0, p.uang - p.total))}` : "Sudah lunas", oto = aturCetak("otomatis");
+  if (oto) cetakStruk(p);
+  if (await tanya({judul, teks: oto ? "Sudah lunas. Struk sedang dicetak." : "Sudah lunas. Cetak struk sekarang?", ya: `${ik("cetak")} ${oto ? "Cetak lagi" : "Cetak"}`, tidak: oto ? "Selesai" : "Tidak usah"})) cetakStruk(p);
+}
+function bukaPrinter(belumAda = false){
+  const rawbt = caraCetak() === "rawbt";
+  const saklar = (nama, judul, ket) => `<button class="saklar ${aturCetak(nama) ? "nyala" : ""}" role="switch" aria-checked="${aturCetak(nama)}" data-atur-cetak="${nama}"><span><b>${judul}</b><small>${ket}</small></span><i></i></button>`;
+  bukaSheet(`<h2>${ik("cetak")} Printer struk</h2>
+    ${belumAda ? `<p class="printer-belum">${ik("peringatan")} Struk belum tercetak. Aplikasi <b>RawBT</b> belum ada di tablet ini. Ikuti langkah di bawah, cukup sekali saja.</p>` : ""}
+    <div class="cara-cetak"><button data-cara-cetak="rawbt" class="${rawbt ? "pilih" : ""}">Printer bluetooth</button><button data-cara-cetak="biasa" class="${rawbt ? "" : "pilih"}">Cetak biasa</button></div>
+    ${rawbt ? `<button class="tombol-penuh gelap" data-tes-cetak>${ik("cetak")} Tes cetak</button>` : `<p class="sub">Memakai jendela cetak dari browser.</p>`}
+    ${saklar("otomatis", "Cetak otomatis", "Struk keluar sendiri sesudah bayar.")}
+    ${rawbt ? saklar("dapur", "Tiket dapur", "Ikut cetak daftar masakan tanpa harga.") + saklar("logo", "Logo di struk", "Matikan kalau logonya jadi huruf acak.") : ""}
+    ${rawbt ? `<h3>Pasang pertama kali</h3><ol class="langkah-bantu">
+      <li><div class="ikon">${ik("cetak", 1)}</div><div><b>Nyalakan printer</b><span>Pasang kertas, tahan tombol power sampai lampunya nyala.</span></div></li>
+      <li><div class="ikon">${ik("hp", 1)}</div><div><b>Sambungkan bluetooth</b><span>Pengaturan tablet → Bluetooth → pilih nama printer. PIN biasanya <b>0000</b> atau <b>1234</b>.</span></div></li>
+      <li><div class="ikon">${ik("unduh", 1)}</div><div><b>Pasang aplikasi RawBT</b><span>Dari <a href="https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter" target="_blank" rel="noopener">Play Store</a>, lalu buka dan pilih printer tadi.</span></div></li>
+      <li><div class="ikon">${ik("centang", 1)}</div><div><b>Tes cetak</b><span>Kembali ke sini, tekan <b>Tes cetak</b>.</span></div></li></ol>` : ""}`, "printer");
+}
+window.printerBelumAda = () => bukaPrinter(true);
+window.cetakMungkinGagal = () => kabar("Struk belum keluar? Tekan Cetak struk sekali lagi.", true);
 
 /* ===== Kartu pesanan ===== */
 function kartu(p){
@@ -994,6 +1036,7 @@ function kartu(p){
     <div class="tombol">
       ${tungguBayar ? tombolBayar(true) : `<button class="utama" data-id="${p.id}" data-status="${ke}">${teksKe}</button>${p.lunas ? "" : tombolBayar(false)}`}
       <button class="cetak" data-cetak="${p.id}">${ik("cetak")} Cetak struk</button>
+      ${aturCetak("dapur") && !tungguBayar && caraCetak() === "rawbt" ? `<button class="cetak" data-tiket-dapur="${p.id}">${ik("masak")} Tiket dapur</button>` : ""}
       ${ojol ? "" : `<button class="struk" data-struk="${p.id}">${ik("struk")} Struk WA</button>`}
       ${p.lunas && !ojol ? `<button data-batal-lunas="${p.id}">${ik("balik")} Belum bayar</button>` : ""}
       <button class="batal" data-batal="${p.id}">${ik("silang", 1)} Batalkan</button>
@@ -1013,7 +1056,7 @@ async function jagaLayar(){   // layar HP/tablet jangan mati sendiri selama di d
 function aturDapur(nyala){
   modeDapur = nyala; localStorage.setItem("cakmul_dapur", nyala ? "1" : "0");
   document.documentElement.classList.toggle("mode-dapur", nyala);
-  if (nyala){ document.querySelectorAll(".notif").forEach(e => e.remove()); jagaLayar(); gambarDapur(); }
+  if (nyala){ $("notif").replaceChildren(); jagaLayar(); gambarDapur(); }
   else if (kunciLayar){ try { kunciLayar.release(); } catch(e){} kunciLayar = null; }
 }
 document.addEventListener("visibilitychange", jagaLayar);
@@ -1094,7 +1137,7 @@ async function muat(){
     const masuk = kenal ? baru.filter(p => !kenal.has(p.id)) : [];
     const sebelumnya = new Map(data.map(p => [p.id, p._baru]));
     baru.forEach(p => { if (sebelumnya.get(p.id)) p._baru = true; });
-    masuk.forEach(p => { p._baru = true; if (!(window.nomorSendiri && window.nomorSendiri.has(p.nomor))) notifBaru(p); });   // pesanan yang baru dicatat kasir ini sendiri: tanpa bunyi/notif
+    masuk.forEach(p => { p._baru = true; if (!(window.nomorSendiri && window.nomorSendiri.has(p.nomor))) try { notifBaru(p); } catch(e){ console.error(e); } });   // pemberitahuan gagal tidak boleh menahan pesanan masuk ke papan. Pesanan yang baru dicatat kasir ini sendiri: tanpa bunyi/notif
     kenal = new Set(baru.map(p => p.id));
     data = baru;
     gambar();
@@ -1222,15 +1265,14 @@ document.addEventListener("click", async e => {
     const p = data.find(x => x.id == id);
     if (!p || !p.lunas){ b.disabled = false; return; }   // gagal tersimpan: jendela tetap terbuka supaya bisa dicoba lagi
     tutupSheet();
-    if (await tanya({judul: `Kembalian ${rp(Math.max(0, uang - p.total))}`, teks: "Sudah lunas. Cetak struk sekarang?", ya: `${ik("cetak")} Cetak`, tidak: "Tidak usah"})) cetakStruk(p);
-    return;
+    return selesaiBayar(p);
   }
   if (b.dataset.qris){
     const p = data.find(x => x.id == b.dataset.qris); if (!p) return;
     if (!(await tanya({judul: `QRIS ${rp(p.total)} sudah masuk?`, teks: "Cek dulu uangnya sudah masuk di HP/aplikasi.", ya: `${ik("centang", 1)} Sudah masuk`, tidak: "Belum"}))) return;
     await ubah(p.id, {lunas: true});
     const q = data.find(x => x.id == p.id);
-    if (q && q.toko && await tanya({judul: "Cetak struk?", teks: "Untuk pembeli di warung.", ya: `${ik("cetak")} Cetak`, tidak: "Tidak usah"})) cetakStruk(q);
+    if (q && q.lunas && q.toko) return selesaiBayar(q);
     return;
   }
   if (b.dataset.batalLunas){
@@ -1265,6 +1307,11 @@ document.addEventListener("click", async e => {
       ${ojolStruk(p) ? "" : `<button class="tombol-penuh putih" data-struk="${p.id}">${ik("struk")} Kirim struk lewat WA</button>`}`, "struk");
     return;
   }
+  if (b.dataset.buka === "printer") return bukaPrinter();
+  if (b.dataset.caraCetak){ localStorage.setItem("cakmul_printer", b.dataset.caraCetak); bukaPrinter(); return gambar(); }
+  if (b.dataset.aturCetak){ localStorage.setItem("cakmul_cetak_" + b.dataset.aturCetak, aturCetak(b.dataset.aturCetak) ? "0" : "1"); bukaPrinter(); return gambar(); }
+  if (b.dataset.tesCetak !== undefined) return kirimRawBT(tesEscPos());
+  if (b.dataset.tiketDapur){ const p = data.find(x => x.id == b.dataset.tiketDapur); if (p) kirimRawBT(tiketDapurEscPos(p)); return; }
   if (b.dataset.cetak){ const p = data.find(x => x.id == b.dataset.cetak); if (sheetAktif === "struk") tutupSheet(); if (p) cetakStruk(p); return; }
   if (b.dataset.struk){  // pilih kontak pembeli di WhatsApp
     const p = data.find(x => x.id == b.dataset.struk);
@@ -1338,7 +1385,7 @@ if (modeDapur) aturDapur(true);
     if (e.origin !== location.origin || !e.data || !e.data.cakmul) return;
     if (e.data.cakmul === "dicatat"){ (window.nomorSendiri = window.nomorSendiri || new Set()).add(e.data.nomor); muat(); }
     if (e.data.cakmul === "tutup") tutupMenu();
-    if (e.data.cakmul === "tersimpan"){ tutupMenu(); muat(); }      // kembali ke papan: kartu pesanan baru langsung kelihatan
+    if (e.data.cakmul === "tersimpan"){ tutupMenu(); Promise.resolve(muat()).then(() => { const p = e.data.bayar && data.filter(x => x.nomor == e.data.nomor && x.sumber === "kasir").pop(); if (p && p.lunas) selesaiBayar(p); }); }      // kembali ke papan: kartu pesanan baru langsung kelihatan
     if (e.data.cakmul === "pin"){ tutupMenu(); muat(); }            // PIN berubah: papan yang minta PIN lagi
   });
   setTimeout(siapkan, 1500);

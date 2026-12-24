@@ -173,7 +173,13 @@ const CSS_STRUK_CETAK = `
   .s-item{margin-top:3px}
 }`;
 
+/* Tombol "Cetak struk": lewat printer bluetooth (RawBT) kalau perangkat ini memakainya, selain itu jendela cetak browser. */
 function cetakStruk(t){
+  if (caraCetak() === "rawbt") return kirimRawBT(strukEscPos(t) + (aturCetak("dapur") ? tiketDapurEscPos(t) : ""));
+  return cetakBiasa(t);
+}
+
+function cetakBiasa(t){
   if (!document.getElementById("css-struk-cetak")){
     const st = document.createElement("style"); st.id = "css-struk-cetak"; st.textContent = CSS_STRUK_CETAK; document.head.appendChild(st);
   }
@@ -182,3 +188,106 @@ function cetakStruk(t){
   el.innerHTML = htmlStrukCetak(t);
   setTimeout(() => window.print(), 50);
 }
+
+/* ===== Printer bluetooth 58 mm (perintah ESC/POS, 32 huruf per baris) lewat aplikasi RawBT di Android =====
+   Halaman web tidak bisa bicara langsung ke printer bluetooth biasa, jadi isi struk dititipkan ke RawBT.
+   Pengaturan disimpan per perangkat (localStorage), diubah dari papan kasir: ? > Printer struk. */
+const LEBAR_STRUK = 32;
+const LOGO_STRUK = {lebar: 240, tinggi: 179, data: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/4P/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///P8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeADwB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4ADAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAIAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAMAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAEAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHYAeAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMA+AAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABnD/AAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABn///hwAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////gAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//wfgAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAHgPgAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYA/AHwAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf4P+AD8AAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAd4/cAB+AAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwf4YAB/wAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwPAYAA/+AAYAAAAAAAAAAAAAAAAAAAAAAAAAAAABgOAwAAmcAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgEAg/AjPAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAD/gAABhgBj4BwAAAAAAAAAAAAAAAAAAAAAAAAAAA//gAADAgA5+DwAAAAAAAAAAAAAAAAAAAAAAAAAAD/5gAAGDwAc8HgAAAAAAAAAAAAAAAAAAAAAAAAAAf8BhAAEHwAcM/AAAAAAAAAAAAAAAAAAAAAAAAAAB/gBnwAAHwAOP8AAAAAAAAAAAAAAAAAAAAAAAAAAH+ABk4AAHwAHPAAAAAAAAAAAAAAAAAAAAAAAAAAAfwABI4AAHwADcAAAAAAAAAAAAAAAAAAAAAAAAAAB/AADB4AAP4AB4AAAAAAAAAAAAAAAAAAAAAAAAAAH8AADD4AAf4ABwAAAAAAAAAAAAAAAAAAAAAAAAAAPwAADB4AAfwAAwAAAAAAAAAAAAAAAAAAAAAAAAAA/gAADDwAB4AAA4AAAAAAAAAAAAAAAAAAAAAAAAAB+AAAGDwAHvwAA8AAAAAAAAAAAAAAAAAAAAAAAAAH4AAAGHwAD4AAB+AAAAAAAAAAAAAAAAAAAAAAAAAPwAAAGPwAHgAAB/AAAAAAAAAAAAAAAAAAAAAAAAAfAAAAGHwAOAAAB/wAAAAAAAAAAAAAAAAAAAAAAAA+AAAAFnAAAAAABz4AAAAAAAAAAAAAAAAAAAAAAAB8AAAAEsAAAAAAA58AAAAAAAAAAAAAAAAAAAAAAAD4AAAAHwAAAAAAA4+AAAAAAAAAAAAAAAAAAAAAAAHwAAAAHgAAADwAAcfAAAAAAAAAAAAAAAAAAAAAAAPAAAAAHAAAAH4AAcPgAAAAAAAAAAAAAAAAAAAAAAeAAAcAGAAAAHAAAOHwAAAAAAAAAAAAAAAAAAAAAA8AAD/gMABwAHAAAPD4AAAAAAAAAAAAAAAAAAAAAB4AAGA8YABwADAAAHB8AAAAAAAAAAAAAAAAAAAAADwAAGAHwABwABgAAHg+AAAAAAAAAAAAAAAAAAAAAHwAAGABwAAAAAwAADgfAAAAAAAAAAAAAAAAAAAAAPgAAHEAgAAAAAwAABwPAAAAAAAAAAAAAAAAAAAAAPAAAHPwAAAAABwAABwHgAAAAAAAAAAAAAAAAAAAAeAAAD/+AAAAADgAAA4DwAAAAAAAAAAAAAAAAAAAA8AAAB//gAAAAPAAAA4B4AAAAAAAAAAAAAAAAAAAB8AAAB//wAAAAeAAAA8B4AAAAAAAAAAAAAAAAAAAB4AAAA//8AAAA8AAAAcA8AAAAAAAAADwAAOAAQAcDwAAAAf/+AAAD8AAAAeAeAAAAAAAAB/+AB/gD+D/DgAAAAP//gAAP8AAAAeAeAAAAAAAAH//gD/wP/v/hgAAAAD//4AA/8AAAAfGPAAAAAAAAP//wH/8f///xAAAAAA//+AD/8AAAH//HAAAAAAAAf4f8Pz//P/nwAAAAAAB//gf/8AAAO//ngAAAAAAA/AD//A/+D+D4AAAAAAAB////8AAAIOfzgAAAAAAB+AA//Af8D8B4AAAAAAAAP///8AAAYMPzwAAAAAAB8AAf+Af8D4D4AAAAAAAAH///8gAAYMP5wAAAAAAD4AAP+AP8DwD4AAAAAAAADv//8gAAYYP54AAAAAADwAAH8AP8DwHwAAAAAAAAB///8gAAY4P84AAAAAAHwHwH8AH8DgHwAAAAAAAAA3//5gAAAwP88AAAAAAHgP4H4AH8DAfgAAAAAAAAA///5AAABwP+cAAAAAAHgf8H4AH8AA/AAAAAAAAAAf//zAAABgP+eAAAAAAHgf8P4AD8AB+AAAAAAAAAAP//jAAADgP+OAAAAAAHAf//wMD8AB+AAAAAAAAAAP//CAAAHAP/OAAAAAAHAf//wMB8AA+AAAAAAAAAAG/+GAAAGAP/PAAAAAAHAf//gOB8AA/AAAAAAAAAAGf8MAAAOAP/HAAAAAAHAf+PgMB8AAfAAAAAAAAAAGDgcAAAcAP/nAAAAAAHgf8PgAA8AgPgAAAAAAAAAHAA4AAA4AP/ngAAAAAHgf4HAAA8BwHwAAAAAAAAADgDwAABwAP/jgAAAAAHgP4HAAA8BwDwAAAAAAAAAB+fAAADgAP/zgAAAAADgPwHAAAcD4D4AAAAAAAAAAf8AAAHAAf/zgAAAAADwBAOA/AcD8B4AAAAAAAAAAB4AAAOAA//zwAAAAADwAAOB/gMD8B4AAAAAAAAAABwAAA8AB//xwAAAAAD4AAeB/wMD+A8AAAAAAAAAADgAAzwAH//5wAAAAAD8AA+D/wMD+A8AAAAAAAAAAHwAD/gAP//5wAAB/4H/AB+D/4eD/B8AAAAAAAAAAO+AH/AAf3/5wAAH////wP/H/4/H/j8B/gAAAAAAAcP//DAB/n/54AAf//////////////+P/4AAAAAAB4D/+BgH+H/54AB//////////////////8AAAAAAD4AAMAgP8D/44AD///////////////////AAAAAAP4AAMAh/wD/84AH/////9/////////////gAAAAAf4AAMAn/gD/84AP/gH//AH////////////gAAAAB/8AAMB+HgD/84Af8AB/4AB///B//wf//A/wAAAAH/8AAcDgAwD/84A/4AAfgAAf/8Af/AH/8AfwAAAAf//gA4AAAYB/84A/gAAAAAAP/4AP+AD/4AP4AAAB////lwAAAID/84B/AAAAAAAP/wAP8AB/4AH4AAAH/////wAAAIH/84B/AAAAAAAH/wAH8AB/wAH4AAAf/////gAAAoP/84D+AAAAAAAD/wAH4AB/wAD4AAB//////gAAAwf/84D8AAAAAAAD/gAH4AA/wAD8AAH//////wAAAx//84D8AAAAAAAD/gAD4AA/gAD8AAf//////wAAAz//84D8AAAAAAAB/gAD4AA/gAD8AD//+AP//wAAB/8/84H8AAAAAAAB/gAD4AA/gAD8AP/gAAAD/wAAA/4f84H4AAAAAAAB/gAD4AA/gAD8AeAAAAAAAAAAAfgf84H4AAAAAAAB/gAD4AA/gAD8A4AAAAAAAAAAAfAf84H4AAAAAAAB/gAD4AA/gAD8AwAAAAAAAAAAA+AP84H4AA4AA4AB/gAD4AA/gAD8AwAAAAAAAAAAA4AP44H4AA4AA4AB/gAD4AA/gAD8AwAAAAAAAAAAA4AP54H4AB4AB4AB/gAD4AA/gAD8AwAAAAAAAAAAAwAH54H4AB4AB4AB/gAD4AA/gAD8AwAAAAAAAAAAAwAH5wH4AB4AB4AB/gAD4AA/gAD8A4AAAAAAAAAAAwAH5wH4AB4AB4AB/gAD4AA/gAD4AYAAAAAAAAAABwAf5wH4AB4AB4AB/gAD4AA/gAD4AcAAAAAAAAAAHgA/zwH4AB4AB4AB/gAD4AA/gAD4APAAAAAAAAAAPAB/zwH4AB4AB4AB/gAD4AA/gAD4AHgAAAAAAAAA8AD/zgH4AB4AB4AB/gAD4AA/gAD4ABgAAAAAAADD4AH8zgH4AB4AB4AB/gAD4AA/gAD4ABgAAAAAAAH/AAfwngH4AB4AB4AB/gAD4AA/gAD4AAgAAAAAAHOAAA/gHgH4AB4AB4AB/gAH4AA/gAD4AAgAAAAAAP8AAB/AHAH4AA4AB4AB/gAH4AA/gAD8AAwAAAAAM/wAAH+AHAH4AA4AB4AB/gAH4AA/gAD8AAwAAAAAf4AAAf4APAH4AA4AB4AB/gAH4AA/gAD8AAYAAAAA/gAAB/wAOAH4AA4AB4AB/gAH4AA/gAD+AAcAAAADwAAAH/AAeAH4AA4AB4AB/gAH4AA/gAD/AAPAAAYPwAAAf+AAeAH4AA4AB4AB/gAD4AA/wAB/gAD4AAw/wAAD/4AAcAH4AA4AB4AB/gAD4AB/wAA/wAADADz/4AAf/gAA8AH4AA4AB4AB/gADwAB/wAAfwAAB8f//4Af/+AAA4AH4AA4AB4AB/gAAAAB/wAAP4AAA////////wAAB4AH4AA4AB4AB/wAAAAB/wAAP4AAAP///////AAARwAH4AA4AB4AB/wAAAAB/4AAH4AAAAP/////wAAAjwAH4AA4AB4AB/wAAAAD/4AAH4AAAAH////4AAADjgAH4AA4AB4AB/wAAAAD/4AAD8AAAAH///gAAAAPHgAH4AB4AB4AB/4AAAAH/8AAD8AAAAD///gAAAA/HAAH4AB4AB4AB/4AAAAH/8AAD8AAAAD///wAAAD+PAAH4AB4AB4AB/8AAAAP/+AAD4AAAAB///wAAAf+eAAD8AB4AB4AB/8AAAAf//AAH4AAAAA///4AAD/8eAAD8AB8AD8AD/+AAAA///gAH4AAAAA///8AA//w8AAD+AD+AD8AD//AAAB/x/wAP4AAAAAf///////B4AAD/AH+AH+AH//gAAD/g/4AfwAAAAAf//////4B4AAB/gf/gf/gf//4AAP/Af+A/wAAAAAP//////ADwAAB/////////4f+AA/+AP///gAAAAAH/////wAHgAAA/////////wP/4P/8AH///gAAAAAD///4AAAPAAAAf////////gH////4AB///AAAAAAD///wAAAfAAAAP/////v//AD////wAA//8AAAAAAB///4AAA+AAAAD/8D/8D/8AA////AAAP/4AAAAAAA///4AAB8AAAAAfwA/wA/wAAP//8AAAB/AAAAAAAA///8AAB4AAAAAAAAAAAAAAAB//gAAAAAAAAAAAAAf//+AADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///AAPgAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAH///gAfAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAD///wA+AAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAD///4B8AAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAB///4D4AAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAA///8HwAAAAAAAAAAAAAAAAAAAAAAAAPgAAAAAAAAf//4fgAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAP//w/AAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAH//D8AAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAD/+H4AAAAAAAAAAAAAAAAAAAAAAAAAAfwAAAAAAAB/wfgAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAfB/AAAAAAAAAAAAAAAAAAAAAAAAAAAB/AAAAAAAAIH8AAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAf+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8AAAAAD/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/wAAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//4AA//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};   // logo hitam putih, 1 titik = 1 bit
+const _adaSimpanan = k => { try { return localStorage.getItem(k); } catch { return null; } };
+/* Tablet Android sering menyamar jadi "Linux" (situs desktop), jadi Linux + layar sentuh dianggap Android juga */
+const PERANGKAT_ANDROID = /Android/i.test(navigator.userAgent) || (/Linux/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
+function caraCetak(){ return _adaSimpanan("cakmul_printer") || (PERANGKAT_ANDROID && window.HALAMAN_KASIR ? "rawbt" : "biasa"); }
+/* otomatis = cetak sendiri sesudah bayar; dapur = tiket dapur ikut; logo = gambar bebek di atas struk (bawaan nyala) */
+function aturCetak(nama){ const v = _adaSimpanan("cakmul_cetak_" + nama); return v === null ? nama === "logo" : v === "1"; }
+
+const _bersih = s => String(s ?? "").replace(/[·•]/g, "-").replace(/×/g, "x").replace(/[–—−]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+  .normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/ {2,}/g, " ").trim();
+function _bungkus(teks, lebar = LEBAR_STRUK, indent = ""){
+  const hasil = []; let b = "";
+  for (let k of _bersih(teks).split(" ")){
+    const muat = lebar - indent.length;
+    while (k.length > muat){ if (b){ hasil.push(indent + b); b = ""; } hasil.push(indent + k.slice(0, muat)); k = k.slice(muat); }
+    if (b && (b + " " + k).length > muat){ hasil.push(indent + b); b = k; } else b = b ? b + " " + k : k;
+  }
+  if (b) hasil.push(indent + b);
+  return hasil.join("\n") + "\n";
+}
+function _duaSisi(a, b, lebar = LEBAR_STRUK){
+  a = a.replace(/\s+$/, ""); b = _bersih(b);
+  if (a.length + b.length + 1 <= lebar) return a + " ".repeat(lebar - a.length - b.length) + b + "\n";
+  return _bungkus(a, lebar) + _bungkus(b, lebar).trimEnd().split("\n").map(x => x.padStart(lebar)).join("\n") + "\n";
+}
+const _E = {
+  mulai: "\x1b@", kiri: "\x1ba\x00", tengah: "\x1ba\x01", tebal: "\x1bE\x01", tipis: "\x1bE\x00",
+  biasa: "\x1d!\x00", tinggi: "\x1d!\x01", besar: "\x1d!\x11", garis: "-".repeat(LEBAR_STRUK) + "\n", akhir: "\n\n\n\n"   // printer kecil tanpa pisau: beri ruang sobek
+};
+function _logoEscPos(){
+  const {lebar, tinggi, data} = LOGO_STRUK, b = lebar / 8;
+  return "\x1dv0\x00" + String.fromCharCode(b & 255, b >> 8, tinggi & 255, tinggi >> 8) + atob(data) + "\n";
+}
+const _sumberStruk = t => ojolStruk(t) || (t.sumber === "online" ? "Online" : "Warung");
+
+function strukEscPos(t){
+  const j = jenisPesanan(t), E = _E;
+  let s = E.mulai + E.tengah;
+  if (aturCetak("logo")) s += _logoEscPos(); else s += E.tebal + E.besar + _bungkus(WARUNG.nama.toUpperCase(), 16) + E.biasa + E.tipis;
+  s += _bungkus(WARUNG.alamatStruk || WARUNG.alamat || "") + (WARUNG.telp ? _bungkus("WA " + WARUNG.telp) : "");
+  s += E.garis + (t.nomor ? E.tebal + E.besar + "#" + t.nomor + "\n" + E.biasa + E.tipis : "");
+  if (j.jenis) s += E.tebal + _bungkus(j.jenis.toUpperCase() + (j.ket && !t.antar ? " - " + j.ket : "")) + E.tipis;
+  s += E.kiri + _duaSisi("No.", noStruk(t)) + _duaSisi("Waktu", _waktuTampil(t)) + _duaSisi("Pesan", _sumberStruk(t));
+  if (t.nama) s += _duaSisi("Nama", t.nama);
+  if (t.antar && t.alamat) s += _bungkus(t.alamat);
+  s += E.garis;
+  for (const x of t.isi){
+    s += E.tebal + _bungkus(x.nama) + E.tipis + (x.ket ? _bungkus(x.ket, LEBAR_STRUK, "  ") : "");
+    s += _duaSisi(`  ${x.n} x ${_rp(x.harga)}`, _rp(x.n * x.harga));
+  }
+  s += E.garis;
+  if (t.diskon) s += _duaSisi("Subtotal", _rp(t.total + t.diskon)) + _duaSisi(_bersih(t.promo || "Diskon"), "-" + _rp(t.diskon));
+  s += E.tebal + E.tinggi + _duaSisi("TOTAL", _rp(t.total)) + E.biasa + E.tipis;
+  s += _duaSisi("Bayar", ojolStruk(t) ? "Lewat aplikasi" : t.bayar === "qris" ? "QRIS" : "Tunai");
+  if (t.uang) s += _duaSisi("Uang", _rp(t.uang)) + E.tebal + _duaSisi("Kembali", _rp(Math.max(0, t.uang - t.total))) + E.tipis;
+  s += E.tebal + _duaSisi("Status", t.lunas ? "LUNAS" : "BELUM LUNAS") + E.tipis;
+  if (t.catatan) s += _bungkus("Catatan: " + t.catatan);
+  if (t.kasir) s += _duaSisi("Kasir", t.kasir);
+  return s + E.garis + E.tengah + E.tebal + "Terima kasih\n" + E.tipis + E.kiri + E.akhir;
+}
+
+/* Tiket dapur: tanpa harga, huruf tinggi supaya terbaca dari jauh */
+function tiketDapurEscPos(t){
+  const j = jenisPesanan(t), E = _E;
+  let s = E.mulai + E.tengah + E.tebal + "DAPUR\n" + E.besar + (t.nomor ? "#" + t.nomor + "\n" : "") + E.tinggi;
+  if (j.jenis) s += _bungkus(j.jenis.toUpperCase() + (j.ket && !t.antar ? " - " + j.ket : ""));
+  s += E.biasa + E.tipis + _bungkus(_waktuTampil(t) + (t.nama ? " - " + t.nama : "")) + E.kiri + E.garis;
+  for (const x of t.isi) s += E.tebal + E.tinggi + _bungkus(`${x.n}x ${x.nama}`) + E.biasa + E.tipis + (x.ket ? _bungkus("> " + x.ket, LEBAR_STRUK, "   ") : "");
+  if (t.catatan) s += E.garis + E.tebal + _bungkus("Catatan: " + t.catatan) + E.tipis;
+  return s + E.garis + E.akhir;
+}
+function tesEscPos(){
+  const E = _E;
+  return E.mulai + E.tengah + (aturCetak("logo") ? _logoEscPos() : "") + E.tebal + E.tinggi + "TES CETAK\n" + E.biasa + E.tipis
+    + "Printer sudah nyambung.\n" + E.kiri + E.garis + _duaSisi("Kiri", "Kanan") + "12345678901234567890123456789012\n" + E.garis + E.akhir;
+}
+
+/* Titipkan ke RawBT. Kalau aplikasinya belum ada, Chrome membuka alamat cadangan (halaman ini juga, dengan tanda #printer-belum-ada). */
+const alamatRawBT = isi => "intent:base64," + btoa(isi) + "#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url="
+  + encodeURIComponent(location.href.split("#")[0] + "#printer-belum-ada") + ";end;";
+function bukaAlamatCetak(alamat){ location.href = alamat; }
+function kirimRawBT(isi){
+  let pindah = false; const tandai = () => { pindah = true; };
+  addEventListener("blur", tandai, {once: true}); document.addEventListener("visibilitychange", tandai, {once: true});
+  bukaAlamatCetak(alamatRawBT(isi));
+  setTimeout(() => {
+    removeEventListener("blur", tandai); document.removeEventListener("visibilitychange", tandai);
+    if (!pindah && !document.hidden && window.cetakMungkinGagal) window.cetakMungkinGagal();
+  }, 3000);
+}
+function _cekPrinterBelumAda(){
+  if (location.hash !== "#printer-belum-ada") return;
+  history.replaceState(history.state, "", location.href.split("#")[0]);
+  if (window.printerBelumAda) window.printerBelumAda();
+  else alert("Struk belum bisa dicetak. Aplikasi RawBT belum terpasang di HP/tablet ini.");
+}
+addEventListener("hashchange", _cekPrinterBelumAda);
+addEventListener("load", _cekPrinterBelumAda);
