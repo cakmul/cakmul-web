@@ -208,6 +208,16 @@
   .dapur-kepala button{min-height:52px;border:0;border-radius:14px;font-weight:800;font-size:16px;padding:0 14px;display:flex;align-items:center;gap:6px}
   .dapur-habis{background:var(--kuning);color:var(--tinta);--lubang-ikon:var(--kuning)}
   .dapur-keluar{background:rgba(255,255,255,.16);color:#fff;min-width:52px;justify-content:center;--lubang-ikon:var(--tinta)}
+  .dapur-baru{flex:none;display:flex;gap:8px;padding:0 12px 10px;background:var(--tinta)}
+  .dapur-baru button{min-height:64px;border:0;border-radius:16px;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .dapur-baru .pesan{flex:1;background:var(--kuning);color:var(--tinta)}
+  .dapur-baru .ojol{flex:none;padding:0 18px;background:#fff;color:var(--tinta);font-size:19px;--lubang-ikon:#fff}
+  .d-uang{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:2px solid rgba(25,83,43,.12);font-weight:800;color:var(--tinta)}
+  .d-uang b{font-size:28px}
+  .d-uang .lunas{padding:4px 10px;border-radius:10px;background:#e6f0d2;font-size:16px;--lubang-ikon:#e6f0d2}
+  .d-uang .belum{padding:4px 10px;border-radius:10px;background:var(--merah);color:#fff;font-size:16px}
+  .d-bayar{width:100%;min-height:72px;margin-top:10px;border:0;border-radius:16px;background:var(--tinta);color:#fff;font-weight:800;font-size:23px;display:flex;align-items:center;justify-content:center;gap:10px;--lubang-ikon:var(--tinta)}
+  .d-siap .d-bayar{min-height:58px;font-size:19px;margin:0 0 8px}
   #dapur-isi{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(24px + env(safe-area-inset-bottom))}
   .d-kosong{margin:18vh auto 0;text-align:center;font-weight:800;font-size:24px;color:var(--tinta);max-width:300px;line-height:1.3}
   .d-kosong svg{display:block;margin:0 auto 10px}
@@ -459,16 +469,20 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
   <button data-buka="habis"><i data-ikon="larang" data-skala="1"></i>Menu habis<span class="lencana" id="lencana-habis" hidden></span></button>
   <button data-buka="warung" id="tombol-warung"><i data-ikon="toko" data-skala="1"></i>Warung buka</button>
   <button data-buka="stok"><i data-ikon="kotak" data-skala="1"></i>Stok bahan</button>
-  <button data-buka="dapur" class="ke-dapur"><i data-ikon="masak" data-skala="1"></i>Mode dapur</button>
+  <button data-buka="dapur" class="ke-dapur"><i data-ikon="masak" data-skala="1"></i>Layar mudah</button>
 </nav>
 
-<!-- Mode Dapur: layar sederhana untuk yang masak. Hanya apa yang harus dimasak, gambar besar, satu tombol. -->
-<div id="dapur" role="dialog" aria-label="Mode dapur">
+<!-- Layar mudah (dulu "Mode Dapur"): untuk yang jaga sendirian. Catat pesanan, terima uang, masak, di satu layar bergambar. -->
+<div id="dapur" role="dialog" aria-label="Layar mudah">
   <div class="dapur-kepala">
-    <b><i data-ikon="masak" data-skala="1.2"></i> Dapur</b>
+    <b><i data-ikon="masak" data-skala="1.2"></i> Pesanan</b>
     <span id="dapur-jumlah"></span>
     <button data-buka="habis" class="dapur-habis"><i data-ikon="larang" data-skala="1"></i> Habis</button>
     <button data-keluar-dapur class="dapur-keluar" aria-label="Kembali ke papan kasir"><i data-ikon="silang" data-skala="1"></i></button>
+  </div>
+  <div class="dapur-baru">
+    <button class="pesan" data-dapur-baru>+ Pesanan baru</button>
+    <button class="ojol" data-buka-ojol><i data-ikon="motor" data-skala="1.1"></i> Ojol</button>
   </div>
   <div id="dapur-isi"></div>
 </div>
@@ -489,7 +503,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798075569;
+window.VERSI_WEB = 1798077287;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -500,9 +514,9 @@ window.VERSI_WEB = 1798075569;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798075569"></script>
-<script src="menu.js?v=1798075569"></script>
-<script src="struk.js?v=1798075569"></script>
+<script src="cloud.js?v=1798077287"></script>
+<script src="menu.js?v=1798077287"></script>
+<script src="struk.js?v=1798077287"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -981,10 +995,13 @@ const menitTunggu = p => Math.max(0, Math.floor((Date.now() - new Date(String(p.
 const gbrKode = no => { const m = MENU.find(x => x.no === no); return m ? gbrMenu(m) : `<svg class="gbr" viewBox="0 0 64 64" aria-hidden="true">${IKON_MENU.mangkok}</svg>`; };
 function gambarDapur(){
   if (!modeDapur) return;
-  const masak = data.filter(p => (p.status === "baru" || p.status === "proses") && !(p.sumber === "online" && !p.lunas)).sort((a, b) => a.id - b.id);   // online belum bayar: belum boleh dimasak
+  const masak = data.filter(p => p.status === "baru" || p.status === "proses").sort((a, b) => a.id - b.id);
+  const bayarD = p => p.bayar === "tunai"
+    ? `<button class="d-bayar" data-terima="${p.id}">${ik("uang", 1.4)} Terima uang ${rp(p.total)}</button>`
+    : `<button class="d-bayar" data-qris="${p.id}">${ik("qris", 1.4)} QRIS ${rp(p.total)} sudah masuk</button>`;
   const siap = data.filter(p => p.status === "siap").sort((a, b) => a.id - b.id);
   $("dapur-jumlah").textContent = masak.length ? `${masak.length} pesanan` : "";
-  if (!masak.length && !siap.length) return isiKalauBeda($("dapur-isi"), `<div class="d-kosong">${ik("jempol", 3)}Belum ada yang dimasak</div>`);
+  if (!masak.length && !siap.length) return isiKalauBeda($("dapur-isi"), `<div class="d-kosong">${ik("jempol", 3)}Belum ada pesanan</div>`);
   const rekap = new Map();
   masak.forEach(p => p.isi.forEach(x => rekap.set(x.no, (rekap.get(x.no) || 0) + x.n)));
   const kartuD = p => { const j = jenisPesanan(p), ojol = ojolStruk(p), mnt = menitTunggu(p);
@@ -992,14 +1009,17 @@ function gambarDapur(){
       <div class="d-atas"><span class="d-nomor">#${p.nomor}</span>${j.jenis ? `<span class="d-jenis">${ik(j.siluet, 1)} ${esc(j.jenis)}${ojol && p.nama ? " " + esc(p.nama) : j.jenis === "Makan di sini" && j.ket ? " · " + esc(j.ket) : ""}</span>` : ""}<span class="d-tunggu">${ik("jam", 1)} ${mnt} mnt</span></div>
       ${p.isi.map(x => `<div class="d-baris">${gbrKode(x.no)}<span class="n">${x.n}×</span><div class="nm">${esc(x.nama)}${x.ket ? `<div class="d-ket">${String(x.ket).split(",").map(k => k.trim()).filter(Boolean).map(k => `<span>${esc(k)}</span>`).join("")}</div>` : ""}</div></div>`).join("")}
       ${p.catatan ? `<p class="d-catatan">${ik("catatan", 1)} ${esc(p.catatan)}</p>` : ""}
-      <button class="d-jadi" data-id="${p.id}" data-status="siap">${ik("centang", 1.6)} Sudah jadi</button>
+      <div class="d-uang"><b>${rp(p.total)}</b>${p.lunas ? `<span class="lunas">${ik("centang", 1)} Sudah bayar</span>` : `<span class="belum">Belum bayar</span>`}</div>
+      ${p.lunas ? "" : bayarD(p)}
+      ${p.sumber === "online" && !p.lunas ? "" : `<button class="d-jadi" data-id="${p.id}" data-status="siap">${ik("centang", 1.6)} Sudah jadi</button>`}
     </article>`; };
   isiKalauBeda($("dapur-isi"),
     (rekap.size > 1 || [...rekap.values()].some(n => n > 1) ? `<div class="d-rekap" aria-label="Jumlah yang harus dimasak">${[...rekap].sort((a, b) => b[1] - a[1]).map(([no, n]) => `<div>${gbrKode(no)}<b>${n}×</b><small>${esc(namaMenu(no) || no)}</small></div>`).join("")}</div>` : "")
     + (masak.length ? `<div class="d-daftar">${masak.map(kartuD).join("")}</div>` : `<div class="d-kosong" style="margin:24px auto">${ik("jempol", 3)}Semua sudah jadi</div>`)
     + (siap.length ? `<h3 class="d-judul">${ik("centang-bulat", 1)} Sudah jadi, tunggu diambil</h3>` + siap.map(p => { const j = jenisPesanan(p), ojol = ojolStruk(p);
         return `<div class="d-siap"><div class="atas"><span class="d-nomor">#${p.nomor}</span>${j.jenis ? `<span class="d-jenis">${ik(j.siluet, 1)} ${esc(j.jenis)}${ojol && p.nama ? " " + esc(p.nama) : j.jenis === "Makan di sini" && j.ket ? " · " + esc(j.ket) : ""}</span>` : ""}</div>
-        <div class="isi">${p.isi.map(x => `<span>${gbrKode(x.no)}<b>${x.n}×</b></span>`).join("")}${p.lunas ? "" : `<span class="belum">${ik("uang", 1)} BELUM BAYAR</span>`}</div>
+        <div class="isi">${p.isi.map(x => `<span>${gbrKode(x.no)}<b>${x.n}×</b></span>`).join("")}</div>
+        ${p.lunas ? "" : bayarD(p)}
         <div class="tb"><button class="balik" data-id="${p.id}" data-status="proses" aria-label="Salah pencet, kembalikan ke dapur">${ik("balik", 1.1)}</button>
         <button class="ambil" data-id="${p.id}" data-status="selesai">${ik("jempol", 1.2)} Sudah diambil</button></div></div>`; }).join("") : ""));
 }
@@ -1093,7 +1113,8 @@ document.addEventListener("click", async e => {
     return;
   }
   if (b.dataset.tutupSheet !== undefined) return tutupSheet();
-  if (b.id === "buka-ojol") return bukaSheet(`<h2>${ik("motor")} Pesanan ojol</h2><p class="sub">Pesanan dari aplikasi mana?</p>
+  if (b.dataset.dapurBaru !== undefined) return window.bukaMenuKasir("warung");
+  if (b.id === "buka-ojol" || b.dataset.bukaOjol !== undefined) return bukaSheet(`<h2>${ik("motor")} Pesanan ojol</h2><p class="sub">Pesanan dari aplikasi mana?</p>
     <div class="pilih-ojol">${Object.entries(OJOL_STRUK).map(([k, n]) => `<button class="o-${k}" data-ojol="${k}">${ik("motor", 1.3)} ${n}</button>`).join("")}</div>`, "ojol");
   if (b.dataset.ojol){ tutupSheet(); return window.bukaMenuKasir(b.dataset.ojol); }
   if (b.dataset.notif){ b.remove(); return; }
@@ -1113,7 +1134,7 @@ document.addEventListener("click", async e => {
   if (b.dataset.buka === "stok") return bukaStok();
   if (b.dataset.buka === "dapur") return aturDapur(true);
   if (b.dataset.keluarDapur !== undefined){
-    if (await tanya({judul: "Keluar dari Mode Dapur?", teks: "Kembali ke papan kasir yang lengkap (uang, struk, catat pesanan).", ya: "Ya, keluar", tidak: "Tetap di dapur"})) aturDapur(false);
+    if (await tanya({judul: "Keluar dari Layar mudah?", teks: "Kembali ke papan kasir yang lengkap (uang laci, struk, stok).", ya: "Ya, keluar", tidak: "Tetap di sini"})) aturDapur(false);
     return;
   }
   if (b.id === "kas-nanti"){ kasNanti = true; sessionStorage.setItem("cakmul_kas_nanti", hariIni()); gambarPitaKas(); return; }
