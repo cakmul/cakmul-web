@@ -286,6 +286,10 @@
   .pita-tutup{background:var(--merah);color:#fff;padding:14px 16px;text-align:center;font-size:17px;line-height:1.35}
   .pita-tutup b{display:block;font-size:20px}
   .pita-tutup.kecil{font-size:16px;font-weight:700;background:var(--merah-gelap)}
+  .tanda-meja{background:#fff;color:var(--tinta);border-bottom:1.5px solid var(--garis);padding:9px 16px;text-align:center;font-weight:800;font-size:16px;line-height:1.35}
+  .lembar .tanda-meja{border:1.5px solid var(--garis);border-radius:12px;margin:14px 0 0}
+  /* scan QR di meja: info yang tidak perlu buat orang yang sudah duduk di warung disembunyikan */
+  .mode-meja .info h2, .mode-meja .info .baris, .mode-meja .info .tombol-info, .mode-meja #info-banyak{display:none}
   .pita-promo{background:var(--kuning);color:var(--tinta);padding:10px 16px;text-align:center;font-weight:800;font-size:16px;line-height:1.35}
   .laris-teks{display:none;width:max-content;font-size:15px;font-weight:800;color:var(--merah)}
   .kartu.habis{border-color:#d9d4c7;background:#f4f2ee}
@@ -469,9 +473,12 @@
 /* Layar sambutan: foto + satu tombol. Muncul sekali tiap kunjungan (tidak muncul lagi saat halaman muat ulang
    atau kembali dari keranjang), dan tidak muncul di mode kasir. */
 (function(){
-  var el = document.getElementById("sambut"), sudah = false;
+  var el = document.getElementById("sambut"), sudah = false, q = new URLSearchParams(location.search);
+  /* QR di stiker meja: cakmul.com/?meja=1 sampai 4. Langsung ke menu, tanpa layar sambutan. Nomor lain = halaman biasa. */
+  window.MEJA_QR = q.get("mode") !== "kasir" && /^[1-4]$/.test(q.get("meja") || "") ? q.get("meja") : "";
+  if (window.MEJA_QR) document.documentElement.classList.add("mode-meja");
   try { sudah = sessionStorage.getItem("cakmul_sambut") === "1"; } catch(e){}
-  if (new URLSearchParams(location.search).get("mode") === "kasir" || sudah){ el.remove(); return; }
+  if (q.get("mode") === "kasir" || window.MEJA_QR || sudah){ el.remove(); return; }
   el.hidden = false; document.documentElement.classList.add("sambut-aktif");
   var tombol = document.getElementById("sambut-masuk");
   tombol.onclick = function(){
@@ -491,6 +498,7 @@
     <a class="bantuan" id="bantuan" target="_blank" rel="noopener">Bantuan</a>
   </div>
 </header>
+<div class="tanda-meja" id="tanda-meja" hidden></div>
 <div id="pita"></div>
 
 <div class="kios">
@@ -537,7 +545,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798112206;
+window.VERSI_WEB = 1798112855;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -548,9 +556,9 @@ window.VERSI_WEB = 1798112206;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798112206"></script>
-<script src="menu.js?v=1798112206"></script>
-<script src="struk.js?v=1798112206"></script>
+<script src="cloud.js?v=1798112855"></script>
+<script src="menu.js?v=1798112855"></script>
+<script src="struk.js?v=1798112855"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -978,7 +986,8 @@ const MODE_KASIR = new URLSearchParams(location.search).get("mode") === "kasir";
 const DITANAM = MODE_KASIR && new URLSearchParams(location.search).get("tanam") === "1" && window.parent !== window;
 const pesanKePapan = (apa, isi = {}) => { try { window.parent.postMessage({cakmul: apa, ...isi}, location.origin); } catch(e){} };
 let adaServer = false;
-const pembeli = {nama:"", wa:"", catatan:"", ambil:"ambil", jamAmbil:"", makan:"sini", meja:"", alamat:"", lok:null, lokPesan:""};
+const MEJA = window.MEJA_QR || "";   // dari QR di meja: cara pesan sudah pasti "makan di sini"
+const pembeli = {nama:"", wa:"", catatan:"", ambil: MEJA ? "toko" : "ambil", jamAmbil:"", makan:"sini", meja: MEJA, alamat:"", lok:null, lokPesan:""};
 const ANTAR = WARUNG.antar || {aktif:false};
 let antarBuka = true;   // dari server: kasir/pemilik bisa tutup antar saat ramai
 const bisaAntar = () => ANTAR.aktif && !MODE_KASIR;
@@ -1008,8 +1017,10 @@ function ambilLokasi(){
   }, () => { pembeli.lokPesan = "Lokasi belum bisa diambil. Izinkan lokasi di HP-mu lalu tekan tombolnya lagi. Kalau tetap tidak bisa, pesan antar lewat Chat WA atau pilih ambil sendiri."; gambarKeranjang(); },
   {enableHighAccuracy:true, timeout:15000});
 }
+const teksMeja = () => `${ikonSiluet("makan")} Meja ${MEJA} · makan di sini`;
 function kotakAntar(subtotal){   // "Mau pesan untuk apa?": di warung / ambil nanti / diantar
   if (MODE_KASIR) return "";
+  if (MEJA) return `<p class="tanda-meja">${teksMeja()}</p>`;
   const cara = pembeli.ambil, kurang = subtotal < ANTAR.minimal, lok = pembeli.lok;
   const bisaLokasi = window.isSecureContext && "geolocation" in navigator;
   const lewat = ambilLewat();
@@ -1342,11 +1353,11 @@ function gambarCek(h){
     <div id="area-kirim">${areaKirim(h)}</div>` : `
     ${kotakAntar(h.subtotal)}
     ${kotakJam()}
-    <div class="opsi-grup"><h4>Nama & nomor WA</h4>
+    <div class="opsi-grup"><h4>${MEJA ? "Atas nama siapa?" : "Nama & nomor WA"}</h4>
       <label class="label" for="isi-nama">Nama kamu</label>
       <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="mis. Bu Sri" maxlength="40" autocomplete="name">
-      <label class="label" for="isi-wa">Nomor WA ${pembeli.ambil === "toko" ? "<small>(boleh kosong)</small>" : "<small>(untuk kabar pesanan)</small>"}</label>
-      <input class="isian" id="isi-wa" value="${esc(pembeli.wa)}" placeholder="mis. 0812-3456-7890" maxlength="20" inputmode="tel" autocomplete="tel">
+      ${MEJA ? "" : `<label class="label" for="isi-wa">Nomor WA ${pembeli.ambil === "toko" ? "<small>(boleh kosong)</small>" : "<small>(untuk kabar pesanan)</small>"}</label>
+      <input class="isian" id="isi-wa" value="${esc(pembeli.wa)}" placeholder="mis. 0812-3456-7890" maxlength="20" inputmode="tel" autocomplete="tel">`}
     </div>
     <div id="area-lanjut">${areaLanjut(h)}</div>`}
     <button class="tombol-tipis" data-aksi="tutup">+ Tambah menu lain</button>
@@ -1490,6 +1501,7 @@ $("antre").addEventListener("click", () => { gambarTerkirim(); buka(); });
 const jam = new Date().getHours();
 const lagiBuka = jam >= WARUNG.buka && jam < WARUNG.tutup;
 gambarStatus();
+if (MEJA){ $("tanda-meja").hidden = false; $("tanda-meja").innerHTML = teksMeja(); }
 $("bantuan").href = linkBantuan();
 $("langkah-utama").innerHTML = langkahHTML(1);
 $("cari-hapus").innerHTML = ikonSiluet("silang", .62);
