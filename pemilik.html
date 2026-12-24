@@ -366,6 +366,85 @@
   nav.tab button{--lubang-ikon:#356844}
   nav.tab button.aktif{--lubang-ikon:var(--kuning)}
   @media (max-width:760px){ nav.tab button{--lubang-ikon:var(--tinta)} nav.tab button.aktif{--lubang-ikon:var(--kuning)} }
+  /* ===== Tampilan mudah (ibu-ibu): sedikit pilihan, tombol besar ===== */
+  html:not(.mode-mudah) #mudah{display:none}
+  html.mode-mudah nav.tab,html.mode-mudah #periode,html.mode-mudah main > section,html.mode-mudah #ke-mudah,html.mode-mudah .kepala a{display:none}
+  html.mode-mudah main{max-width:680px;padding-bottom:40px}
+  html.mode-mudah .kabar{bottom:24px}
+  #mudah{font-size:18px;--lubang-ikon:var(--krem)}
+  #mudah h2{font-size:26px;line-height:1.2;margin:0}
+  #mudah button{touch-action:manipulation}
+  .m-hari{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+  .m-hari button{min-height:52px;border:2px solid var(--garis);border-radius:14px;background:var(--kertas);font-weight:800;font-size:17px;padding:4px}
+  .m-hari button.aktif{background:var(--tinta);border-color:var(--tinta);color:#fff}
+  .m-uang{background:var(--tinta);color:#fff;border-radius:20px;padding:18px;--lubang-ikon:var(--tinta)}
+  .m-uang > span{font-weight:700;font-size:18px}
+  .m-uang > b{display:block;font-size:min(42px,10.5vw);line-height:1.15;margin:2px 0}
+  .m-uang > small{font-size:16px;opacity:.9}
+  .m-uang .m-dua{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .m-uang .m-dua div{background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px;min-width:0}
+  .m-uang .m-dua span{display:block;font-size:16px}
+  .m-uang .m-dua b{font-size:min(22px,5.6vw);overflow-wrap:anywhere}
+  .m-info{display:flex;gap:10px;align-items:center;background:var(--kuning);border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700;--lubang-ikon:var(--kuning)}
+  .m-info.merah{background:#fdeceb;color:var(--merah);--lubang-ikon:#fdeceb}
+  .m-tombol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .m-tombol button{position:relative;min-height:124px;border:2px solid var(--garis);border-radius:20px;background:#fff;font-weight:800;font-size:19px;line-height:1.2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;--lubang-ikon:#fff}
+  .m-tombol svg{width:44px;height:44px}
+  .m-tombol .m-besar{grid-column:1/-1;flex-direction:row;min-height:92px;background:var(--merah);border-color:var(--merah);color:#fff;font-size:24px;--lubang-ikon:var(--merah)}
+  .m-tombol em{position:absolute;top:8px;right:8px;font-style:normal;background:var(--merah);color:#fff;border-radius:99px;font-size:15px;padding:2px 10px}
+  .m-warung{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--garis);border-radius:18px;padding:12px 14px}
+  .m-warung div{flex:1;min-width:0}
+  .m-warung b{display:block;font-size:20px}
+  .m-warung small{font-size:15px;color:var(--abu)}
+  .m-warung button{flex:none;min-height:56px;font-size:17px}
+  .m-bawah{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .m-bawah > *{display:flex;align-items:center;justify-content:center;min-height:52px;border:0;background:none;color:var(--abu);font-weight:700;font-size:16px;text-decoration:underline;text-align:center}
+  .m-kepala{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  .m-kembali{flex:none;min-height:56px;border:0;border-radius:14px;background:var(--tinta);color:#fff;font-weight:800;font-size:18px;padding:0 18px}
+  .m-pilih{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:0 0 20px}
+  .m-pilih button{min-height:112px;border:2px solid var(--garis);border-radius:18px;background:#fff;font-weight:800;font-size:17px;line-height:1.15;padding:10px 4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow-wrap:anywhere;--lubang-ikon:#fff}
+  .m-pilih svg,.m-gbr svg{width:48px;height:48px;flex:none}
+  .m-pilih .m-baru{border-style:dashed;border-color:var(--tinta);background:var(--kertas)}
+  .m-sub{font-weight:800;font-size:20px;margin:0 0 10px}
+  .m-isi{background:#fff;border:2px solid var(--garis);border-radius:20px;padding:18px;--lubang-ikon:#fff}
+  .m-gbr{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800;margin-bottom:16px}
+  .m-isi label{font-size:19px;color:var(--tinta);font-weight:800;margin-bottom:18px}
+  .m-isi label input{min-height:64px;font-size:28px;font-weight:800;margin-top:8px}
+  .m-isi label input.m-teks{font-size:20px}
+  .m-atur{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;margin-top:8px}
+  .m-isi .m-atur input{text-align:center;margin:0;padding:8px 4px}
+  .m-atur button{border:0;border-radius:14px;background:var(--tinta);color:#fff;font-size:34px;font-weight:800;line-height:1}
+  .m-rp{position:relative;display:block}
+  .m-rp i{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:24px;color:var(--abu)}
+  .m-isi .m-rp input{padding-left:56px;margin:0}
+  .m-isi .m-rp{margin-top:8px}
+  .m-ribu{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--kuning);font-weight:800;font-size:18px;margin:-8px 0 18px}
+  .m-ribu[hidden]{display:none}
+  .m-simpan{width:100%;min-height:72px;font-size:24px}
+  .m-daftar{background:#fff;border:2px solid var(--garis);border-radius:18px;padding:4px 14px;--lubang-ikon:#fff}
+  .m-baris{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--garis)}
+  .m-baris:last-child{border-bottom:0}
+  .m-baris > svg{width:42px;height:42px;flex:none}
+  .m-baris > div{flex:1;min-width:0;overflow-wrap:anywhere}
+  .m-baris b{display:block;font-size:19px}
+  .m-baris small{display:block;font-size:16px;color:var(--abu)}
+  .m-baris .kecil-btn{flex:none;font-size:16px;min-height:52px}
+  .m-baris .m-kanan{flex:none;text-align:right}
+  .m-ok{text-align:center;padding:28px 18px}
+  .m-ok > svg{width:84px;height:84px;color:#2c7a12}
+  .m-ok p{font-size:22px;font-weight:800;margin:10px 0 22px}
+  .m-ok .tombol{width:100%;min-height:64px;font-size:20px;margin-top:10px}
+  .m-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .m-menu button{position:relative;border:3px solid var(--garis);border-radius:18px;background:#fff;padding:8px;font-weight:800;font-size:16px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .m-menu img,.m-menu .m-tanpa{width:100%;height:96px;object-fit:cover;border-radius:12px}
+  .m-menu .m-tanpa{display:flex;align-items:center;justify-content:center;background:var(--krem)}
+  .m-menu .m-tanpa svg{width:44px;height:44px}
+  .m-menu span{margin-top:auto;width:100%;border-radius:10px;padding:6px;background:#E8F3D0;color:var(--kiwi-tulisan)}
+  .m-menu .habis{border-color:var(--merah)}
+  .m-menu .habis img,.m-menu .habis .m-tanpa{filter:grayscale(1);opacity:.45}
+  .m-menu .habis span{background:var(--merah);color:#fff;--lubang-ikon:var(--merah)}
 </style>
 </head>
 <body>
@@ -398,6 +477,8 @@
 </header>
 
 <main>
+  <div id="mudah"></div>
+  <button class="tombol tipis" id="ke-mudah" type="button" style="width:100%;margin-bottom:14px">← Tampilan mudah</button>
   <div class="periode" id="periode">
     <div class="chip-baris">
       <button data-p="hari">Hari ini</button>
@@ -462,7 +543,9 @@
             <option>Bahan</option><option>Gas</option><option>Kemasan</option><option>Gaji</option>
             <option>Sewa</option><option>Listrik & air</option><option>Lainnya</option>
           </select></label>
-        <label id="k-bahan-l">Bahan<select id="k-bahan"></select></label>
+        <label id="k-bahan-l">Bahan<select id="k-bahan"><option value="">Sedang memuat…</option></select></label>
+        <label id="k-baru-l" hidden>Nama bahan baru<input id="k-baru" maxlength="40" placeholder="mis. Bebek"></label>
+        <label id="k-baru-satuan-l" hidden>Dihitung per<input id="k-baru-satuan" maxlength="12" placeholder="mis. kg"></label>
         <label id="k-jumlah-l">Jumlah <span id="k-satuan"></span><input id="k-jumlah" type="number" inputmode="decimal" min="0" step="any"></label>
         <label>Harga total (Rp)<input id="k-nominal" type="number" inputmode="numeric" min="0" step="1"></label>
         <label class="penuh-hp">Keterangan<input id="k-ket" maxlength="120" placeholder="mis. pasar"></label>
@@ -626,7 +709,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798102846;
+window.VERSI_WEB = 1798104893;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -637,9 +720,9 @@ window.VERSI_WEB = 1798102846;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798102846"></script>
-<script src="menu.js?v=1798102846"></script>
-<script src="struk.js?v=1798102846"></script>
+<script src="cloud.js?v=1798104893"></script>
+<script src="menu.js?v=1798104893"></script>
+<script src="struk.js?v=1798104893"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -752,10 +835,18 @@ async function muatSemua(){
   if (!pinKu()) return bukaKunci();
   try {
     const d = $("dari").value, s = $("sampai").value;
-    [PESANAN, KELUAR, BAHAN, RESEP, KOREKSI, KAS] = await Promise.all([
+    const hasil = await Promise.allSettled([
       api(`pesanan?dari=${d}&sampai=${s}`), api(`keluar?dari=${d}&sampai=${s}`), api("bahan"), api("resep"), api("koreksi", undefined, true).catch(() => []),
       api(`kas?dari=${d}&sampai=${s}`, undefined, true).catch(() => [])]);
-    gambarRingkasan(); gambarPenjualan(); gambarBelanja(); gambarStok(); gambarSetelan();
+    if (hasil.some(h => h.status === "rejected" && h.reason.message === "pin")) return;   // layar PIN sudah dibuka
+    const ada = hasil.map(h => h.status === "fulfilled"), nilai = (i, lama) => ada[i] ? hasil[i].value : lama;
+    PESANAN = nilai(0, PESANAN); KELUAR = nilai(1, KELUAR); BAHAN = nilai(2, BAHAN); RESEP = nilai(3, RESEP); KOREKSI = nilai(4, KOREKSI); KAS = nilai(5, KAS);
+    // Satu data gagal dimuat atau satu bagian galat tidak boleh mengosongkan bagian lain. Angka uang hanya digambar kalau datanya lengkap.
+    const gbr = (boleh, f) => { if (boleh) try { f(); } catch(e){ console.error(e); } };
+    gbr(ada[2], gambarPilihBahan); gbr(ada[0] && ada[1] && ada[2] && ada[3], gambarRingkasan); gbr(ada[0], gambarPenjualan);
+    gbr(ada[1], gambarBelanja); gbr(ada[2] && ada[3], gambarStok); gbr(true, gambarSetelan);
+    if (ada[0] && ada[1]) uangTermuat = d + s;
+    gbr(true, segarkanMudah);
   } catch(e){ if (e.message !== "pin" && !(e instanceof TypeError && /fetch/i.test(e.message))) console.error(e); }
 }
 const sah = () => PESANAN.filter(p => p.status !== "batal");
@@ -1126,15 +1217,24 @@ $("unduh-jual").addEventListener("click", () => {
 function aturFormKeluar(){
   const bahan = $("k-kategori").value === "Bahan";
   $("k-bahan-l").hidden = $("k-jumlah-l").hidden = !bahan;
+  const baru = bahan && $("k-bahan").value === "baru";
+  $("k-baru-l").hidden = $("k-baru-satuan-l").hidden = !baru;
   const b = BAHAN.find(x => x.id == $("k-bahan").value);
   $("k-satuan").textContent = b ? `(${b.satuan})` : "";
 }
 $("k-kategori").addEventListener("change", aturFormKeluar);
 $("k-bahan").addEventListener("change", aturFormKeluar);
+/* Isi pilihan Bahan. Paling bawah selalu ada "+ Bahan baru", jadi belanja bisa dicatat walau daftar bahan masih kosong. */
+let isiPilihBahan = "";
+function gambarPilihBahan(){
+  const el = $("k-bahan"), html = BAHAN.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("") + `<option value="baru">+ Baru</option>`;
+  if (html === isiPilihBahan) return;   // tidak berubah: jangan digambar ulang, pilihan yang sedang dibuka bisa tertutup sendiri
+  const pilih = el.value;
+  el.innerHTML = isiPilihBahan = html;
+  if ([...el.options].some(o => o.value === pilih)) el.value = pilih;   // bahan terpilih sudah dihapus: kembali ke yang pertama
+  aturFormKeluar();
+}
 function gambarBelanja(){
-  const pilih = $("k-bahan").value;
-  $("k-bahan").innerHTML = BAHAN.length ? BAHAN.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("") : `<option value="">Belum ada bahan (isi di tab Stok)</option>`;
-  if (pilih) $("k-bahan").value = pilih;
   if (!$("k-tanggal").value) $("k-tanggal").value = tgl(new Date());
   aturFormKeluar();
   const bahan = KELUAR.filter(k => k.bahan_id);
@@ -1148,18 +1248,34 @@ function gambarBelanja(){
         <div class="kanan"><b>${rp(k.nominal)}</b><br><button class="kecil-btn merah" style="margin-top:6px" data-hapus-keluar="${k.id}">Hapus</button></div></div>`).join("")}</div>`
     : `<div class="kosong">Belum ada pengeluaran di tanggal ini</div>`;
 }
+async function cariAtauBuatBahan(nama, satuan){   // nama yang sudah ada dipakai lagi, tidak dobel
+  const sama = BAHAN.find(b => b.nama.trim().toLowerCase() === nama.toLowerCase());
+  if (sama) return sama.id;
+  const {id} = await api("bahan", {nama, satuan, minimum: 0});
+  BAHAN.push({id, nama, satuan, minimum: 0, stok: 0, harga: 0});
+  return id;
+}
 $("form-keluar").addEventListener("submit", async e => {
   e.preventDefault();
   const bahan = $("k-kategori").value === "Bahan";
-  if (bahan && !$("k-bahan").value) return kabar("Tambah bahan dulu di tab Stok", "gagal");
+  const baru = bahan && $("k-bahan").value === "baru", namaBaru = $("k-baru").value.trim(), satuanBaru = $("k-baru-satuan").value.trim();
+  if (bahan && !$("k-bahan").value) return kabar("Daftar bahan belum termuat. Tunggu sebentar, lalu coba lagi", "gagal");
+  if (baru && !namaBaru){ $("k-baru").focus(); return kabar("Tulis nama bahannya dulu", "gagal"); }
+  if (baru && !satuanBaru){ $("k-baru-satuan").focus(); return kabar("Isi dihitung per apa, mis. kg", "gagal"); }
   if (bahan && !(+$("k-jumlah").value > 0)){ $("k-jumlah").focus(); return kabar("Isi jumlah bahan yang dibeli dulu", "gagal"); }
   if (!bahan && !(+$("k-nominal").value > 0)){ $("k-nominal").focus(); return kabar("Isi harga total dulu", "gagal"); }
+  const tombol = e.target.querySelector("button.tombol"); if (tombol.disabled) return; tombol.disabled = true;   // tekan dua kali tidak tercatat dua kali
   try {
+    let idBahan = bahan && !baru ? +$("k-bahan").value : null;
+    if (baru){
+      idBahan = await cariAtauBuatBahan(namaBaru, satuanBaru);
+      gambarPilihBahan(); $("k-bahan").value = idBahan; $("k-baru").value = $("k-baru-satuan").value = ""; aturFormKeluar();
+    }
     await api("keluar", {kategori: $("k-kategori").value, tanggal: $("k-tanggal").value, keterangan: $("k-ket").value,
-      nominal: +$("k-nominal").value || 0, bahan_id: bahan ? +$("k-bahan").value : null, jumlah: bahan ? +$("k-jumlah").value : null});
+      nominal: +$("k-nominal").value || 0, bahan_id: idBahan, jumlah: bahan ? +$("k-jumlah").value : null});
     $("k-jumlah").value = $("k-nominal").value = $("k-ket").value = "";
     kabar("Tersimpan", "ok"); muatSemua();
-  } catch(e){}
+  } catch(e){} finally { tombol.disabled = false; }
 });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-hapus-keluar]"); if (!b) return;
@@ -1174,7 +1290,10 @@ const KODE_RESEP = () => [
   ...["Bebek", "Ayam"].flatMap(j => OPSI.bagian.map(b => ({kode: `B:${b} ${j}`, nama: `${b} ${j}`, sub: "Bagian (dipilih pembeli)", bagian: true})))
 ];
 function gambarStok(){
-  $("stok-kosong").innerHTML = BAHAN.length ? "" : `<div class="kartu"><b>Belum ada bahan.</b><p class="sub" style="margin:6px 0 10px">Mau mulai dari contoh? Saya isikan daftar bahan umum (bebek, ayam, nasi, sambel, bumbu hitam, tempe, tahu, minuman) beserta resep perkiraan. Angkanya bisa diubah kapan saja.</p><button class="tombol hijau" id="isi-contoh">Isi contoh bahan & resep</button></div>`;
+  const kurang = bahanKurang();
+  if (!document.querySelector("#isi-bahan-warung:disabled")) $("stok-kosong").innerHTML = !kurang.length ? "" : `<div class="kartu" style="margin-bottom:12px"><b>${BAHAN.length ? `${kurang.length} bahan warung belum ada di daftar` : "Belum ada bahan."}</b>
+    <p class="sub" style="margin:6px 0 10px">${kurang.map(([n, u]) => `${esc(n)} (${u})`).join(", ")}</p>
+    <button class="tombol hijau" id="isi-bahan-warung">Isi ${kurang.length} bahan sekaligus</button></div>`;
   $("daftar-bahan").hidden = !BAHAN.length;
   $("daftar-bahan").innerHTML = BAHAN.length ? `<div class="daftar-bahan">${
     BAHAN.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
@@ -1211,7 +1330,7 @@ $("tirai").addEventListener("click", e => { if (e.target.id === "tirai" || e.tar
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.id === "isi-contoh") return isiContoh(t);
+  if (t.id === "isi-bahan-warung") return isiBahanWarung(t);
   if (t.dataset.hitung){
     const b = BAHAN.find(x => x.id == t.dataset.hitung);
     return buka(`<h2>Hitung ulang ${esc(b.nama)}</h2><p class="sub">Menurut catatan: ${angkaTampil(b.stok)} ${esc(b.satuan)}. Isi jumlah yang benar-benar ada sekarang.</p>
@@ -1261,39 +1380,18 @@ document.addEventListener("submit", async e => {
   } catch(e){}
 });
 
-/* Contoh bahan & resep (perkiraan, bisa diubah) */
-async function isiContoh(tombol){
+/* Daftar bahan warung dari Topan (24 Des 2026). Satuannya tebakan, bisa diganti lewat tombol "Ubah" di tab Stok. */
+const BAHAN_WARUNG = [["Bebek","ekor"], ["Ayam","ekor"], ["Beras","kg"], ["Minyak","liter"], ["Timun","kg"], ["Kol","kg"], ["Cabe","kg"],
+  ["Bawang merah","kg"], ["Bawang putih","kg"], ["Lengkuas","kg"], ["Jahe","kg"], ["Kunyit","kg"], ["Sereh","ikat"], ["Ketumbar","kg"], ["Jinten","kg"],
+  ["Garam","bungkus"], ["Royco","bungkus"], ["Gula","kg"], ["Micin","bungkus"], ["Kemasan","pcs"], ["Gas","tabung"]];
+const bahanKurang = () => BAHAN_WARUNG.filter(([n]) => !BAHAN.some(b => b.nama.trim().toLowerCase() === n.toLowerCase()));
+async function isiBahanWarung(tombol){
   tombol.disabled = true; tombol.textContent = "Mengisi...";
-  const CONTOH = [
-    ["Bebek","ekor",3], ["Ayam","potong",10], ["Nasi","porsi",20], ["Sambel merah","porsi",20], ["Bumbu hitam","porsi",10],
-    ["Tempe","potong",10], ["Tahu","potong",10], ["Ati ampela bebek","porsi",5], ["Kepala bebek","buah",5],
-    ["Teh","gelas",20], ["Jeruk","buah",10], ["Le Mineral","botol",12], ["Teh Pucuk","botol",12]
-  ];
   try {
-    const id = {};
-    for (const [nama, satuan, minimum] of CONTOH) id[nama] = (await api("bahan", {nama, satuan, minimum})).id;
-    const resep = {};
-    const tambah = (kode, nama, j) => (resep[kode] ||= []).push({bahan_id: id[nama], jumlah: j});
-    for (const m of MENU){
-      const n = m.nama;
-      if (n.startsWith("Nasi ")) tambah(m.no, "Nasi", 1);
-      /* Menu yang punya pilihan Paha/Dada/Sayap: dagingnya TIDAK diisi di sini tapi di resep bagian (di bawah),
-         supaya tidak terhitung dua kali. Resep utamanya cukup nasi, sambel, bumbu. */
-      if (!menuBerbagian(m)){
-        if (/Bebek/.test(n) && !/Kepala|Ati/.test(n)) tambah(m.no, "Bebek", /Besar/.test(n) ? 0.5 : 0.25);
-        if (/^(Nasi )?Ayam/.test(n)) tambah(m.no, "Ayam", 1);
-      }
-      if (/^(Nasi )?(Bebek|Ayam)/.test(n)) tambah(m.no, "Sambel merah", 1);
-      if (/Bumbu Hitam/.test(n)) tambah(m.no, "Bumbu hitam", 1);
-    }
-    const lain = {S12:["Tempe",1], S15:["Tahu",1], S16:["Nasi",1], S13:["Ati ampela bebek",1], S14:["Kepala bebek",1],
-                  M1:["Teh",1], M2:["Teh",1], M3:["Teh",1], M4:["Jeruk",1], M5:["Le Mineral",1], M6:["Teh Pucuk",1]};
-    for (const [k, [b, j]] of Object.entries(lain)) if (MENU.some(m => m.no === k)) tambah(k, b, j);
-    for (const b of OPSI.bagian){ tambah(`B:${b} Bebek`, "Bebek", 0.25); tambah(`B:${b} Ayam`, "Ayam", 1); }
-    tambah("X:Extra Nasi", "Nasi", 1); tambah("X:Extra Sambel", "Sambel merah", 1); tambah("X:Extra Bumbu Hitam", "Bumbu hitam", 1);
-    for (const [kode, isi] of Object.entries(resep)) await api("resep", {kode, isi});
-    kabar("Contoh bahan & resep terisi", "ok"); muatSemua();
-  } catch(e){ tombol.disabled = false; tombol.textContent = "Coba lagi"; }
+    BAHAN = await api("bahan");   // daftar terbaru dulu, supaya tidak dobel
+    for (const [nama, satuan] of bahanKurang()) await api("bahan", {nama, satuan, minimum: 0});
+    tombol.disabled = false; kabar("Daftar bahan terisi", "ok"); await muatSemua();
+  } catch(e){ tombol.disabled = false; tombol.textContent = "Coba lagi"; }   // yang sudah masuk tidak diisi ulang
 }
 
 /* ===== setelan ===== */
@@ -1305,7 +1403,8 @@ async function gambarSetelan(){
     fetch("api/pin/status").then(r => r.json()).catch(() => ({})),
     api("kasir-akun", undefined, true).catch(() => AKUN),
     api("cadangan", undefined, true).catch(() => null)]);
-  SET = se; AKUN = akun || [];
+  if (Object.keys(se).length || !Object.keys(SET).length) SET = se;   // gagal dimuat: jangan sampai menu habis terbaca kosong
+  AKUN = akun || []; segarkanMudah();
   antarBuka = se.antar !== false;
   const A = WARUNG.antar || {};
   $("status-antar").innerHTML = antarBuka ? `<b>BUKA</b> · gratis sampai ${A.maksKm} km, minimal ${rp(A.minimal || 0)}` : "<b>TUTUP</b> · pembeli hanya bisa ambil sendiri";
@@ -1609,6 +1708,12 @@ $("keluar").addEventListener("click", () => { sessionStorage.removeItem("cakmul_
 
 /* ===== bantuan ===== */
 const BANTUAN = {
+  mudah: ["Halaman warung", [
+    "Habis belanja, tekan <b>Catat belanja</b>. Pilih barangnya, isi jumlah dan harganya, lalu <b>Simpan</b>.",
+    "Salah catat? Buka <b>Catat belanja</b>, cari di bawah, tekan <b>Hapus</b>, lalu catat lagi.",
+    "Ada makanan yang habis? Tekan <b>Menu habis</b>, lalu tekan gambarnya.",
+    "Mau lihat uang kemarin? Tekan <b>Kemarin</b> di atas.",
+    "Bingung mau balik? Tekan <b>← Kembali</b>."]],
   ringkasan: ["Ringkasan", [
     "Pilih tanggal di atas: <b>Hari ini</b>, <b>7 hari</b>, <b>Bulan ini</b>, dan lainnya.",
     "Kotak hijau tua = uang penjualan yang <b>sudah dibayar</b>.",
@@ -1626,7 +1731,7 @@ const BANTUAN = {
     "<b>Unduh tabel</b> = simpan daftar ini untuk dibuka di Excel."]],
   belanja: ["Belanja & biaya", [
     "Setiap uang keluar dicatat di sini: bahan, gas, gaji, sewa, dan lainnya.",
-    "Belanja bahan: pilih Jenis <b>Bahan</b>, pilih bahannya, isi jumlah. Stok bertambah sendiri.",
+    "Belanja bahan: pilih Jenis <b>Bahan</b>, pilih bahannya, isi jumlah. Belum ada di daftar? Pilih <b>+ Baru</b>. Stok bertambah sendiri.",
     "<b>Harga total</b> = uang yang dibayar untuk semuanya, bukan harga per kilo.",
     "Catatan belanja bahan juga dipakai untuk menghitung modal per menu.",
     "Salah catat? Tekan <b>Hapus</b> di daftar bawah."]],
@@ -1635,7 +1740,7 @@ const BANTUAN = {
     "<b>Hitung ulang</b> = isi jumlah yang benar-benar ada di dapur.",
     "<b>Resep</b> = bahan untuk 1 porsi. Isi resep supaya stok dan modal bisa dihitung.",
     "Kotak <b>Paha / Dada / Sayap</b>: isi potongan ayam atau bebeknya di sana, jangan diisi lagi di resep menu utamanya (nanti terhitung dua kali).",
-    "Belum ada bahan sama sekali? Tekan <b>Isi contoh bahan & resep</b>."]],
+    "Belum ada bahan sama sekali? Tekan <b>Isi bahan sekaligus</b>, lalu ganti satuannya lewat <b>Ubah</b> kalau perlu."]],
   setelan: ["Setelan", [
     "<b>Tutup warung sementara</b> kalau libur. Pembeli di web tidak bisa pesan.",
     "<b>Menu habis</b>: tandai supaya pembeli tidak bisa memesan menu itu. Tekan <b>Ada lagi</b> kalau sudah tersedia.",
@@ -1644,10 +1749,208 @@ const BANTUAN = {
     "<b>Cadangan</b>: unduh seminggu sekali, simpan ke Google Drive."]]
 };
 $("bantuan").addEventListener("click", () => {
-  const tab = document.querySelector("#tab button.aktif").dataset.tab, [judul, isi] = BANTUAN[tab];
+  const tab = document.querySelector("#tab button.aktif").dataset.tab, [judul, isi] = modeMudah ? BANTUAN.mudah : BANTUAN[tab];
   buka(`<div class="bantuan"><h2>${ik("tanya")} Cara pakai: ${judul}</h2><ol>${isi.map(x => `<li>${x}</li>`).join("")}</ol>
     <p class="sub">Ada masalah? Tutup halaman ini lalu buka lagi. Kalau masih bermasalah, pastikan HP tersambung ke internet.</p>
     <div class="aksi"><button class="tombol hijau" type="button" data-tutup>Mengerti</button></div></div>`);
+});
+
+/* ===== Tampilan mudah: dipakai ibu-ibu. Halaman lengkap tetap ada di balik "Tampilan lengkap". =====
+   Layar: depan, beli (pilih barang), isi (jumlah & harga), beres, stok, sisa (hitung sisa), habis, jual */
+const GBR_BAHAN = {
+  bebek: '<path d="M10 25c4 0 6-2 6-6a8 8 0 1 1 13 6c8 0 11-3 13-6 2 12-4 21-16 21S9 34 10 25z" fill="#F2C230"/><path d="M12 15l-9 3 9 4z" fill="#F0711E"/><circle cx="21" cy="15" r="1.8" fill="#222"/>',
+  ayam: '<path d="M30 6c7 0 12 5 12 11 0 9-9 14-17 12l-5-5C17 15 22 6 30 6z" fill="#C97A34"/><path d="M22 27L11 38" stroke="#F1E3C8" stroke-width="6" stroke-linecap="round"/><circle cx="8" cy="37" r="4" fill="#F1E3C8"/><circle cx="12" cy="41" r="4" fill="#F1E3C8"/>',
+  beras: '<path d="M13 10h22l4 26c0 5-4 7-15 7S9 41 9 36z" fill="#E9DDBE"/><path d="M13 10c4-5 18-5 22 0-4 4-18 4-22 0z" fill="#fff" stroke="#CDBB8E" stroke-width="1.5"/><path d="M18 24l3 5M25 22l-1 6M31 25l-3 5M21 34l5 1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  minyak: '<rect x="19" y="4" width="10" height="7" rx="2" fill="#D42518"/><path d="M20 11h8c0 6 7 6 7 13v15c0 3-2 5-5 5H18c-3 0-5-2-5-5V24c0-7 7-7 7-13z" fill="#F6C02C"/><rect x="13" y="26" width="22" height="10" fill="#fff" opacity=".8"/>',
+  timun: '<rect x="4" y="17" width="40" height="14" rx="7" transform="rotate(-28 24 24)" fill="#3F9142"/><path d="M13 27l4-2M21 24l4-2M29 19l4-2" stroke="#9CD08D" stroke-width="2.5" stroke-linecap="round"/>',
+  kol: '<circle cx="24" cy="25" r="18" fill="#8CC152"/><path d="M24 43c-9-6-12-17-6-28 8 3 13 14 6 28zM24 43c-2-12 3-21 13-25 4 10-2 21-13 25z" fill="#B9DF8B"/><path d="M24 42V24" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+  cabe: '<path d="M15 12c10-3 17 3 17 12 0 8 4 13 10 15-14 5-25-3-25-15 0-5-1-9-2-12z" fill="#D9281C"/><path d="M19 13c-3-1-5-3-6-8" stroke="#3F9142" stroke-width="4" stroke-linecap="round" fill="none"/>',
+  "bawang merah": '<path d="M24 5c1 8 15 11 15 23 0 9-7 14-15 14S9 37 9 28C9 16 23 13 24 5z" fill="#A83A66"/><path d="M24 14c-7 8-8 18-3 27M24 14c7 8 8 18 3 27" stroke="#D886A8" stroke-width="2" fill="none"/>',
+  "bawang putih": '<path d="M24 5c1 8 16 11 16 23 0 9-7 14-16 14S8 37 8 28C8 16 23 13 24 5z" fill="#F5EEDC" stroke="#CDBB9A" stroke-width="2"/><path d="M24 14c-7 8-8 18-3 27M24 14c7 8 8 18 3 27" stroke="#CDBB9A" stroke-width="2" fill="none"/>',
+  lengkuas: '<path d="M6 30c5-8 12-4 16-9 2-6 7-9 11-6 3 3 0 7 4 8 6 1 7 8 2 10-6 2-9-3-14 1-6 5-21 6-19-4z" fill="#E3B9A0"/><path d="M14 27l2 8M22 24l3 8M31 19l-4 5" stroke="#B9775A" stroke-width="2" stroke-linecap="round"/>',
+  jahe: '<path d="M5 28c4-7 11-5 14-9 0-7 5-11 9-9s2 7 1 10c6-2 13-1 14 4s-6 6-10 6c1 6-3 10-7 9-4 0-5-5-5-7-7 3-17 3-16-4z" fill="#D9B36C"/><path d="M13 26l1 6M24 15l5 1M35 24l-1 5M22 36l5-1" stroke="#A97F3A" stroke-width="2" stroke-linecap="round"/>',
+  kunyit: '<path d="M5 28c4-7 11-5 14-9 0-7 5-11 9-9s2 7 1 10c6-2 13-1 14 4s-6 6-10 6c1 6-3 10-7 9-4 0-5-5-5-7-7 3-17 3-16-4z" fill="#E8871E"/><circle cx="38" cy="25" r="4" fill="#FFC23A"/><path d="M13 26l1 6M24 15l5 1M22 36l5-1" stroke="#A9560F" stroke-width="2" stroke-linecap="round"/>',
+  sereh: '<path d="M22 44c-2-14 0-26 4-40M26 44c0-14 4-26 12-37M19 44C17 30 14 20 8 11" stroke="#6BA84F" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M22 44c-1-5-1-9-1-12M26 44c0-5 0-8 1-12M19 44c0-5-1-8-2-12" stroke="#E6EDC4" stroke-width="5" stroke-linecap="round"/><rect x="13" y="29" width="18" height="4" rx="2" fill="#D42518"/>',
+  ketumbar: '<path d="M6 26h36c0 10-8 16-18 16S6 36 6 26z" fill="#8C5A34"/><g fill="#D8B877" stroke="#A98748"><circle cx="13" cy="22" r="4.5"/><circle cx="22" cy="19" r="4.5"/><circle cx="31" cy="20" r="4.5"/><circle cx="37" cy="24" r="3.5"/><circle cx="26" cy="25" r="4.5"/><circle cx="17" cy="26" r="3.5"/></g>',
+  jinten: '<path d="M6 26h36c0 10-8 16-18 16S6 36 6 26z" fill="#8C5A34"/><path d="M11 23l5-4M18 24l6-5M27 23l5-5M33 25l5-4M22 17l5-3M14 17l4-3" stroke="#6E4A1F" stroke-width="3.6" stroke-linecap="round"/>',
+  garam: '<path d="M14 17h20l3 22c0 3-2 5-5 5H16c-3 0-5-2-5-5z" fill="#fff" stroke="#9FB4C2" stroke-width="2"/><path d="M15 17c0-14 18-14 18 0z" fill="#5C89A6"/><g fill="#fff"><circle cx="20" cy="12" r="1.4"/><circle cx="24" cy="10" r="1.4"/><circle cx="28" cy="12" r="1.4"/></g><path d="M18 30h12" stroke="#5C89A6" stroke-width="3" stroke-linecap="round"/>',
+  royco: '<path d="M10 7h28l-2 4 2 27-2 4H12l-2-4 2-27z" fill="#F2B01E"/><rect x="12" y="17" width="24" height="12" rx="2" fill="#2C7A3A"/><path d="M17 23h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  gula: '<path d="M12 13h24l3 25c0 4-3 6-7 6H16c-4 0-7-2-7-6z" fill="#F4F7FA" stroke="#A9B8C6" stroke-width="2"/><path d="M14 13c-1-4 3-6 3-9h14c0 3 4 5 3 9z" fill="#E79AB4"/><g fill="#D5DEE7"><rect x="16" y="27" width="7" height="7" rx="1"/><rect x="25" y="25" width="7" height="7" rx="1"/><rect x="21" y="35" width="7" height="6" rx="1"/></g>',
+  micin: '<path d="M10 7h28l-2 4 2 27-2 4H12l-2-4 2-27z" fill="#fff" stroke="#C7B9A8" stroke-width="2"/><path d="M12 15h24v7H12z" fill="#D42518"/><path d="M18 28l3 8M25 27l-2 8M31 28l-2 7" stroke="#B9C6CF" stroke-width="2.4" stroke-linecap="round"/>',
+  kemasan: '<path d="M7 18h34l-4 23H11z" fill="#C9995B"/><path d="M4 11h40v7H4z" fill="#E0B87C"/><path d="M17 28h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  gas: '<rect x="10" y="15" width="28" height="26" rx="9" fill="#5FAF3E"/><path d="M16 15V7h16v8" fill="none" stroke="#3E7D28" stroke-width="3.5"/><rect x="21" y="9" width="6" height="7" rx="1.5" fill="#777"/><rect x="14" y="40" width="20" height="4" rx="1.5" fill="#3E7D28"/><path d="M24 21c4 5 5 6 5 9a5 5 0 0 1-10 0c0-3 3-4 5-9z" fill="#fff"/>',
+};
+const gbrBahan = nama => { const g = GBR_BAHAN[String(nama).trim().toLowerCase()];
+  return g ? `<svg class="b" viewBox="0 0 48 48" aria-hidden="true">${g}</svg>` : ik("kotak"); };
+const BIAYA = [["Gaji","orang"], ["Listrik & air","api"], ["Sewa","toko"], ["Lainnya","uang"]];
+let modeMudah = localStorage.getItem("cakmul_pemilik_mudah") !== "0", layarM = "depan", pilihM = null, beresM = "", uangTermuat = "";
+const angkaKetik = t => +String(t).trim().replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".") || 0;   // "1.500" = 1500, "2,5" dan "2.5" = 2,5
+const ribuan = n => n ? Number(n).toLocaleString("id-ID") : "";
+const kepalaM = judul => `<div class="m-kepala"><button class="m-kembali" type="button" data-m="kembali">← Kembali</button><h2>${judul}</h2></div>`;
+const statusM = b => b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Tinggal sedikit","l-kuning"] : ["Ada","l-hijau"];
+
+/* Tombol kembali di HP ikut jalan: depan → daftar → isian, mundurnya selalu satu langkah walau sudah mencatat banyak barang */
+const DALAM = {depan: 0, beli: 1, beres: 1, stok: 1, habis: 1, jual: 1, isi: 2, sisa: 2}, INDUK = {isi: "beli", sisa: "stok"};
+let tujuM = null;
+function keLayar(nama, data = null){
+  const beda = DALAM[nama] - ((history.state || {}).dalam || 0), isi = {mudah: nama, data, dalam: DALAM[nama]};
+  if (beda < 0){ tujuM = isi; return history.go(beda); }
+  history[beda ? "pushState" : "replaceState"](isi, ""); bukaLayar(nama, data);
+}
+function bukaLayar(nama, data = null){ layarM = nama; pilihM = data; gambarMudah(); scrollTo(0, 0); }
+addEventListener("popstate", e => {
+  const s = tujuM || e.state || {}; if (tujuM) history.replaceState(tujuM, ""); tujuM = null;
+  if (modeMudah) bukaLayar(s.mudah || "depan", s.data || null);
+});
+function aturMudah(nyala){
+  modeMudah = nyala; localStorage.setItem("cakmul_pemilik_mudah", nyala ? "1" : "0");
+  document.documentElement.classList.toggle("mode-mudah", nyala);
+  layarM = "depan"; if (nyala && !["hari","kemarin","bulan"].includes(periode)) { aturPeriode("hari"); muatSemua(); }
+  gambarMudah(); scrollTo(0, 0);
+}
+
+const LAYAR = {
+  depan(){
+    const siap = uangTermuat === $("dari").value + $("sampai").value, a = siap ? hitungAngka() : null, u = n => siap ? rp(n) : "…";
+    const belum = a ? a.belum : [], stokHabis = BAHAN.filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0)).length, nHabis = (SET.habis || []).length;
+    const n = new Date(), hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][n.getDay()];
+    return `<p class="m-sub">${hari}, ${tglPanjang(tgl(n))}</p>
+      <div class="m-hari">${[["hari","Hari ini"],["kemarin","Kemarin"],["bulan","Bulan ini"]].map(([k, t]) => `<button type="button" data-m-hari="${k}" class="${periode === k ? "aktif" : ""}">${t}</button>`).join("")}</div>
+      <div class="m-uang"><span>Uang masuk</span><b>${a ? u(a.masuk) : "…"}</b><small>${a ? `${a.nLunas} pesanan sudah dibayar` : "Sedang memuat"}</small>
+        <div class="m-dua"><div><span>Uang keluar</span><b>${a ? u(a.keluar) : "…"}</b></div><div><span>Sisanya</span><b>${a ? u(a.untung) : "…"}</b></div></div></div>
+      ${belum.length ? `<div class="m-info">${ik("peringatan")}<div>${belum.length} pesanan belum dibayar: ${rp(jumlah(belum))}</div></div>` : ""}
+      ${a && a.laciSelisih < 0 ? `<div class="m-info merah">${ik("peringatan")}<div>Uang di laci kurang ${rp(-a.laciSelisih)}</div></div>` : ""}
+      <div class="m-tombol">
+        <button type="button" class="m-besar" data-m="beli">${ik("keranjang")} Catat belanja</button>
+        <button type="button" data-m="jual">${ik("struk")}Lihat pesanan</button>
+        <button type="button" data-m="stok">${ik("kotak")}Sisa bahan${stokHabis ? `<em>${stokHabis}</em>` : ""}</button>
+        <button type="button" data-m="habis">${ik("larang")}Menu habis${nHabis ? `<em>${nHabis}</em>` : ""}</button>
+        <button type="button" data-m="laporan">${ik("cetak")}Cetak laporan</button>
+      </div>
+      ${"tutup" in SET || "antar" in SET ? `<div class="m-warung"><div><b class="${SET.tutup ? "merah-t" : "hijau-t"}">Warung ${SET.tutup ? "TUTUP" : "BUKA"}</b><small>${SET.tutup ? "Pembeli di web tidak bisa pesan" : "Pembeli di web bisa pesan"}</small></div>
+        <button type="button" class="tombol ${SET.tutup ? "hijau" : ""}" data-m="warung">${SET.tutup ? "Buka lagi" : "Tutup"}</button></div>` : ""}
+      <div class="m-bawah"><a href="kasir.html">Papan kasir</a><button type="button" data-m="lengkap">Tampilan lengkap</button></div>`;
+  },
+  beli(){
+    const kunci = n => n.trim().toLowerCase(), punya = new Map(BAHAN.map(b => [kunci(b.nama), b]));
+    const daftar = BAHAN_WARUNG.map(([nama, satuan]) => punya.get(kunci(nama)) || {nama, satuan});
+    BAHAN.forEach(b => { if (!BAHAN_WARUNG.some(([n]) => kunci(n) === kunci(b.nama))) daftar.push(b); });
+    const hariIni = KELUAR.filter(k => k.tanggal === tgl(new Date()));
+    return kepalaM("Beli apa?") + `<div class="m-pilih">${daftar.map(b => `<button type="button" data-m-beli="${esc(JSON.stringify({id: b.id || null, nama: b.nama, satuan: b.satuan}))}">${gbrBahan(b.nama)}${esc(b.nama)}</button>`).join("")}
+        <button type="button" class="m-baru" data-m-beli='{"baru":true}'>${ik("tambah")}Barang lain</button></div>
+      <p class="m-sub">Bayar yang lain</p>
+      <div class="m-pilih">${BIAYA.map(([k, i]) => `<button type="button" data-m-beli="${esc(JSON.stringify({biaya: k}))}">${ik(i)}${esc(k)}</button>`).join("")}</div>
+      ${hariIni.length ? `<p class="m-sub">Sudah dicatat hari ini</p><div class="m-daftar">${hariIni.map(k => `<div class="m-baris"><div><b>${k.bahan_id ? esc(k.bahan || "Bahan") : esc(k.kategori)}</b>
+        <small>${k.bahan_id ? `${angkaTampil(k.jumlah)} ${esc(k.satuan || "")} · ` : ""}${rp(k.nominal)}${k.keterangan ? ` · ${esc(k.keterangan)}` : ""}</small></div><button type="button" class="kecil-btn merah" data-hapus-keluar="${k.id}">Hapus</button></div>`).join("")}</div>` : ""}`;
+  },
+  isi(){
+    const p = pilihM, judul = p.baru ? "Barang lain" : p.biaya || p.nama;
+    return kepalaM("Catat belanja") + `<form class="m-isi" id="m-form" novalidate>
+      <div class="m-gbr">${p.biaya ? ik(BIAYA.find(b => b[0] === p.biaya)[1]) : gbrBahan(p.nama || "")}<span>${esc(judul)}</span></div>
+      ${p.baru ? `<label>Nama barangnya<input class="m-teks" id="m-nama" maxlength="40" autocomplete="off" placeholder="mis. Tahu"></label>
+        <label>Dihitung per apa?<input class="m-teks" id="m-satuan" maxlength="12" autocomplete="off" placeholder="mis. kg, ikat, bungkus"></label>` : ""}
+      ${p.biaya ? "" : `<label>Beli berapa${p.satuan ? " " + esc(p.satuan) : ""}?<span class="m-atur"><button type="button" data-m-tambah="-1" aria-label="Kurangi">−</button><input id="m-jumlah" inputmode="decimal" autocomplete="off" value="1"><button type="button" data-m-tambah="1" aria-label="Tambah">+</button></span></label>`}
+      <label>${p.biaya ? "Bayar berapa?" : "Bayar semuanya berapa?"}<span class="m-rp"><i>Rp</i><input id="m-harga" inputmode="numeric" autocomplete="off" placeholder="0"></span></label>
+      <button type="button" class="m-ribu" id="m-ribu" hidden></button>
+      ${p.biaya ? `<label>Buat apa? (boleh kosong)<input class="m-teks" id="m-ket" maxlength="120" autocomplete="off"></label>` : ""}
+      <button class="tombol hijau m-simpan">Simpan</button></form>`;
+  },
+  beres(){ return `<div class="m-isi m-ok">${ik("centang-bulat")}<h2>Sudah dicatat</h2><p>${esc(beresM)}</p>
+      <button type="button" class="tombol hijau" data-m="beli">Catat belanja lagi</button><button type="button" class="tombol tipis" data-m="pulang">Selesai</button></div>`; },
+  stok(){
+    const urut = BAHAN.slice().sort((a, b) => (a.stok > 0) - (b.stok > 0) || a.nama.localeCompare(b.nama));
+    return kepalaM("Sisa bahan") + (urut.length ? `<p>Tekan <b>Hitung</b> kalau angkanya beda dengan yang ada di dapur.</p><div class="m-daftar">${urut.map(b => { const s = statusM(b);
+        return `<div class="m-baris">${gbrBahan(b.nama)}<div><b>${esc(b.nama)}</b><small>${b.stok > 0 ? `${angkaTampil(b.stok)} ${esc(b.satuan)} ` : ""}<span class="label ${s[1]}">${s[0]}</span></small></div>
+          <button type="button" class="kecil-btn" data-m-sisa="${b.id}">Hitung</button></div>`; }).join("")}</div>`
+      : `<div class="m-isi"><p style="margin-top:0">Belum ada bahan. Sisa bahan muncul sendiri sesudah belanja dicatat.</p><button type="button" class="tombol hijau m-simpan" data-m="beli">Catat belanja</button></div>`);
+  },
+  sisa(){
+    const b = BAHAN.find(x => x.id === pilihM.id); if (!b) return LAYAR.stok();
+    return kepalaM("Hitung sisa") + `<form class="m-isi" id="m-form-sisa" novalidate><div class="m-gbr">${gbrBahan(b.nama)}<span>${esc(b.nama)}</span></div>
+      <label>Di dapur sekarang ada berapa ${esc(b.satuan)}?<span class="m-atur"><button type="button" data-m-tambah="-1" aria-label="Kurangi">−</button><input id="m-jumlah" inputmode="decimal" autocomplete="off" value="${b.stok > 0 ? angkaTampil(b.stok) : 0}"><button type="button" data-m-tambah="1" aria-label="Tambah">+</button></span></label>
+      <button class="tombol hijau m-simpan">Simpan</button></form>`;
+  },
+  habis(){
+    const habis = new Set(SET.habis || []);
+    return kepalaM("Menu habis") + `<p>Tekan gambar menu yang habis. Tekan lagi kalau sudah ada.</p><div class="m-menu">${MENU.map(m => { const h = habis.has(m.no);
+      return `<button type="button" data-m-habis="${m.no}" class="${h ? "habis" : ""}" aria-pressed="${h}">${m.foto ? `<img src="${m.foto.replace(/\.jpg$/, ".webp")}" alt="" loading="lazy">` : `<div class="m-tanpa">${ik("makan")}</div>`}${esc(m.nama)}<span>${h ? `${ik("silang")} HABIS` : `${ik("centang")} Ada`}</span></button>`; }).join("")}</div>`;
+  },
+  jual(){
+    const S = sah().slice().sort((a, b) => b.id - a.id), nama = {hari: "hari ini", kemarin: "kemarin", bulan: "bulan ini"}[periode] || "";
+    return kepalaM(`Pesanan ${nama}`) + (S.length ? `<div class="m-daftar">${S.slice(0, 100).map(p => `<div class="m-baris"><div><b>#${p.nomor} ${esc(p.nama || "")}</b>
+        <small>${periode === "bulan" ? tglIndo(p.tanggal) + " · " : ""}${p.waktu.slice(11, 16).replace(":", ".")} · ${p.isi.map(x => `${x.n} ${esc(x.nama)}`).join(", ")}</small></div>
+        <div class="m-kanan"><b>${rp(p.total)}</b><span class="label ${p.lunas ? "l-hijau" : "l-kuning"}">${p.lunas ? "Lunas" : "Belum bayar"}</span></div></div>`).join("")}</div>${S.length > 100 ? `<p>Yang tampil 100 pesanan terbaru.</p>` : ""}`
+      : `<div class="kosong">Belum ada pesanan ${nama}</div>`);
+  }
+};
+function gambarMudah(){ if (modeMudah) $("mudah").innerHTML = LAYAR[layarM](); }
+/* Data baru datang: layar yang sedang diketik jangan digambar ulang */
+function segarkanMudah(){ if (modeMudah && ["depan","beli","stok","habis","jual"].includes(layarM)) gambarMudah(); }
+
+const hargaM = () => +$("m-harga").value.replace(/\D/g, "") || 0;
+function cekRibu(){   // orang sering mengetik 70 untuk 70 ribu
+  const n = hargaM(), t = $("m-ribu"); t.hidden = !(n > 0 && n < 1000);
+  if (!t.hidden){ t.textContent = `Maksudnya ${rp(n * 1000)}?`; t.dataset.nilai = n * 1000; }
+}
+$("mudah").addEventListener("input", e => {
+  if (e.target.id === "m-harga"){ e.target.value = ribuan(hargaM()); cekRibu(); }
+});
+$("mudah").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.mHari){ aturPeriode(t.dataset.mHari); gambarMudah(); return muatSemua(); }
+  if (t.dataset.mBeli) return keLayar("isi", JSON.parse(t.dataset.mBeli));
+  if (t.dataset.mSisa) return keLayar("sisa", {id: +t.dataset.mSisa});
+  if (t.dataset.mTambah){ const i = $("m-jumlah"); i.value = angkaTampil(Math.max(0, angkaKetik(i.value) + +t.dataset.mTambah)); return; }
+  if (t.id === "m-ribu"){ $("m-harga").value = ribuan(+t.dataset.nilai); return cekRibu(); }
+  if (t.dataset.mHabis){
+    const lama = SET.habis || [], k = t.dataset.mHabis, jadi = !lama.includes(k), letak = scrollY;
+    SET.habis = jadi ? [...lama, k] : lama.filter(x => x !== k); gambarMudah(); scrollTo(0, letak);
+    try { await api("setelan", {habis: SET.habis}); kabar(MENU.find(m => m.no === k).nama + (jadi ? " habis" : " ada lagi"), "ok"); }
+    catch(e){ SET.habis = lama; segarkanMudah(); }
+    return;
+  }
+  const m = t.dataset.m; if (!m) return;
+  if (m === "kembali") return keLayar(INDUK[layarM] || "depan");
+  if (m === "pulang") return keLayar("depan");
+  if (m === "lengkap") return aturMudah(false);
+  if (m === "laporan") return $("cetak-laporan").click();
+  if (m === "warung"){ const tt = !!SET.tutup;
+    return buka(`<h2>${tt ? "Buka warung lagi?" : "Tutup warung sekarang?"}</h2><p style="font-size:18px">${tt ? "Pembeli di web bisa pesan lagi." : "Pembeli di web tidak bisa pesan sampai warung dibuka lagi."}</p>
+      <div class="aksi"><button class="tombol tipis" type="button" data-tutup>Tidak jadi</button><button class="tombol ${tt ? "hijau" : ""}" type="button" id="m-warung-ya">${tt ? "Ya, buka" : "Ya, tutup"}</button></div>`); }
+  if (m === "beli"){ if (periode !== "hari"){ aturPeriode("hari"); muatSemua(); } }   // daftar "sudah dicatat hari ini" harus berisi hari ini
+  keLayar(m);
+});
+document.addEventListener("click", async e => {
+  if (e.target.id === "ke-mudah") return aturMudah(true);
+  if (e.target.id !== "m-warung-ya" || e.target.disabled) return;
+  e.target.disabled = true; const jadi = !SET.tutup;
+  try { await api("setelan", {tutup: jadi, tutup_ket: ""}); SET.tutup = jadi; tutup(); kabar(jadi ? "Warung ditutup" : "Warung dibuka", "ok"); segarkanMudah(); gambarSetelan(); }
+  catch(x){ e.target.disabled = false; }
+});
+$("mudah").addEventListener("submit", async e => {
+  e.preventDefault();
+  const tombol = e.target.querySelector(".m-simpan"); if (tombol.disabled) return;
+  const salah = (id, pesan) => { $(id).focus(); kabar(pesan, "gagal"); };
+  const jml = $("m-jumlah") ? angkaKetik($("m-jumlah").value) : null;
+  if (e.target.id === "m-form-sisa"){
+    tombol.disabled = true;
+    try { await api("koreksi", {bahan_id: pilihM.id, stok: jml, catatan: ""}); kabar("Tersimpan", "ok"); await muatSemua(); keLayar("stok"); }
+    catch(x){ tombol.disabled = false; }
+    return;
+  }
+  const p = pilihM, nama = p.baru ? $("m-nama").value.trim().replace(/^./, c => c.toUpperCase()) : p.nama, satuan = p.baru ? $("m-satuan").value.trim() : p.satuan, n = hargaM();
+  if (p.baru && !nama) return salah("m-nama", "Tulis nama barangnya dulu");
+  if (p.baru && !satuan) return salah("m-satuan", "Isi dihitung per apa, mis. kg");
+  if (!p.biaya && !(jml > 0)) return salah("m-jumlah", "Isi beli berapa dulu");
+  if (!n) return salah("m-harga", "Isi harganya dulu");
+  if (n < 500) return salah("m-harga", `Harganya baru ${rp(n)}. Kurang nol?`);
+  tombol.disabled = true; tombol.textContent = "Menyimpan…";
+  try {
+    const id = p.biaya ? null : p.id || await cariAtauBuatBahan(nama, satuan);
+    await api("keluar", {kategori: p.biaya || "Bahan", tanggal: tgl(new Date()), keterangan: p.biaya ? $("m-ket").value.trim() : "", nominal: n, bahan_id: id, jumlah: jml});
+    beresM = p.biaya ? `${p.biaya}, ${rp(n)}` : `${nama} ${angkaTampil(jml)} ${(BAHAN.find(b => b.id === id) || {satuan}).satuan}, ${rp(n)}`;
+    keLayar("beres"); muatSemua();
+  } catch(x){ tombol.disabled = false; tombol.textContent = "Simpan"; }
 });
 
 /* ===== tab ===== */
@@ -1662,8 +1965,9 @@ $("tab").addEventListener("click", e => {
 
 aturPeriode("hari");
 $("kunci").hidden = true;
+document.documentElement.classList.toggle("mode-mudah", modeMudah); history.replaceState({mudah: "depan", dalam: 0}, ""); gambarMudah();
 muatSemua();
-setInterval(() => { if ($("kunci").hidden && !$("tirai").classList.contains("buka") && document.visibilityState === "visible") muatSemua(); }, 30000);
+setInterval(() => { if ($("kunci").hidden && !$("tirai").classList.contains("buka") && document.visibilityState === "visible"){ if (modeMudah) aturPeriode(periode); muatSemua(); } }, 30000);
 </script>
 </body>
 </html>
