@@ -130,7 +130,7 @@
   .aksi-baris button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--garis);background:#fff;color:var(--tinta);font-weight:800;font-size:15px}
   .aksi-baris .mundur-kecil{border:0;background:none;color:var(--abu);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
   /* ===== Menu bawah ===== */
-  .bawah{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:2px solid var(--garis);display:grid;grid-template-columns:repeat(4,1fr);
+  .bawah{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:2px solid var(--garis);display:grid;grid-template-columns:repeat(5,1fr);
     gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.08)}
   .bawah button{position:relative;min-height:66px;border:0;border-radius:14px;background:var(--kertas);color:var(--tinta);font-weight:800;font-size:14px;line-height:1.15;padding:4px 2px}
   .bawah button i{display:block;font-style:normal;font-size:26px;line-height:1.1}
@@ -183,6 +183,76 @@
   .form-stok input{margin-bottom:8px}
   .form-stok .catat{font-size:17px;font-weight:600}
   /* menu habis */
+  .bawah button.ke-dapur{background:var(--tinta);color:#fff;--lubang-ikon:var(--tinta)}
+  @media (max-width:420px){ .bawah button{font-size:12.5px} }
+  /* ===== Tata letak ringkas: pesanan langsung terlihat, yang lain dilipat ===== */
+  .pita{padding:8px 10px 8px 14px;gap:8px;flex-wrap:nowrap}
+  .pita span{min-width:0}
+  .pita button{flex:none;min-height:48px;padding:0 14px}
+  #teks-habis small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pita-kas small{display:none}
+  .uang-hari{padding-bottom:0}
+  .uang-hari summary{--lubang-ikon:var(--krem)}
+  .uang-hari .ringkasan{margin:0 0 6px}
+  .riwayat summary{min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 0}
+  .riwayat summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:rotate(45deg);transition:transform .15s}
+  .riwayat[open] summary::after{transform:rotate(-135deg)}
+  .riwayat summary::-webkit-details-marker{display:none}
+  /* ===== Mode Dapur ===== */
+  #dapur{position:fixed;inset:0;z-index:30;background:var(--krem);display:none;flex-direction:column}
+  html.mode-dapur #dapur{display:flex}
+  html.mode-dapur, html.mode-dapur body{overflow:hidden}
+  .dapur-kepala{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--tinta);color:#fff;--lubang-ikon:var(--tinta)}
+  .dapur-kepala b{font-size:22px;display:flex;align-items:center;gap:6px}
+  .dapur-kepala span{flex:1;font-weight:800;font-size:17px;color:var(--kuning)}
+  .dapur-kepala button{min-height:52px;border:0;border-radius:14px;font-weight:800;font-size:16px;padding:0 14px;display:flex;align-items:center;gap:6px}
+  .dapur-habis{background:var(--kuning);color:var(--tinta);--lubang-ikon:var(--kuning)}
+  .dapur-keluar{background:rgba(255,255,255,.16);color:#fff;min-width:52px;justify-content:center;--lubang-ikon:var(--tinta)}
+  #dapur-isi{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(24px + env(safe-area-inset-bottom))}
+  .d-kosong{margin:18vh auto 0;text-align:center;font-weight:800;font-size:24px;color:var(--tinta);max-width:300px;line-height:1.3}
+  .d-kosong svg{display:block;margin:0 auto 10px}
+  .d-rekap{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+  .d-rekap::-webkit-scrollbar{display:none}
+  .d-rekap div{flex:none;width:92px;background:#fff;border:2px solid var(--garis);border-radius:14px;overflow:hidden;text-align:center;position:relative}
+  .d-rekap .gbr{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:var(--krem)}
+  .d-rekap svg.gbr{padding:20%;box-sizing:border-box;fill:var(--tinta)}
+  .d-rekap b{position:absolute;top:4px;left:4px;min-width:34px;padding:1px 6px;border-radius:10px;background:var(--merah);color:#fff;font-size:20px;line-height:1.3}
+  .d-rekap small{display:block;padding:3px 3px 5px;font-size:12px;font-weight:700;line-height:1.15;color:var(--tinta)}
+  .d-judul{margin:8px 2px 8px;font-size:18px;font-weight:800;color:var(--tinta)}
+  .d-kartu{background:#fff;border:3px solid var(--tinta);border-left-width:12px;border-radius:18px;padding:12px;margin-bottom:14px}
+  .d-kartu.o-gofood{border-color:var(--gofood)} .d-kartu.o-grabfood{border-color:var(--grabfood)} .d-kartu.o-shopeefood{border-color:var(--shopeefood)}
+  .d-kartu.lama{background:#fff3f1}
+  .d-atas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .d-nomor{font-size:38px;font-weight:800;line-height:1;color:var(--tinta)}
+  .d-jenis{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;background:var(--krem);font-weight:800;font-size:16px;color:var(--tinta);--lubang-ikon:var(--krem)}
+  .d-tunggu{margin-left:auto;padding:5px 10px;border-radius:10px;background:var(--krem);font-weight:800;font-size:16px;color:var(--tinta);white-space:nowrap}
+  .d-tunggu{--lubang-ikon:var(--krem)}
+  .d-kartu.lama .d-tunggu{background:var(--merah);color:#fff;--lubang-ikon:var(--merah)}
+  .d-baris{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid rgba(25,83,43,.12)}
+  .d-baris .gbr{flex:none;width:84px;height:84px;border-radius:14px;object-fit:cover;background:var(--krem)}
+  .d-baris svg.gbr{padding:16px;box-sizing:border-box;fill:var(--tinta)}
+  .d-baris .n{flex:none;min-width:58px;text-align:center;font-size:40px;font-weight:800;line-height:1;color:var(--merah)}
+  .d-baris .nm{flex:1;min-width:0;font-size:19px;font-weight:800;line-height:1.2;color:var(--tinta);overflow-wrap:anywhere}
+  .d-ket{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .d-ket span{padding:3px 9px;border-radius:8px;background:var(--kuning);color:var(--tinta);font-size:17px;font-weight:800}
+  .d-catatan{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fdeceb;color:var(--merah);font-weight:800;font-size:17px;--lubang-ikon:#fdeceb}
+  .d-jadi{width:100%;min-height:76px;margin-top:10px;border:0;border-radius:16px;background:#2f8f3e;color:#fff;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;gap:10px;--lubang-ikon:#2f8f3e}
+  .d-jadi:active{transform:scale(.97)}
+  .d-siap{background:#eaf6e4;border:2px solid #2f8f3e;border-radius:16px;padding:10px;margin-bottom:10px;--lubang-ikon:#eaf6e4}
+  .d-siap .atas{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .d-siap .d-nomor{font-size:30px}
+  .d-siap .d-jenis{background:#fff;--lubang-ikon:#fff}
+  .d-siap .isi{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+  .d-siap .isi span{display:inline-flex;align-items:center;gap:4px}
+  .d-siap .isi .gbr{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#fff}
+  .d-siap .isi svg.gbr{padding:9px;box-sizing:border-box;fill:var(--tinta)}
+  .d-siap .isi b{font-size:20px;font-weight:800;color:var(--tinta)}
+  .d-siap .belum{padding:4px 10px;border-radius:8px;background:var(--merah);color:#fff;font-weight:800;font-size:15px;--lubang-ikon:var(--merah)}
+  .d-siap .tb{display:flex;gap:8px}
+  .d-siap button{min-height:58px;border:0;border-radius:14px;font-weight:800;font-size:19px}
+  .d-siap .ambil{flex:1;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;--lubang-ikon:var(--tinta)}
+  .d-siap .balik{flex:none;min-width:64px;background:#fff;color:var(--tinta);border:2px solid var(--garis);--lubang-ikon:#fff}
+  @media (min-width:700px){ .d-daftar{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start} .d-daftar .d-kartu{margin:0} }
   /* Menu habis bergambar: dipilih lewat foto, bukan lewat tulisan */
   .bahan-habis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
   .bahan-habis button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:118px;padding:8px 6px;border:4px solid #2f8f3e;border-radius:18px;background:#eaf6e4;color:var(--tinta);font-weight:800;font-size:19px;line-height:1.15}
@@ -368,7 +438,6 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <div class="pita pita-kas" id="pita-kas" hidden><span><i data-ikon="uang"></i> Belum buka kas hari ini<small>Hitung uang di laci dulu sebelum jualan.</small></span><button data-buka-kas>Buka kas</button><button class="nanti" id="kas-nanti">Nanti</button></div>
 <div class="pita pita-info" id="pita-habis" hidden><span id="teks-habis"></span><button data-buka="habis">Ubah</button></div>
 <div class="pita pita-info" id="pita-antar" hidden><span><i data-ikon="motor"></i> Antar sedang DITUTUP<small>Pembeli online cuma bisa ambil sendiri.</small></span><button id="antar-buka">Buka antar</button></div>
-<div class="ringkasan" id="ringkasan"></div>
 
 <nav class="tab" id="tab">
   <button data-tab="baru" class="aktif">Baru<span class="jml" id="j-baru">0</span></button>
@@ -382,6 +451,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
   <section class="kolom" data-kolom="siap"><h2>③ Siap (diambil / diantar) <span class="jml" id="h-siap">0</span></h2><div id="k-siap"></div></section>
 </main>
 
+<details class="riwayat uang-hari" id="uang-hari"><summary><i data-ikon="uang"></i> Uang masuk hari ini</summary><div class="ringkasan" id="ringkasan"></div></details>
 <details class="riwayat" id="riwayat"><summary>Selesai & batal hari ini</summary><div id="k-riwayat"></div></details>
 
 <nav class="bawah" id="bawah">
@@ -389,7 +459,19 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
   <button data-buka="habis"><i data-ikon="larang" data-skala="1"></i>Menu habis<span class="lencana" id="lencana-habis" hidden></span></button>
   <button data-buka="warung" id="tombol-warung"><i data-ikon="toko" data-skala="1"></i>Warung buka</button>
   <button data-buka="stok"><i data-ikon="kotak" data-skala="1"></i>Stok bahan</button>
+  <button data-buka="dapur" class="ke-dapur"><i data-ikon="masak" data-skala="1"></i>Mode dapur</button>
 </nav>
+
+<!-- Mode Dapur: layar sederhana untuk yang masak. Hanya apa yang harus dimasak, gambar besar, satu tombol. -->
+<div id="dapur" role="dialog" aria-label="Mode dapur">
+  <div class="dapur-kepala">
+    <b><i data-ikon="masak" data-skala="1.2"></i> Dapur</b>
+    <span id="dapur-jumlah"></span>
+    <button data-buka="habis" class="dapur-habis"><i data-ikon="larang" data-skala="1"></i> Habis</button>
+    <button data-keluar-dapur class="dapur-keluar" aria-label="Kembali ke papan kasir"><i data-ikon="silang" data-skala="1"></i></button>
+  </div>
+  <div id="dapur-isi"></div>
+</div>
 
 <div class="kunci" id="kunci"><form id="form-pin">
   <h2 id="kunci-judul">Masuk kasir</h2><p>Masukkan PIN kamu</p>
@@ -407,7 +489,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798074979;
+window.VERSI_WEB = 1798075569;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -418,9 +500,9 @@ window.VERSI_WEB = 1798074979;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798074979"></script>
-<script src="menu.js?v=1798074979"></script>
-<script src="struk.js?v=1798074979"></script>
+<script src="cloud.js?v=1798075569"></script>
+<script src="menu.js?v=1798075569"></script>
+<script src="struk.js?v=1798075569"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -520,6 +602,7 @@ function ting(){
 
 /* ===== Notif kuning pesanan baru ===== */
 function notifBaru(p){
+  if (modeDapur) return;   // di dapur cukup bunyi "ting", tanpa kotak tulisan
   const j = jenisPesanan(p), qris = p.bayar === "qris", ojol = ojolStruk(p);
   const el = document.createElement("button");
   el.dataset.notif = p.id;
@@ -882,7 +965,48 @@ function kartu(p){
 /* Papan dimuat ulang tiap 3 detik: ganti isi hanya kalau memang berubah, supaya tombol yang sedang ditekan tidak "hilang" dan layar tidak berkedip */
 function isiKalauBeda(el, html){ if (el._html !== html){ el._html = html; el.innerHTML = html; } }
 let terlihat = null;   // kunci kartu (id:tahap) yang sudah pernah digambar
+/* ===== Mode Dapur: untuk yang masak. Tanpa uang, tanpa struk. Foto besar, jumlah besar, satu tombol. ===== */
+let modeDapur = localStorage.getItem("cakmul_dapur") === "1" || new URLSearchParams(location.search).get("dapur") === "1", kunciLayar = null;
+async function jagaLayar(){   // layar HP/tablet jangan mati sendiri selama di dapur
+  try { if (modeDapur && navigator.wakeLock && !document.hidden) kunciLayar = await navigator.wakeLock.request("screen"); } catch(e){}
+}
+function aturDapur(nyala){
+  modeDapur = nyala; localStorage.setItem("cakmul_dapur", nyala ? "1" : "0");
+  document.documentElement.classList.toggle("mode-dapur", nyala);
+  if (nyala){ document.querySelectorAll(".notif").forEach(e => e.remove()); jagaLayar(); gambarDapur(); }
+  else if (kunciLayar){ try { kunciLayar.release(); } catch(e){} kunciLayar = null; }
+}
+document.addEventListener("visibilitychange", jagaLayar);
+const menitTunggu = p => Math.max(0, Math.floor((Date.now() - new Date(String(p.waktu).replace(" ", "T")).getTime()) / 60000));
+const gbrKode = no => { const m = MENU.find(x => x.no === no); return m ? gbrMenu(m) : `<svg class="gbr" viewBox="0 0 64 64" aria-hidden="true">${IKON_MENU.mangkok}</svg>`; };
+function gambarDapur(){
+  if (!modeDapur) return;
+  const masak = data.filter(p => (p.status === "baru" || p.status === "proses") && !(p.sumber === "online" && !p.lunas)).sort((a, b) => a.id - b.id);   // online belum bayar: belum boleh dimasak
+  const siap = data.filter(p => p.status === "siap").sort((a, b) => a.id - b.id);
+  $("dapur-jumlah").textContent = masak.length ? `${masak.length} pesanan` : "";
+  if (!masak.length && !siap.length) return isiKalauBeda($("dapur-isi"), `<div class="d-kosong">${ik("jempol", 3)}Belum ada yang dimasak</div>`);
+  const rekap = new Map();
+  masak.forEach(p => p.isi.forEach(x => rekap.set(x.no, (rekap.get(x.no) || 0) + x.n)));
+  const kartuD = p => { const j = jenisPesanan(p), ojol = ojolStruk(p), mnt = menitTunggu(p);
+    return `<article class="d-kartu ${ojol ? "o-" + p.sumber : ""} ${mnt >= 15 ? "lama" : ""}">
+      <div class="d-atas"><span class="d-nomor">#${p.nomor}</span>${j.jenis ? `<span class="d-jenis">${ik(j.siluet, 1)} ${esc(j.jenis)}${ojol && p.nama ? " " + esc(p.nama) : j.jenis === "Makan di sini" && j.ket ? " · " + esc(j.ket) : ""}</span>` : ""}<span class="d-tunggu">${ik("jam", 1)} ${mnt} mnt</span></div>
+      ${p.isi.map(x => `<div class="d-baris">${gbrKode(x.no)}<span class="n">${x.n}×</span><div class="nm">${esc(x.nama)}${x.ket ? `<div class="d-ket">${String(x.ket).split(",").map(k => k.trim()).filter(Boolean).map(k => `<span>${esc(k)}</span>`).join("")}</div>` : ""}</div></div>`).join("")}
+      ${p.catatan ? `<p class="d-catatan">${ik("catatan", 1)} ${esc(p.catatan)}</p>` : ""}
+      <button class="d-jadi" data-id="${p.id}" data-status="siap">${ik("centang", 1.6)} Sudah jadi</button>
+    </article>`; };
+  isiKalauBeda($("dapur-isi"),
+    (rekap.size > 1 || [...rekap.values()].some(n => n > 1) ? `<div class="d-rekap" aria-label="Jumlah yang harus dimasak">${[...rekap].sort((a, b) => b[1] - a[1]).map(([no, n]) => `<div>${gbrKode(no)}<b>${n}×</b><small>${esc(namaMenu(no) || no)}</small></div>`).join("")}</div>` : "")
+    + (masak.length ? `<div class="d-daftar">${masak.map(kartuD).join("")}</div>` : `<div class="d-kosong" style="margin:24px auto">${ik("jempol", 3)}Semua sudah jadi</div>`)
+    + (siap.length ? `<h3 class="d-judul">${ik("centang-bulat", 1)} Sudah jadi, tunggu diambil</h3>` + siap.map(p => { const j = jenisPesanan(p), ojol = ojolStruk(p);
+        return `<div class="d-siap"><div class="atas"><span class="d-nomor">#${p.nomor}</span>${j.jenis ? `<span class="d-jenis">${ik(j.siluet, 1)} ${esc(j.jenis)}${ojol && p.nama ? " " + esc(p.nama) : j.jenis === "Makan di sini" && j.ket ? " · " + esc(j.ket) : ""}</span>` : ""}</div>
+        <div class="isi">${p.isi.map(x => `<span>${gbrKode(x.no)}<b>${x.n}×</b></span>`).join("")}${p.lunas ? "" : `<span class="belum">${ik("uang", 1)} BELUM BAYAR</span>`}</div>
+        <div class="tb"><button class="balik" data-id="${p.id}" data-status="proses" aria-label="Salah pencet, kembalikan ke dapur">${ik("balik", 1.1)}</button>
+        <button class="ambil" data-id="${p.id}" data-status="selesai">${ik("jempol", 1.2)} Sudah diambil</button></div></div>`; }).join("") : ""));
+}
+setInterval(() => { if (modeDapur) gambarDapur(); }, 30000);   // menit tunggu ikut jalan
+
 function gambar(){
+  gambarDapur();
   for (const s of ["baru","proses","siap"]){
     const isi = data.filter(p => p.status === s);
     isiKalauBeda($("k-" + s), isi.length ? isi.map(kartu).join("") : `<div class="kosong">${s === "baru" ? "Belum ada pesanan baru" : "Kosong"}</div>`);
@@ -987,6 +1111,11 @@ document.addEventListener("click", async e => {
   if (b.dataset.buka === "habis"){ gambarHabis(); return muatSetelan(); }
   if (b.dataset.buka === "warung"){ tutupPilih = ""; gambarWarung(); return; }
   if (b.dataset.buka === "stok") return bukaStok();
+  if (b.dataset.buka === "dapur") return aturDapur(true);
+  if (b.dataset.keluarDapur !== undefined){
+    if (await tanya({judul: "Keluar dari Mode Dapur?", teks: "Kembali ke papan kasir yang lengkap (uang, struk, catat pesanan).", ya: "Ya, keluar", tidak: "Tetap di dapur"})) aturDapur(false);
+    return;
+  }
   if (b.id === "kas-nanti"){ kasNanti = true; sessionStorage.setItem("cakmul_kas_nanti", hariIni()); gambarPitaKas(); return; }
   /* menu habis */
   if (b.dataset.habis){
@@ -1130,6 +1259,7 @@ const SIAP_MUAT_ULANG = () => !$("sheet").classList.contains("tampil") && !$("ku
 })();
 
 setInterval(() => { if (!$("kunci").classList.contains("tampil")) muat(); }, 3000);
+if (modeDapur) aturDapur(true);
 </script>
 <div id="pilih-menu" role="dialog" aria-label="Pilih menu"><iframe id="bingkai-menu" title="Pilih menu untuk pesanan baru"></iframe></div>
 <script>
