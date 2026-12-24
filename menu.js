@@ -59,7 +59,8 @@ const MENU = [
   {no:"S15", nama:"Tahu",                          harga:2000, ket:"Lauk tambahan"},
   {no:"S16", nama:"Nasi Putih",                    harga:6000, ket:"Satu porsi nasi putih"},
   {no:"S13", nama:"Ati Ampela Bebek",              harga:10000, ket:"Lauk tambahan"},
-  {no:"S14", nama:"Kepala Bebek",                  harga:10000, ket:"Lauk tambahan"},
+  {no:"S14", nama:"Kepala Bebek Bumbu Hitam",      harga:10000, ket:"Lauk tambahan, pakai bumbu hitam"},
+  {no:"S17", nama:"Kepala Bebek Biasa",            harga:7000, ket:"Lauk tambahan, tanpa bumbu hitam"},
 
   {no:"M1",  nama:"Es Teh Manis",                  harga:5000, ket:"Teh manis dingin"},
   {no:"M2",  nama:"Teh Manis Hangat",              harga:4000, ket:"Teh manis hangat"},
@@ -77,6 +78,6 @@ const OPSI = {
     {nama:"Extra Sambel",      harga:5000},
     {nama:"Extra Nasi",        harga:6000}
   ],
-  tanpaPilihan: ["S12","S13","S14","S15","S16"]  // langsung masuk tanpa pilihan (semua minuman juga)
+  tanpaPilihan: ["S12","S13","S14","S15","S16","S17"]  // langsung masuk tanpa pilihan (semua minuman juga)
 };
 /* ========================= */

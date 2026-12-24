@@ -519,7 +519,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798105347;
+window.VERSI_WEB = 1798106023;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -530,9 +530,9 @@ window.VERSI_WEB = 1798105347;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798105347"></script>
-<script src="menu.js?v=1798105347"></script>
-<script src="struk.js?v=1798105347"></script>
+<script src="cloud.js?v=1798106023"></script>
+<script src="menu.js?v=1798106023"></script>
+<script src="struk.js?v=1798106023"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -569,14 +569,14 @@ const ikonDari = m => {
 /* Ikon tambahan halaman ini, gaya sama dengan ikonSiluet di struk.js (boleh dipindah ke sana) */
 const LARIS = `<span class="laris">${ikonSiluet("bintang", 1)} Paling laris</span>`;
 // Urutan tampil: paling laris dulu, lalu bebek, kepala bebek, ati ampela bebek, ayam, lainnya (tempe, tahu).
-const jenisMenu = m => /^(Nasi )?Bebek/.test(m.nama) ? 0 : m.nama === "Kepala Bebek" ? 0.5 : m.nama === "Ati Ampela Bebek" ? 0.6 : /^(Nasi )?Ayam/.test(m.nama) ? 1 : 2;
+const jenisMenu = m => /^(Nasi )?Bebek/.test(m.nama) ? 0 : m.nama.startsWith("Kepala Bebek") ? 0.5 : m.nama === "Ati Ampela Bebek" ? 0.6 : /^(Nasi )?Ayam/.test(m.nama) ? 1 : 2;
 const urutMenu = (x,y) => (menuHabis(x.no) - menuHabis(y.no)) || (!!y.laris - !!x.laris) || (jenisMenu(x) - jenisMenu(y));   // menu habis paling bawah
 const pesanan = [];        // {kunci, no, bagian, pisah, extra:[nama], n}
 const menuDari = no => MENU.find(m => m.no===no);
 const jumlahMenu = no => pesanan.filter(p => p.no===no).reduce((a,p) => a+p.n, 0);
 const adaPilihan = m => !m.no.startsWith("M") && !OPSI.tanpaPilihan.includes(m.no);
 const pilihBagian = m => OPSI.bagian.length > 0 && /^(Nasi )?(Bebek|Ayam)/.test(m.nama);
-const bumbuHitam = m => OPSI.pisahBumbu && m.nama.includes("Bumbu Hitam");
+const bumbuHitam = m => OPSI.pisahBumbu && adaPilihan(m) && m.nama.includes("Bumbu Hitam");
 const hargaSatu = p => menuDari(p.no).harga + p.extra.reduce((a,e) => a + OPSI.extra.find(x => x.nama===e).harga, 0);
 const keteranganPilihan = p => [p.bagian || "", bumbuHitam(menuDari(p.no)) ? (p.pisah ? "Bumbu dipisah" : "Bumbu digabung") : "", ...p.extra].filter(Boolean).join(", ");
 function tambahKePesanan(no, bagian, pisah, extra, n){

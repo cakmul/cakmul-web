@@ -728,7 +728,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798105347;
+window.VERSI_WEB = 1798106023;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -739,9 +739,9 @@ window.VERSI_WEB = 1798105347;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798105347"></script>
-<script src="menu.js?v=1798105347"></script>
-<script src="struk.js?v=1798105347"></script>
+<script src="cloud.js?v=1798106023"></script>
+<script src="menu.js?v=1798106023"></script>
+<script src="struk.js?v=1798106023"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1412,7 +1412,7 @@ const KELOMPOK_BAHAN = [
   ["Sayur & Cabe", [["Timun","kg"], ["Kol","kg"], ["Cabe","kg"]]],
   ["Bumbu Dapur", [["Bawang Merah","kg"], ["Bawang Putih","kg"], ["Lengkuas","kg"], ["Jahe","kg"], ["Kunyit","kg"], ["Sereh","ikat"], ["Ketumbar","kg"], ["Jinten","kg"]]],
   ["Garam, Gula & Penyedap", [["Garam","bungkus"], ["Gula","kg"], ["Royco","bungkus"], ["Micin","bungkus"]]],
-  ["Beras, Tepung & Minyak", [["Beras","kg"], ["Tapioka","kg"], ["Tepung Beras","kg"], ["Minyak","liter"]]],
+  ["Beras, Tepung & Minyak", [["Beras","liter"], ["Tapioka","kg"], ["Tepung Beras","kg"], ["Minyak","liter"]]],
   ["Gas & Kemasan", [["Gas","tabung"], ["Kemasan","pcs"]]]];
 const BAHAN_WARUNG = KELOMPOK_BAHAN.flatMap(([, isi]) => isi);
 const kunciBahan = n => String(n).trim().toLowerCase();
@@ -1904,8 +1904,8 @@ const LAYAR = {
       + `<p class="m-sub">Tidak ada di atas?</p><div class="m-pilih"><button type="button" class="m-baru" data-m-beli='{"baru":true}'>${ik("tambah")}Barang lain</button></div>
       <p class="m-sub">Bayar yang lain</p>
       <div class="m-pilih">${BIAYA.map(([k, i]) => `<button type="button" data-m-beli="${esc(JSON.stringify({biaya: k}))}">${ik(i)}${esc(namaRapi(k))}</button>`).join("")}</div>
-      ${hariIni.length ? `<p class="m-sub">Sudah dicatat hari ini</p><div class="m-daftar">${hariIni.map(k => `<div class="m-baris"><div><b>${k.bahan_id ? esc(k.bahan || "Bahan") : esc(namaRapi(k.kategori))}</b>
-        <small>${k.bahan_id ? `${angkaTampil(k.jumlah)} ${esc(k.satuan || "")} · ` : ""}${rp(k.nominal)}${k.keterangan ? ` · ${esc(k.keterangan)}` : ""}</small></div><button type="button" class="kecil-btn merah" data-hapus-keluar="${k.id}">Hapus</button></div>`).join("")}</div>` : ""}`;
+      ${hariIni.length ? `<p class="m-sub">Sudah dicatat hari ini</p><div class="m-daftar">${hariIni.map(k => `<div class="m-baris"><div><b>${k.bahan_id ? esc(k.bahan || "Bahan") : esc(namaRapi(k.kategori === "Bahan" && k.keterangan || k.kategori))}</b>
+        <small>${k.bahan_id ? `${angkaTampil(k.jumlah)} ${esc(k.satuan || "")} · ` : ""}${rp(k.nominal)}${k.keterangan && (k.bahan_id || k.kategori !== "Bahan") ? ` · ${esc(k.keterangan)}` : ""}</small></div><button type="button" class="kecil-btn merah" data-hapus-keluar="${k.id}">Hapus</button></div>`).join("")}</div>` : ""}`;
   },
   isi(){
     const p = pilihM, judul = p.baru ? "Barang lain" : namaRapi(p.biaya || p.nama);
