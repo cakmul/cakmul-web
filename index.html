@@ -97,10 +97,19 @@
   .atur-kecil button.lebar{width:auto;padding:0 18px;font-size:18px;font-weight:800;white-space:nowrap;flex-shrink:0}
   .atur-kecil span{min-width:22px;font-size:20px;text-align:center;font-weight:800}
 
-  .info{margin-top:36px;padding-top:20px;border-top:1px solid var(--garis);color:var(--abu);font-size:var(--f-kecil)}
-  .info b{color:var(--tinta)}
-  .info a{position:relative;color:var(--merah);font-weight:700}
-  .info a::after{content:"";position:absolute;inset:-13px -6px}   /* area tekan 44px tanpa mengubah tata letak */
+  /* Bagian bawah: kartu info warung + copyright */
+  .info{margin-top:24px;color:var(--abu);font-size:var(--f-kecil);line-height:1.4}
+  .info h2{margin:0 0 4px;font-size:var(--f-bagian);color:var(--tinta)}
+  .info .baris{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--garis)}
+  .info .baris div{flex:1;min-width:0}
+  .info .baris b{display:block;color:var(--tinta)}
+  .info .ik{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--tinta);color:#fff}
+  .info .ik svg{width:22px;height:22px}
+  .info #wa-nomor{white-space:nowrap}
+  .tombol-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;max-width:420px}
+  .info .tombol-info a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 10px;border:2px solid var(--tinta);border-radius:12px;
+    background:#fff;color:var(--tinta);font-weight:800;text-decoration:none;text-align:center}
+  .info .hak{margin:24px 0 8px;text-align:center}
 
   /* Bar pesanan (selalu kelihatan) */
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tinta);color:#fff;
@@ -497,9 +506,18 @@
     <div id="daftar"></div>
     <a class="info-banyak" id="info-banyak" target="_blank" rel="noopener" hidden></a>
     <div class="info" id="lokasi">
-      <p><b>Alamat:</b> <span id="alamat"></span> · <a id="peta" href="#" target="_blank" rel="noopener">Google Maps →</a></p>
-      <p><b>Jam buka:</b> <span id="jam-buka"></span> · <b>WA:</b> <a id="wa-langsung" href="#" target="_blank" rel="noopener"></a></p>
-      <p>© <span id="tahun"></span> Cak Mul</p>
+      <h2>Warung Cak Mul</h2>
+      <div class="baris"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11.5a7 7 0 0 0-14 0C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <div><b>Alamat</b><span id="alamat"></span></div></div>
+      <div class="baris"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+        <div><b>Jam buka</b><span id="jam-buka"></span></div></div>
+      <div class="baris"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.3-4.4a8.4 8.4 0 1 1 15.7-4.3z"/></svg></span>
+        <div><b>WhatsApp</b><span id="wa-nomor"></span></div></div>
+      <div class="tombol-info">
+        <a id="peta" href="#" target="_blank" rel="noopener">Buka peta</a>
+        <a id="wa-langsung" href="#" target="_blank" rel="noopener">Chat WA</a>
+      </div>
+      <p class="hak">Copyright © <span id="tahun"></span> Cak Mul<br>Hak cipta dilindungi.</p>
     </div>
   </main>
 </div>
@@ -519,7 +537,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798110706;
+window.VERSI_WEB = 1798112206;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -530,9 +548,9 @@ window.VERSI_WEB = 1798110706;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798110706"></script>
-<script src="menu.js?v=1798110706"></script>
-<script src="struk.js?v=1798110706"></script>
+<script src="cloud.js?v=1798112206"></script>
+<script src="menu.js?v=1798112206"></script>
+<script src="struk.js?v=1798112206"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -1485,7 +1503,7 @@ $("alamat").textContent = WARUNG.alamat;
 $("peta").href = WARUNG.peta;
 $("jam-buka").textContent = `Setiap hari, ${WARUNG.buka}.00–${WARUNG.tutup}.00`;
 $("wa-langsung").href = `https://wa.me/${WARUNG.wa}`;
-$("wa-langsung").textContent = waStrip(WARUNG.wa);
+$("wa-nomor").textContent = waStrip(WARUNG.wa);
 $("tahun").textContent = new Date().getFullYear();
 if (WARUNG.pesananBanyak?.aktif && !MODE_KASIR){
   const h = WARUNG.pesananBanyak.hMin, ib = $("info-banyak");
