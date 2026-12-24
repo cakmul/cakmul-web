@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cak Mul</title>
+<title>Cak Mul · Nasi Bebek Madura, Pitara Depok</title>
 <link rel="icon" type="image/svg+xml" href="ikon.svg">
 <link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
@@ -313,6 +313,9 @@
   .pilih-sumber{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .pilih-sumber button{min-height:60px;padding:10px 6px;border:3px solid var(--garis);border-radius:14px;background:#fff;font-weight:800;font-size:17px;color:var(--tinta)}
   .pilih-sumber button.aktif{border-color:var(--merah);background:#fdeceb;color:var(--merah)}
+  .tanda-ojol{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:12px 14px;border-radius:12px;color:#fff;font-weight:800;font-size:19px;background:var(--merah)}
+  .tanda-ojol.o-gofood{background:#E01E5A} .tanda-ojol.o-grabfood{background:#00873C} .tanda-ojol.o-shopeefood{background:#D8431F}
+  body.o-gofood header{box-shadow:inset 0 -6px 0 #E01E5A} body.o-grabfood header{box-shadow:inset 0 -6px 0 #00B14F} body.o-shopeefood header{box-shadow:inset 0 -6px 0 #EE4D2D}
   .info-ojol{margin:12px 0;padding:12px 14px;border-radius:12px;background:#eef5d6;color:var(--kiwi-tulisan);font-weight:800;font-size:17px}
   .judul-terkirim{margin:0 0 4px;font-size:24px;font-weight:800;color:#2f6b12}
 
@@ -508,7 +511,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798045331;
+window.VERSI_WEB = 1798072345;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -519,9 +522,9 @@ window.VERSI_WEB = 1798045331;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798045331"></script>
-<script src="menu.js?v=1798045331"></script>
-<script src="struk.js?v=1798045331"></script>
+<script src="cloud.js?v=1798072345"></script>
+<script src="menu.js?v=1798072345"></script>
+<script src="struk.js?v=1798072345"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -530,7 +533,7 @@ const $ = id => document.getElementById(id);
 const katDari = m => KATEGORI.find(k => m.no.startsWith(k.kode));
 const gambarDari = m => {
   const w = katDari(m).warna, warna = `radial-gradient(circle at 50% 58%, ${w[1]}33, #fff 72%)`;
-  return m.foto ? `url("${m.foto}") center/cover no-repeat, ${warna}` : warna;
+  return m.foto ? `url("${m.foto.replace(/\.jpg$/, ".webp")}") center/cover no-repeat, ${warna}` : warna;   // .webp = versi ringan untuk kartu menu
 };
 // Ikon siluet pengganti foto (bisa dipakai lagi kalau foto belum ada)
 const IKON = {
@@ -666,6 +669,7 @@ const teksPromo = p => `${p.nama || "Promo"}: ${parseInt(p.min) > 0 ? `belanja $
 /* Kasir: sumber pesanan (pembeli di warung / ojol) dan diskon manual */
 const OJOL = {gofood:"GoFood", grabfood:"GrabFood", shopeefood:"ShopeeFood"};
 let sumberKasir = "warung", diskonKasir = 0;
+{ const o = new URLSearchParams(location.search).get("ojol"); if (o in OJOL) sumberKasir = o; }
 const kasirOjol = () => MODE_KASIR && sumberKasir !== "warung";
 function hitungDiskon(subtotal){   // rumus SAMA dengan hitung_diskon di server.py
   if (kasirOjol()) return {diskon:0, promo:""};                               // ojol tidak kena promo
@@ -703,7 +707,7 @@ function gambarPita(){
   $("pita").innerHTML = h;
 }
 function gambarStatus(){
-  if (MODE_KASIR){ $("teks-status").textContent = "Mode kasir"; return; }
+  if (MODE_KASIR){ tandaiSumber(); return; }
   const tutupSkrg = tokoTutup() || !lagiBuka;
   $("titik").classList.toggle("tutup", tutupSkrg);
   const ss = $("sambut-status");
@@ -714,16 +718,29 @@ function gambarStatus(){
   }
   $("teks-status").innerHTML = tokoTutup() ? `Tutup<span class="hp-sembunyi"> sementara</span>` : lagiBuka ? `Buka<span class="hp-sembunyi"> · sampai ${WARUNG.tutup}.00</span>` : `Tutup<span class="hp-sembunyi"> · buka ${WARUNG.buka}.00</span>`;
 }
+/* Harga yang berlaku ditentukan server (pemilik bisa mengubahnya); menu.js hanya harga awal.
+   Kasir yang sedang mencatat pesanan ojol melihat harga ojol aplikasinya; yang belum diisi pemilik ikut harga warung. */
+let hargaServer = null, hargaOjolServer = {};
+const ojolBelumDiisi = k => kasirOjol() && !Number.isInteger((hargaOjolServer[sumberKasir] || {})[k]);
+function terapkanHarga(){
+  if (!hargaServer) return;
+  const o = kasirOjol() ? (hargaOjolServer[sumberKasir] || {}) : {};
+  const h = k => Number.isInteger(o[k]) ? o[k] : hargaServer[k];
+  MENU.forEach(m => { if (Number.isInteger(h(m.no))) m.harga = h(m.no); });
+  OPSI.extra.forEach(e => { if (Number.isInteger(h(e.nama))) e.harga = h(e.nama); });
+}
 function terapkanSetelan(d){
   const lama = JSON.stringify(setelanWarung);
   setelanWarung = {...setelanWarung, ...d};
   antarBuka = d.antar !== false;
+  if (d.harga){ hargaServer = d.harga; hargaOjolServer = d.harga_ojol || {}; terapkanHarga(); }
   if (JSON.stringify(setelanWarung) === lama) return false;
   // menu yang baru habis dikeluarkan dari keranjang
   const keluar = [];
   for (let i = pesanan.length - 1; i >= 0; i--) if (menuHabis(pesanan[i].no)){ keluar.push(menuDari(pesanan[i].no).nama); pesanan.splice(i, 1); }
   const nama = [...new Set(keluar)];
-  if (nama.length) pemberitahuan = `Maaf, ${nama.join(", ")} baru saja habis. Sudah kami keluarkan dari pesananmu.`;
+  const teksHabis = nama.length ? `Maaf, ${nama.join(", ")} baru saja habis. Sudah kami keluarkan dari pesananmu.` : "";
+  if (teksHabis) pemberitahuan = teksHabis;
   gambarPita(); gambarStatus(); segarkan();
   if ($("tirai").classList.contains("buka")){
     if (lembarJenis === "pilihan" && menuHabis(opsiNo)){ tutup(); kabar(`Maaf, ${menuDari(opsiNo).nama} baru saja habis.`, 6000); return true; }
@@ -732,7 +749,7 @@ function terapkanSetelan(d){
       gambarKeranjang();
     }
   }
-  if (nama.length) kabar(pemberitahuan, 7000);
+  if (teksHabis) kabar(teksHabis + (pesanan.length ? "" : " Pesananmu jadi kosong; kalau sudah terlanjur bayar, hubungi warung lewat Chat WA."), 9000);   // disimpan sendiri: tutup() mengosongkan pemberitahuan
   return true;
 }
 function cekSetelan(){
@@ -950,7 +967,7 @@ function cekAntar(subtotal){  // null = boleh, teks = alasan belum bisa. Minimal
   if (pembeli.ambil === "antar" && (!antarBuka || !bisaAntar())) pembeli.ambil = ambilLewat() ? "toko" : "ambil";
   if (pembeli.ambil !== "antar") return null;
   if (subtotal < ANTAR.minimal) return `Untuk diantar, belanja minimal ${rp(ANTAR.minimal)}. Kurang ${rp(ANTAR.minimal - subtotal)} lagi.`;
-  if (pembeli.lok && pembeli.lok.km != null && pembeli.lok.km > ANTAR.maksKm) return `Rumahmu ± ${kmTampil(pembeli.lok.km)} km, terlalu jauh untuk diantar (maks. ${ANTAR.maksKm} km). Pilih ambil sendiri ya.`;
+  if (pembeli.lok && pembeli.lok.km != null && pembeli.lok.km > ANTAR.maksKm) return `Rumahmu ${kmTampil(pembeli.lok.km) === kmTampil(ANTAR.maksKm) ? "sedikit lebih dari" : "±"} ${kmTampil(pembeli.lok.km)} km, terlalu jauh untuk diantar (maks. ${ANTAR.maksKm} km). Pilih ambil sendiri ya.`;
   if (!pembeli.lok) return 'Tekan "Kirim lokasi saya" dulu, supaya jarak rumahmu bisa dicek.';   // lokasi wajib untuk antar (keputusan Topan, 24 Des 2026)
   if (!pembeli.alamat.trim()) return "Tulis alamat rumahmu dulu.";
   return null;
@@ -1048,16 +1065,19 @@ async function kirimKeKasir(jendela){
     if (!r.ok || !d) throw new Error((d && d.error) || "");
     terakhir = d;
     pesanan.length = 0; pemberitahuan = ""; langkah = 2; pembeli.catatan = ""; pembeli.jamAmbil = "";
-    if (MODE_KASIR){ pembeli.nama = ""; pembeli.meja = ""; uangDiterima = 0; diskonKasir = 0; sumberKasir = "warung"; }
+    const tadiOjol = kasirOjol();
+    if (MODE_KASIR){ pembeli.nama = ""; pembeli.meja = ""; uangDiterima = 0; diskonKasir = 0; sumberKasir = "warung"; tandaiSumber(); }
     segarkan();
     if (MODE_KASIR){
       tutup();
       if (DITANAM) pesanKePapan("dicatat", {nomor: terakhir.nomor});   // papan tahu ini pesanan kasir sendiri: tidak perlu bunyi/notif
       const t = terakhir, kembali = t.uang ? Math.max(0, t.uang - t.total) : null;
       kabar(`Pesanan #${t.nomor} tersimpan · Total ${rp(t.total)}${t.diskon ? ` (potongan ${rp(t.diskon)})` : ""}${kembali != null ? ` · Kembalian ${rp(kembali)}` : ""}`, 6000);
+      if (tadiOjol){ if (DITANAM) setTimeout(() => pesanKePapan("tersimpan", {nomor: t.nomor}), 400); return; }   // ojol: tidak ada struk/kembalian
       setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); if (DITANAM) pesanKePapan("tersimpan", {nomor: t.nomor}); }, 400);
       return;
     }
+    clearTimeout(kabar.t); $("kabar").classList.remove("muncul");   // pesan gagal sebelumnya jangan ikut tampil
     gambarTerkirim(); keAtasLembar(); mulaiPantau();
     if (terakhir.toko) return;   // pembeli di warung: cukup masuk ke kasir, struk dicetak kasir
     // langsung buka chat WA admin berisi struk
@@ -1131,7 +1151,8 @@ let kolomKurang = "";   // kotak isian yang masih kurang (untuk ditandai merah)
 function cekData(h){  // null = siap kirim, teks = yang masih kurang. Urut sesuai urutan di layar.
   kolomKurang = "";
   if (MODE_KASIR){
-    if (kasirOjol() || caraBayar !== "tunai") return null;
+    if (kasirOjol()){ if (!pembeli.nama.trim()){ kolomKurang = "isi-nama"; return `Ketik nomor pesanan dari ${OJOL[sumberKasir]} dulu.`; } return null; }
+    if (caraBayar !== "tunai") return null;
     if (!uangDiterima){ kolomKurang = "isi-uang"; return "Isi uang dari pembeli dulu."; }
     if (uangDiterima < h.total){ kolomKurang = "isi-uang"; return `Uang kurang ${rp(h.total - uangDiterima)}.`; }
     return null;
@@ -1231,14 +1252,16 @@ const daftarIsi = () => pesanan.map(p => { const m = menuDari(p.no), ket = keter
         </div>
       </div>`; }).join("");
 function bagianKasir(){
-  const ojol = kasirOjol(), pilih = (k, teks) => `<button class="${sumberKasir===k?"aktif":""}" data-sumber="${k}" aria-pressed="${sumberKasir===k}">${teks}</button>`;
+  const ojol = kasirOjol();
   return `
-    <div class="opsi-grup"><h4>Pesanan dari mana?</h4>
-      <div class="pilih-sumber">${pilih("warung", `${ikonSiluet("toko")} Pembeli di warung`)}${pilih("gofood", "GoFood")}${pilih("grabfood", "GrabFood")}${pilih("shopeefood", "ShopeeFood")}</div>
-    </div>
-    <div class="opsi-grup"><h4>${ojol ? "Nama / kode pesanan dari aplikasi" : "Nama"} <small>(boleh kosong)</small></h4>
-      <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="${ojol ? "mis. GF-123 · Budi" : "mis. Pak Budi"}" maxlength="40">
-    </div>
+    ${ojol ? `<p class="tanda-ojol o-${sumberKasir}">${ikonSiluet("motor", 1)} Pesanan ${OJOL[sumberKasir]}</p>
+    <div class="opsi-grup"><h4>Nomor pesanan dari ${OJOL[sumberKasir]}</h4>
+      <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="mis. F-123" maxlength="40" autocomplete="off" autocapitalize="characters">
+      <p class="info-antar">Lihat di aplikasi ${OJOL[sumberKasir]} atau di HP driver.</p>
+    </div>${(b => b.length ? `<p class="pemberitahuan">${ikonSiluet("peringatan")} Harga ${OJOL[sumberKasir]} belum diisi pemilik untuk: ${esc(b.join(", "))}. Dipakai harga warung.</p>` : "")([...new Set(pesanan.filter(x => ojolBelumDiisi(x.no)).map(x => menuDari(x.no).nama))])}` : `
+    <div class="opsi-grup"><h4>Nama <small>(boleh kosong)</small></h4>
+      <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="mis. Pak Budi" maxlength="40">
+    </div>`}
     ${ojol ? "" : `
     <div class="opsi-grup"><h4>Makan di mana?</h4>
       <div class="pilih-dua">
@@ -1262,8 +1285,8 @@ function gambarCek(h){
   $("lembar").innerHTML = `
     <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
     ${langkahHTML(2)}
-    <h2>${MODE_KASIR ? "Catat pesanan" : "Cek pesananmu"}</h2>
-    <p class="sub">${MODE_KASIR ? "Pesanan langsung di warung atau dari aplikasi ojol." : "Sudah benar? Tekan + atau − untuk ubah jumlah."}</p>
+    <h2>${MODE_KASIR ? (kasirOjol() ? `Pesanan ${OJOL[sumberKasir]}` : "Catat pesanan") : "Cek pesananmu"}</h2>
+    <p class="sub">${MODE_KASIR ? (kasirOjol() ? "Cek menunya, ketik nomor pesanan, lalu simpan." : "Pesanan pembeli langsung di warung.") : "Sudah benar? Tekan + atau − untuk ubah jumlah."}</p>
     ${pemberitahuan ? `<p class="pemberitahuan">${ikonSiluet("peringatan")} ${esc(pemberitahuan)}</p>` : ""}
     ${!MODE_KASIR && tokoTutup() ? `<p class="pemberitahuan">${ikonSiluet("larang")} ${esc(teksTutup())}. Pesanan belum bisa dikirim.</p>` : ""}
     <div style="margin-top:8px">${daftarIsi()}</div>
@@ -1356,7 +1379,6 @@ $("tirai").addEventListener("click", e => {
   if (b.dataset.kTambah){ ubahBaris(b.dataset.kTambah, 1); pemberitahuan = ""; segarkan(); return gambarKeranjang(); }
   if (b.dataset.kKurang){ ubahBaris(b.dataset.kKurang, -1); pemberitahuan = ""; segarkan(); return gambarKeranjang(); }
   if (b.dataset.bayar){ caraBayar = b.dataset.bayar; return gambarKeranjang(); }
-  if (b.dataset.sumber){ sumberKasir = b.dataset.sumber; return gambarKeranjang(); }
   if (a === "lanjut"){   // langkah 2 -> 3: kalau ada yang kurang, tunjukkan & tandai kotaknya
     const alasan = cekData(hitung());
     if (alasan){
@@ -1456,18 +1478,36 @@ const SIAP_MUAT_ULANG = () => !$("tirai").classList.contains("buka") && !pesanan
   }, 30000);
 })();
 
-fetch("api/ping", {cache:"no-store"}).then(r => r.json()).then(d => {
-  adaServer = !!d.ok;
-  cekSetelan();
-  if ($("tirai").classList.contains("buka") && pesanan.length && !$("lembar").querySelector(".terkirim")) gambarKeranjang();
-}).catch(() => {});
+(function sambungKasir(ke = 0){   // gagal sambung (sinyal jelek)? coba lagi terus, jangan jalan tanpa kasir sampai halaman dimuat ulang
+  fetch("api/ping", {cache:"no-store"}).then(r => r.json()).then(d => {
+    adaServer = !!d.ok;
+    if (!adaServer) throw 0;
+    cekSetelan();
+    if ($("tirai").classList.contains("buka") && pesanan.length && !$("lembar").querySelector(".terkirim")) gambarKeranjang();
+  }).catch(() => setTimeout(() => sambungKasir(ke + 1), ke < 5 ? 3000 : 15000));
+})();
 /* menu habis / tutup / promo dicek ulang tiap 30 detik dan saat HP dibuka lagi */
 setInterval(cekSetelan, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cekSetelan(); });
+/* Kasir: tanda di atas halaman menu kalau sedang mencatat pesanan ojol */
+function tandaiSumber(){
+  if (!MODE_KASIR) return;
+  const o = kasirOjol();
+  $("teks-status").textContent = o ? "Pesanan " + OJOL[sumberKasir] : "Mode kasir";
+  document.body.classList.remove("o-gofood", "o-grabfood", "o-shopeefood");
+  if (o) document.body.classList.add("o-" + sumberKasir);
+  terapkanHarga();   // harga ikut sumber: ojol = harga ojol, warung = harga warung
+}
+/* Dipanggil papan kasir saat membuka pilih menu: "warung" atau salah satu ojol. Ganti sumber = mulai dari keranjang kosong. */
+window.aturSumberKasir = s => {
+  s = s in OJOL ? s : "warung";
+  if (s !== sumberKasir){ pesanan.length = 0; pembeli.nama = ""; pembeli.meja = ""; uangDiterima = 0; diskonKasir = 0; if ($("tirai").classList.contains("buka")) tutup(); }
+  sumberKasir = s; tandaiSumber(); segarkan();
+};
 if (MODE_KASIR){
   document.body.classList.add("mode-kasir");
   document.title = "Kasir · " + WARUNG.nama;
-  $("teks-status").textContent = "Mode kasir";
+  tandaiSumber();
   $("bantuan").hidden = true;
   document.querySelector("header").insertAdjacentHTML("beforeend", `<a class="ke-papan" href="kasir.html">← Papan kasir</a>`);
   if (DITANAM) document.querySelector(".ke-papan").addEventListener("click", e => { e.preventDefault(); pesanKePapan("tutup"); });

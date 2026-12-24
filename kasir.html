@@ -64,6 +64,11 @@
   .kosong{padding:22px;border:2px dashed var(--garis);border-radius:14px;color:var(--abu);text-align:center;font-size:var(--f-isi)}
   /* ===== Kartu pesanan ===== */
   .kartu{background:#fff;border:2px solid var(--garis);border-radius:18px;padding:14px;margin-bottom:14px}
+  .baru-baris{display:flex;gap:8px}
+  .baru-pesan.ojol{border:0;background:#fff;color:var(--tinta);gap:6px;--lubang-ikon:#fff}
+  .pilih-ojol{display:grid;gap:12px;margin-top:14px}
+  .pilih-ojol button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:84px;border:0;border-radius:18px;color:#fff;font-weight:800;font-size:26px}
+  .pilih-ojol .o-gofood{background:var(--gofood);--lubang-ikon:var(--gofood)} .pilih-ojol .o-grabfood{background:#00873C;--lubang-ikon:#00873C} .pilih-ojol .o-shopeefood{background:#D8431F;--lubang-ikon:#D8431F}
   .kartu.ojol{border-left-width:10px}
   .kartu.o-gofood{border-left-color:var(--gofood)}
   .kartu.o-grabfood{border-left-color:var(--grabfood)}
@@ -242,7 +247,8 @@
     .kolom{display:none}
     .kolom.aktif{display:block}
     .kolom h2{display:none}
-    .baru-pesan{order:5;width:100%}
+    .baru-baris{order:5;width:100%}
+    .baru-baris .baru-pesan{flex:1 1 0;min-width:0;padding:6px 8px;font-size:16px;white-space:normal;text-align:center;line-height:1.15}
   }
   @media (max-width:600px){
     .ringkasan{grid-template-columns:1fr 1fr;gap:6px}
@@ -326,7 +332,10 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
   <button class="kepala-tombol nama-kasir" id="nama-kasir" title="Ganti kasir"><small>Kasir</small><span id="teks-kasir">…</span></button>
   <button class="kepala-tombol" id="suara" aria-label="Bunyi"></button>
   <button class="kepala-tombol bantuan-tombol" id="tombol-bantuan" aria-label="Bantuan"><i data-ikon="tanya" data-skala="1.1"></i></button>
-  <a class="baru-pesan" id="buka-menu" href="index.html?mode=kasir">+ Catat pesanan langsung</a>
+  <div class="baru-baris">
+    <a class="baru-pesan" id="buka-menu" href="index.html?mode=kasir">+ Catat pesanan langsung</a>
+    <button class="baru-pesan ojol" id="buka-ojol"><i data-ikon="motor" data-skala="1"></i> + Pesanan Ojol</button>
+  </div>
 </header>
 
 <div class="putus" id="putus">Tidak tersambung. Cek internet/kuota HP atau tablet, lalu tunggu sebentar.</div>
@@ -373,7 +382,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798045331;
+window.VERSI_WEB = 1798072345;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -384,9 +393,9 @@ window.VERSI_WEB = 1798045331;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798045331"></script>
-<script src="menu.js?v=1798045331"></script>
-<script src="struk.js?v=1798045331"></script>
+<script src="cloud.js?v=1798072345"></script>
+<script src="menu.js?v=1798072345"></script>
+<script src="struk.js?v=1798072345"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -765,7 +774,7 @@ function bukaBantuan(){
     <p class="sub">Ikuti urutan ini setiap hari.</p>
     <ol class="langkah-bantu">
       <li><div class="ikon">${ik("uang", 1)}</div><div><b>Buka kas</b><span>Pagi, hitung uang di laci. Tekan <b>Uang laci</b> di bawah → <b>Buka kas</b>.</span></div></li>
-      <li><div class="ikon">${ik("lonceng", 1)}</div><div><b>Terima pesanan</b><span>Pesanan baru bunyi "ting" dan muncul di <b>Baru</b>. Pembeli di warung: tekan <b>+ Catat pesanan langsung</b>.</span></div></li>
+      <li><div class="ikon">${ik("lonceng", 1)}</div><div><b>Terima pesanan</b><span>Pesanan baru bunyi "ting" dan muncul di <b>Baru</b>. Pembeli di warung: tekan <b>+ Catat pesanan langsung</b>. GoFood/Grab/Shopee: tekan <b>+ Pesanan Ojol</b>.</span></div></li>
       <li><div class="ikon">${ik("uang", 1)}</div><div><b>Tandai bayar</b><span>Tunai: tekan <b>Terima tunai</b>. QRIS: cek uang masuk di HP, lalu tekan <b>QRIS masuk</b>. GoFood/Grab/Shopee sudah lunas.</span></div></li>
       <li><div class="ikon">${ik("masak", 1)}</div><div><b>Buat</b><span>Tekan tombol merah <b>Mulai buat</b>. Kalau sudah jadi, tekan <b>Sudah siap</b>.</span></div></li>
       <li><div class="ikon">${ik("jempol", 1)}</div><div><b>Selesai</b><span>Waktu pesanan sudah diambil/diantar, tekan <b>Sudah diambil</b>.</span></div></li>
@@ -795,7 +804,7 @@ function kartu(p){
     : `<span class="label ${p.lunas ? "l-lunas" : "l-belum"}">${p.bayar === "qris" ? "QRIS" : "Tunai"} · ${p.lunas ? `${ik("centang")} Lunas` : "Belum bayar"}</span>`;
   return `
   <article data-kunci="${p.id}:${p.status}" class="kartu ${p._baru ? "baru-masuk" : ""} ${ojol ? "ojol o-" + p.sumber : ""}">
-    <div class="atas"><span class="nomor">#${p.nomor}</span><span class="nama">${esc(p.nama) || "Tanpa nama"}</span><span class="jam">${jamDari(p.waktu)}</span></div>
+    <div class="atas"><span class="nomor">#${p.nomor}</span><span class="nama">${ojol ? esc(ojol) + " " : ""}${esc(p.nama) || (ojol ? "" : "Tanpa nama")}</span><span class="jam">${jamDari(p.waktu)}</span></div>
     <div class="no-struk">No. struk ${noStruk(p)}</div>
     <div class="label-baris">${labelSumber}${labelJenis(p)}${labelBayar}</div>
     ${p.kasir ? `<div class="oleh">${ik("orang")} Dicatat: ${esc(p.kasir)}</div>` : ""}
@@ -909,6 +918,9 @@ document.addEventListener("click", async e => {
     return;
   }
   if (b.dataset.tutupSheet !== undefined) return tutupSheet();
+  if (b.id === "buka-ojol") return bukaSheet(`<h2>${ik("motor")} Pesanan ojol</h2><p class="sub">Pesanan dari aplikasi mana?</p>
+    <div class="pilih-ojol">${Object.entries(OJOL_STRUK).map(([k, n]) => `<button class="o-${k}" data-ojol="${k}">${ik("motor", 1.3)} ${n}</button>`).join("")}</div>`, "ojol");
+  if (b.dataset.ojol){ tutupSheet(); return window.bukaMenuKasir(b.dataset.ojol); }
   if (b.dataset.notif){ b.remove(); return; }
   if (b.id === "suara"){ suara = !suara; localStorage.setItem("cakmul_suara", suara ? "1" : "0"); gambarSuara(); if (suara) ting(); kabar(suara ? "Bunyi nyala" : "Bunyi mati", false, suara ? "lonceng" : "lonceng-mati"); return; }
   if (b.id === "tombol-bantuan") return bukaBantuan();
@@ -1065,8 +1077,12 @@ setInterval(() => { if (!$("kunci").classList.contains("tampil")) muat(); }, 300
   const kotak = document.getElementById("pilih-menu"), bingkai = document.getElementById("bingkai-menu");
   const alamat = "index.html?mode=kasir&tanam=1" + (window.VERSI_WEB ? "&v=" + window.VERSI_WEB : "");
   const siapkan = () => { if (!bingkai.getAttribute("src")) bingkai.src = alamat; };
-  function bukaMenu(){
-    siapkan(); kotak.classList.add("tampil"); document.documentElement.classList.add("pilih-menu-buka");
+  function bukaMenu(sumber){
+    sumber = typeof sumber === "string" ? sumber : "warung";
+    if (!bingkai.getAttribute("src")) bingkai.src = alamat + (sumber !== "warung" ? "&ojol=" + sumber : "");
+    else { const atur = () => { try { bingkai.contentWindow.aturSumberKasir(sumber); } catch(e){} };
+           if (bingkai.contentWindow.aturSumberKasir) atur(); else bingkai.addEventListener("load", atur, {once: true}); }
+    kotak.classList.add("tampil"); document.documentElement.classList.add("pilih-menu-buka");
     try { bingkai.contentWindow.cekSetelan && bingkai.contentWindow.cekSetelan(); } catch(e){}   // menu habis / tutup ikut yang terbaru
     try { history.pushState({pilihMenu: true}, ""); } catch(e){}                                  // tombol "kembali" di HP/tablet = tutup, bukan keluar
     bingkai.focus();
@@ -1076,7 +1092,8 @@ setInterval(() => { if (!$("kunci").classList.contains("tampil")) muat(); }, 300
     kotak.classList.remove("tampil"); document.documentElement.classList.remove("pilih-menu-buka");
     if (!dariRiwayat && history.state && history.state.pilihMenu) history.back();
   }
-  document.getElementById("buka-menu").addEventListener("click", e => { e.preventDefault(); bukaMenu(); });
+  document.getElementById("buka-menu").addEventListener("click", e => { e.preventDefault(); bukaMenu("warung"); });
+  window.bukaMenuKasir = bukaMenu;
   addEventListener("popstate", () => tutupMenu(true));
   addEventListener("message", e => {
     if (e.origin !== location.origin || !e.data || !e.data.cakmul) return;

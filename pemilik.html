@@ -215,6 +215,24 @@
   .pilih-dua input{width:22px;height:22px;margin:0;accent-color:var(--tinta)}
   .tumpuk > label{margin-bottom:12px}
   .contoh-promo{background:var(--kuning);color:var(--tinta);border-radius:12px;padding:12px 14px;font-weight:800;font-size:17px;margin:4px 0 12px}
+  .h-kel{font-weight:800;font-size:15px;margin:14px 0 2px;color:var(--tinta)}
+  .h-baris{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(25,83,43,.12)}
+  .h-baris span{flex:1;min-width:0;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+  .h-baris i{font-style:normal;font-size:14px;opacity:.75}
+  .h-baris input{flex:none;width:112px;min-height:46px;margin:0;text-align:right;font-size:17px;font-weight:700}
+  .h-baris.ubah input{background:var(--kuning);border-color:var(--tinta)}
+  .h-baris span small{display:block;font-size:13px;opacity:.8}
+  .h-baris.belum span small b{color:var(--merah);font-weight:700}
+  .h-baris.belum input{border-style:dashed}
+  .ojol-tab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+  .ojol-tab button{min-height:52px;padding:4px 2px;border:2px solid rgba(25,83,43,.25);border-radius:12px;background:#fff;color:var(--tinta);font-weight:800;font-size:15px;line-height:1.15}
+  .ojol-tab button small{display:block;font-weight:600;font-size:12px;opacity:.8}
+  .ojol-tab button.aktif{background:var(--tinta);border-color:var(--tinta);color:#fff}
+  .ojol-info{margin:0 0 4px;padding:10px 12px;border-radius:10px;background:var(--krem);font-size:15px;font-weight:700}
+  .ojol-info.lengkap{background:#e3f1d8}
+  .harga-riwayat{margin-top:12px}
+  .harga-riwayat summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+  .harga-riwayat .baris small{display:block}
   .contoh-promo small{display:block;font-weight:600;font-size:14px;margin-top:2px}
   .menu-untung{padding:12px 0;border-bottom:1px solid var(--garis)}
   .menu-untung:last-child{border-bottom:0}
@@ -510,6 +528,31 @@
       <p class="sub" style="margin:10px 0 0">Jarak maksimal dan minimal belanja belum bisa diubah dari sini (minta tolong pembuat web). Kasir juga bisa buka/tutup antar dari papan kasir.</p>
     </div>
 
+    <div class="kartu" id="kartu-harga" style="display:none">
+      <h3><i data-ikon="uang"></i> Harga menu</h3>
+      <p class="sub">Ganti angkanya, lalu tekan Simpan harga. Harga baru langsung tampil di halaman pembeli dan kasir.</p>
+      <p class="sub" id="harga-info"></p>
+      <form id="form-harga">
+        <div id="daftar-harga"></div>
+        <div class="status" id="harga-ubahan" hidden></div>
+        <button class="tombol hijau" style="width:100%;margin-top:10px">Simpan harga</button>
+      </form>
+      <details class="harga-riwayat"><summary>Catatan perubahan harga</summary><div id="harga-riwayat"></div></details>
+    </div>
+
+    <div class="kartu" id="kartu-harga-ojol" style="display:none">
+      <h3><i data-ikon="motor"></i> Harga ojol</h3>
+      <p class="sub">Harga khusus pesanan GoFood, GrabFood, dan ShopeeFood yang dicatat kasir. Yang dikosongkan ikut harga warung. Pembeli dari web tetap kena harga warung.</p>
+      <div class="ojol-tab" id="ojol-tab" role="tablist" aria-label="Pilih aplikasi ojol"></div>
+      <p class="ojol-info" id="ojol-info"></p>
+      <form id="form-harga-ojol">
+        <div id="daftar-harga-ojol"></div>
+        <div class="status" id="ojol-ubahan" hidden></div>
+        <button type="button" class="tombol tipis" id="ojol-salin" style="width:100%;margin-top:10px" hidden></button>
+        <button class="tombol hijau" style="width:100%;margin-top:10px">Simpan harga ojol</button>
+      </form>
+    </div>
+
     <div class="kartu">
       <h3><i data-ikon="label"></i> Promo otomatis</h3>
       <p class="sub">Potongan harga otomatis untuk pembeli web dan di warung. Pesanan ojol tidak ikut.</p>
@@ -583,7 +626,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798045331;
+window.VERSI_WEB = 1798072345;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -594,9 +637,9 @@ window.VERSI_WEB = 1798045331;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798045331"></script>
-<script src="menu.js?v=1798045331"></script>
-<script src="struk.js?v=1798045331"></script>
+<script src="cloud.js?v=1798072345"></script>
+<script src="menu.js?v=1798072345"></script>
+<script src="struk.js?v=1798072345"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1286,6 +1329,19 @@ async function gambarSetelan(){
   $("pilih-habis").innerHTML = `<option value="">— pilih menu —</option>` + MENU.filter(m => !habis.includes(m.no)).map(m => `<option value="${m.no}">${esc(m.nama)}</option>`).join("");
   if (pilih && !habis.includes(pilih)) $("pilih-habis").value = pilih;
 
+  // harga menu
+  $("kartu-harga").style.display = se.harga ? "" : "none";   // server yang belum punya daftar harga: kartu disembunyikan, jangan sampai "tersimpan" palsu
+  HARGA = se.harga || {};
+  if (!kotor.has("harga")) gambarHarga();
+  $("harga-info").textContent = se.harga_diubah ? `Terakhir diubah ${waktuHarga(se.harga_diubah.waktu)} oleh ${se.harga_diubah.oleh || "Pemilik"}.` : "Harga belum pernah diubah dari daftar awal.";
+  $("kartu-harga-ojol").style.display = se.harga_ojol ? "" : "none";   // sama: sembunyi kalau server belum punya harga ojol
+  HARGA_OJOL = se.harga_ojol || {};
+  if (!kotor.has("harga-ojol")) gambarHargaOjol();
+  api("harga/riwayat", undefined, true).then(r => {
+    $("harga-riwayat").innerHTML = (r || []).length ? r.slice(0, 30).map(x => `<div class="baris"><div><b>${esc(x.apa)}</b><small>${x.lama == null ? "Belum diisi" : rp(x.lama)} menjadi ${x.baru == null ? "ikut harga warung lagi" : rp(x.baru)}</small><small>${esc(waktuHarga(x.waktu))} · ${esc(x.oleh || "Pemilik")}</small></div></div>`).join("")
+      : `<p class="sub">Belum ada perubahan harga.</p>`;
+  }).catch(() => {});
+
   // promo
   if (!kotor.has("promo")){
     const pr = se.promo || {};
@@ -1337,6 +1393,98 @@ $("form-habis").addEventListener("submit", async e => {
   e.preventDefault();
   const k = $("pilih-habis").value; if (!k) return kabar("Pilih menunya dulu", "gagal");
   try { await api("setelan", {habis: [...(SET.habis || []), k]}); kabar("Ditandai habis: " + MENU.find(m => m.no === k).nama, "ok"); $("pilih-habis").value = ""; gambarSetelan(); } catch(e){}
+});
+
+/* harga menu: daftar harga disimpan di server; pembeli & kasir selalu ikut harga ini */
+let HARGA = {};
+const waktuHarga = w => { const [t, j = ""] = String(w || "").split(" "); return t ? `${tglIndo(t)} ${t.slice(0, 4)}, ${j.slice(0, 5).replace(":", ".")}` : ""; };
+const hargaKini = (k, awal) => Number.isInteger(HARGA[k]) ? HARGA[k] : awal;
+function gambarHarga(){
+  const baris = (k, nama, awal) => `<label class="h-baris"><span>${esc(nama)}</span><i>Rp</i><input type="number" inputmode="numeric" min="0" step="500" data-harga="${esc(k)}" data-nama="${esc(nama)}" data-lama="${hargaKini(k, awal)}" value="${hargaKini(k, awal)}" aria-label="Harga ${esc(nama)}"></label>`;
+  $("daftar-harga").innerHTML = KATEGORI.map(kt => `<div class="h-kel">${esc(kt.nama)}</div>` + MENU.filter(m => m.no.startsWith(kt.kode)).map(m => baris(m.no, m.nama, m.harga)).join("")).join("")
+    + `<div class="h-kel">Tambahan</div>` + OPSI.extra.map(e => baris(e.nama, e.nama, e.harga)).join("");
+  tandaiHarga();
+}
+const hargaBerubah = () => [...document.querySelectorAll("[data-harga]")].filter(i => i.value.trim() !== "" && +i.value !== +i.dataset.lama);
+function tandaiHarga(){
+  document.querySelectorAll("[data-harga]").forEach(i => i.closest(".h-baris").classList.toggle("ubah", i.value.trim() === "" || +i.value !== +i.dataset.lama));
+  const u = hargaBerubah(), k = $("harga-ubahan");
+  k.hidden = !u.length;
+  k.innerHTML = u.length ? `<b>${u.length} harga akan diubah:</b><br>` + u.map(i => `${esc(i.dataset.nama)}: ${rp(+i.dataset.lama)} menjadi ${rp(+i.value)}`).join("<br>") : "";
+}
+$("form-harga").addEventListener("input", () => { kotor.add("harga"); tandaiHarga(); });
+$("form-harga").addEventListener("submit", async e => {
+  e.preventDefault();
+  const semua = [...document.querySelectorAll("[data-harga]")];
+  const salah = semua.find(i => i.value.trim() === "" || !Number.isInteger(+i.value) || +i.value < 0);
+  if (salah){ salah.focus(); return kabar(`Harga ${salah.dataset.nama} belum benar. Isi angka saja, tanpa titik.`, "gagal"); }
+  const u = hargaBerubah();
+  if (!u.length){ kotor.delete("harga"); return kabar("Tidak ada harga yang diubah", "gagal"); }
+  const murah = u.find(i => +i.value < 1000 || +i.value < +i.dataset.lama / 2);
+  if (murah && !confirm(`${murah.dataset.nama} jadi ${rp(+murah.value)}?\n\nItu jauh lebih murah dari sebelumnya (${rp(+murah.dataset.lama)}).`)) return;
+  try {
+    await api("setelan", {harga: Object.fromEntries(u.map(i => [i.dataset.harga, +i.value]))});
+    kotor.delete("harga"); kabar(`${u.length} harga disimpan. Pembeli dan kasir langsung melihat harga baru.`, "ok"); gambarSetelan();
+  } catch(e){}
+});
+
+/* harga ojol: per aplikasi, per menu. Kosong = ikut harga warung. Ketikan yang belum disimpan dipegang di drafOjol supaya pindah aplikasi tidak hilang. */
+let HARGA_OJOL = {}, ojolTab = "gofood";
+const drafOjol = {gofood: {}, grabfood: {}, shopeefood: {}};
+const daftarH = () => [...MENU.map(m => [m.no, m.nama, hargaKini(m.no, m.harga), m.no[0]]), ...OPSI.extra.map(e => [e.nama, e.nama, hargaKini(e.nama, e.harga), "+"])];
+const simpananOjol = (a, k) => Number.isInteger((HARGA_OJOL[a] || {})[k]) ? HARGA_OJOL[a][k] : null;
+const nilaiOjol = (a, k) => k in drafOjol[a] ? drafOjol[a][k] : (simpananOjol(a, k) == null ? "" : String(simpananOjol(a, k)));
+const kosongOjol = a => daftarH().filter(([k]) => nilaiOjol(a, k) === "").length;
+const ubahanOjol = () => Object.keys(OJOL).flatMap(a => Object.entries(drafOjol[a]).map(([k, v]) => ({a, k, v, nama: (daftarH().find(x => x[0] === k) || [k, k])[1], lama: simpananOjol(a, k)})));
+function infoOjol(){
+  $("ojol-tab").innerHTML = Object.entries(OJOL).map(([a, n]) => { const ko = kosongOjol(a);
+    return `<button type="button" role="tab" aria-selected="${a === ojolTab}" class="${a === ojolTab ? "aktif" : ""}" data-ojol-tab="${a}">${n}<small>${ko ? ko + " belum diisi" : "lengkap"}</small></button>`; }).join("");
+  const ko = kosongOjol(ojolTab), semua = daftarH().length, i = $("ojol-info");
+  i.classList.toggle("lengkap", !ko);
+  i.textContent = ko === semua ? `Harga ${OJOL[ojolTab]} belum diisi. Semua pesanan ${OJOL[ojolTab]} masih pakai harga warung.`
+    : ko ? `${ko} dari ${semua} harga ${OJOL[ojolTab]} belum diisi. Yang kosong masih pakai harga warung.` : `Semua harga ${OJOL[ojolTab]} sudah diisi.`;
+  const u = ubahanOjol(), k = $("ojol-ubahan");
+  k.hidden = !u.length;
+  k.innerHTML = u.length ? `<b>${u.length} harga ojol belum disimpan:</b><br>` + u.map(x => `${OJOL[x.a]} · ${esc(x.nama)}: ${x.v === "" ? "dikosongkan (ikut harga warung)" : rp(+x.v)}`).join("<br>") : "";
+  const lain = Object.keys(OJOL).find(a => a !== ojolTab && kosongOjol(a) < semua), sal = $("ojol-salin");
+  sal.hidden = !(ko && lain); if (lain){ sal.dataset.dari = lain; sal.textContent = `Isi yang kosong sama dengan ${OJOL[lain]}`; }
+}
+function gambarHargaOjol(){
+  const baris = ([k, nama, warung]) => { const v = nilaiOjol(ojolTab, k);
+    return `<label class="h-baris ${v === "" ? "belum" : ""} ${k in drafOjol[ojolTab] ? "ubah" : ""}"><span>${esc(nama)}<small>Warung ${rp(warung)}<b>${v === "" ? " · harga ojol belum diisi" : ""}</b></small></span><i>Rp</i><input type="number" inputmode="numeric" min="0" step="500" data-ojol-harga="${esc(k)}" value="${v}" placeholder="${warung}" aria-label="Harga ${OJOL[ojolTab]} ${esc(nama)}"></label>`; };
+  const d = daftarH();
+  $("daftar-harga-ojol").innerHTML = KATEGORI.map(kt => `<div class="h-kel">${esc(kt.nama)}</div>` + d.filter(x => x[3] === kt.kode[0] && x[0].startsWith(kt.kode)).map(baris).join("")).join("")
+    + `<div class="h-kel">Tambahan</div>` + d.filter(x => x[3] === "+").map(baris).join("");
+  infoOjol();
+}
+$("ojol-tab").addEventListener("click", e => { const b = e.target.closest("[data-ojol-tab]"); if (!b) return; ojolTab = b.dataset.ojolTab; gambarHargaOjol(); });
+$("form-harga-ojol").addEventListener("input", e => {
+  const i = e.target.closest("[data-ojol-harga]"); if (!i) return;
+  const k = i.dataset.ojolHarga, v = i.value.trim(), lama = simpananOjol(ojolTab, k);
+  if (v === (lama == null ? "" : String(lama))) delete drafOjol[ojolTab][k]; else drafOjol[ojolTab][k] = v;
+  const br = i.closest(".h-baris"); br.classList.toggle("belum", v === ""); br.classList.toggle("ubah", k in drafOjol[ojolTab]);
+  br.querySelector("small b").textContent = v === "" ? " · harga ojol belum diisi" : "";
+  if (ubahanOjol().length) kotor.add("harga-ojol"); else kotor.delete("harga-ojol");
+  infoOjol();
+});
+$("ojol-salin").addEventListener("click", () => {
+  const dari = $("ojol-salin").dataset.dari; let n = 0;
+  daftarH().forEach(([k]) => { const v = nilaiOjol(dari, k); if (nilaiOjol(ojolTab, k) === "" && v !== ""){ drafOjol[ojolTab][k] = v; n++; } });
+  if (n) kotor.add("harga-ojol");
+  gambarHargaOjol(); kabar(n ? `${n} harga disalin dari ${OJOL[dari]}. Cek dulu, lalu tekan Simpan harga ojol.` : `Tidak ada harga ${OJOL[dari]} yang bisa disalin`, n ? "ok" : "gagal");
+});
+$("form-harga-ojol").addEventListener("submit", async e => {
+  e.preventDefault();
+  const u = ubahanOjol();
+  if (!u.length) return kabar("Tidak ada harga ojol yang diubah", "gagal");
+  const salah = u.find(x => x.v !== "" && (!Number.isInteger(+x.v) || +x.v < 0));
+  if (salah){ ojolTab = salah.a; gambarHargaOjol(); return kabar(`Harga ${OJOL[salah.a]} ${salah.nama} belum benar. Isi angka saja, tanpa titik.`, "gagal"); }
+  const kirim = {}; u.forEach(x => (kirim[x.a] ||= {})[x.k] = x.v === "" ? null : +x.v);
+  try {
+    await api("setelan", {harga_ojol: kirim});
+    Object.keys(drafOjol).forEach(a => drafOjol[a] = {}); kotor.delete("harga-ojol");
+    kabar(`${u.length} harga ojol disimpan. Pesanan ojol berikutnya langsung pakai harga ini.`, "ok"); gambarSetelan();
+  } catch(e){}
 });
 
 /* promo */
