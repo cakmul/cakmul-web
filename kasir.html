@@ -183,6 +183,31 @@
   .form-stok input{margin-bottom:8px}
   .form-stok .catat{font-size:17px;font-weight:600}
   /* menu habis */
+  /* Menu habis bergambar: dipilih lewat foto, bukan lewat tulisan */
+  .bahan-habis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+  .bahan-habis button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:118px;padding:8px 6px;border:4px solid #2f8f3e;border-radius:18px;background:#eaf6e4;color:var(--tinta);font-weight:800;font-size:19px;line-height:1.15}
+  .bahan-habis button svg.gbr{width:54px;height:54px;fill:var(--tinta)}
+  .bahan-habis button small{font-size:15px;font-weight:800;color:#1f6b2c}
+  .bahan-habis button.habis{border-color:var(--merah);background:#fdeceb;color:var(--merah)}
+  .bahan-habis button.habis svg.gbr{fill:#a9a9a9}
+  .bahan-habis button.habis small{color:var(--merah)}
+  .bahan-habis button.sebagian{border-style:dashed;border-color:var(--wortel,#F86015)}
+  .foto-habis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (min-width:700px){ .foto-habis{grid-template-columns:repeat(4,1fr)} .bahan-habis{grid-template-columns:repeat(4,1fr)} }
+  .foto-habis button{position:relative;display:block;padding:0;overflow:hidden;border:4px solid #2f8f3e;border-radius:16px;background:#fff;color:var(--tinta);text-align:center}
+  .foto-habis .gbr{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:var(--krem)}
+  .foto-habis svg.gbr{padding:22%;fill:var(--tinta);box-sizing:border-box}
+  .foto-habis .nm{display:block;padding:6px 4px 8px;font-weight:800;font-size:14px;line-height:1.2;min-height:44px}
+  .foto-habis .tanda{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2f8f3e;color:#fff;--lubang-ikon:#2f8f3e}
+  .foto-habis button.habis{border-color:var(--merah);background:#fdeceb;color:var(--merah)}
+  .foto-habis button.habis .gbr{filter:grayscale(1) brightness(.75)}
+  .foto-habis button.habis .tanda{display:none}
+  .foto-habis .silang, .bahan-habis .silang{display:none;position:absolute;left:0;right:0;top:0;pointer-events:none}
+  .foto-habis .silang{aspect-ratio:1/1}
+  .foto-habis button.habis .silang{display:block}
+  .foto-habis .silang svg{width:100%;height:100%}
+  .foto-habis .cap{display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-8deg);padding:3px 12px;border-radius:8px;background:var(--merah);color:#fff;font-weight:800;font-size:20px;letter-spacing:1px}
+  .foto-habis button.habis .cap{display:block}
   .daftar-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
   .daftar-menu button{min-height:64px;text-align:left;padding:8px 12px;border:2px solid var(--kiwi);border-radius:14px;background:#fff;color:var(--tinta);font-weight:800;font-size:16px;line-height:1.2}
   .daftar-menu button small{display:block;margin-top:3px;font-size:14px;color:#4f6b00}
@@ -382,7 +407,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798072345;
+window.VERSI_WEB = 1798074979;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -393,9 +418,9 @@ window.VERSI_WEB = 1798072345;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798072345"></script>
-<script src="menu.js?v=1798072345"></script>
-<script src="struk.js?v=1798072345"></script>
+<script src="cloud.js?v=1798074979"></script>
+<script src="menu.js?v=1798074979"></script>
+<script src="struk.js?v=1798074979"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -589,15 +614,41 @@ function gambarSetelan(){
   if (sheetAktif === "warung") gambarWarung();
 }
 
+const IKON_MENU = {
+  bebek:  '<path d="M23 20a9 9 0 1 1 13 8c6 2 12 2 17-2 2 10-5 24-21 24-11 0-18-6-18-14 0-7 6-10 11-10a9 9 0 0 1-2-6z"/><path d="M11 19l11-3-2 7z"/>',
+  ayam:   '<ellipse cx="40" cy="24" rx="13" ry="17" transform="rotate(45 40 24)"/><rect x="18" y="33" width="7" height="20" rx="3" transform="rotate(45 21.5 43)"/><circle cx="12" cy="49" r="5"/><circle cx="16" cy="55" r="5"/>',
+  tempe:  '<rect x="7" y="26" width="23" height="22" rx="3"/><rect x="34" y="18" width="23" height="30" rx="3"/>',
+  sate:   '<rect x="4" y="30.5" width="56" height="3" rx="1.5"/><circle cx="18" cy="32" r="7.5"/><circle cx="32" cy="32" r="7.5"/><circle cx="46" cy="32" r="7.5"/>',
+  gelas:  '<path d="M17 14h30l-4 42a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3z"/><rect x="35" y="2" width="3.5" height="18" rx="1.5" transform="rotate(18 37 11)"/>',
+  botol:  '<path d="M27 3h10v7c5 3 7 7 7 12v35a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V22c0-5 2-9 7-12z"/>',
+  mangkok:'<path d="M14 29c0-9 8-15 18-15s18 6 18 15z"/><path d="M7 32h50c0 13-11 22-25 22S7 45 7 32z"/>',
+  semua:  '<rect x="8" y="8" width="21" height="21" rx="5"/><rect x="35" y="8" width="21" height="21" rx="5"/><rect x="8" y="35" width="21" height="21" rx="5"/><rect x="35" y="35" width="21" height="21" rx="5"/>'
+};
+const gbrMenu = m => m.foto ? `<img class="gbr" src="${m.foto.replace(/\.jpg$/, ".webp")}" alt="" loading="lazy" width="280" height="280">` : `<svg class="gbr" viewBox="0 0 64 64" aria-hidden="true">${IKON_MENU[ikonMenu(m)]}</svg>`;
+const ikonMenu = m => { const n = m.nama.toLowerCase();
+  return n.includes("ati ampela") ? "sate" : n.includes("tempe") || n.includes("tahu") ? "tempe" : n === "nasi putih" ? "mangkok" : n.includes("bebek") ? "bebek" : n.includes("ayam") ? "ayam" : n.includes("mineral") || n.includes("pucuk") ? "botol" : "gelas"; };
+/* Bahan utama: satu pencet menandai semua menu yang memakai bahan itu */
+const BAHAN_HABIS = [
+  {k: "bebek", nama: "Bebek", ikon: "bebek", isi: m => /bebek/i.test(m.nama)},
+  {k: "ayam",  nama: "Ayam",  ikon: "ayam",  isi: m => /ayam/i.test(m.nama)},
+  {k: "nasi",  nama: "Nasi",  ikon: "mangkok", isi: m => m.no.startsWith("P") || m.nama === "Nasi Putih"},
+  {k: "minum", nama: "Minuman", ikon: "gelas", isi: m => m.no.startsWith("M")}
+];
+const isiBahan = b => MENU.filter(b.isi).map(m => m.no);
+const SILANG_BESAR = `<span class="silang"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 14L86 86M86 14L14 86" stroke="#D42518" stroke-width="9" stroke-linecap="round" fill="none"/></svg></span>`;
 function gambarHabis(){
   const habis = new Set(SET.habis || []);
   bukaSheet(`<h2>${ik("larang")} Menu habis</h2>
-    <p class="sub">Tekan menu yang <b>habis</b> (jadi merah). Tekan lagi kalau sudah <b>ada</b>. Langsung tersimpan, pembeli online tidak bisa pesan menu yang habis.</p>
-    ${habis.size ? `<button class="tombol-penuh putih" data-habis-semua>${ik("centang")} Semua menu ada lagi</button>` : ""}
+    <p class="sub">Pencet <b>gambar</b> yang habis. Pencet lagi kalau sudah ada.</p>
+    ${habis.size ? `<button class="tombol-penuh hijau" data-habis-semua>${ik("centang")} Semua ada lagi</button>` : ""}
+    <h3>Bahan habis</h3>
+    <div class="bahan-habis">${BAHAN_HABIS.map(b => { const isi = isiBahan(b), n = isi.filter(k => habis.has(k)).length, semua = n === isi.length;
+      return `<button data-bahan-habis="${b.k}" class="${semua ? "habis" : n ? "sebagian" : ""}" aria-label="${b.nama} ${semua ? "habis" : "ada"}">
+        <svg class="gbr" viewBox="0 0 64 64" aria-hidden="true">${IKON_MENU[b.ikon]}</svg>${b.nama}<small>${semua ? `${ik("silang")} HABIS` : n ? `${n} menu habis` : `${ik("centang")} Ada`}</small></button>`; }).join("")}</div>
     ${KATEGORI.map(k => {
       const isi = MENU.filter(m => m.no.replace(/\d+$/, "") === k.kode);
-      return isi.length ? `<h3>${esc(k.nama)}</h3><div class="daftar-menu">${isi.map(m =>
-        `<button data-habis="${m.no}" class="${habis.has(m.no) ? "habis" : ""}">${esc(m.nama)}<small>${habis.has(m.no) ? `${ik("silang")} HABIS` : `${ik("centang")} Ada`}</small></button>`).join("")}</div>` : "";
+      return isi.length ? `<h3>${esc(k.nama)}</h3><div class="foto-habis">${isi.map(m =>
+        `<button data-habis="${m.no}" class="${habis.has(m.no) ? "habis" : ""}" aria-label="${esc(m.nama)} ${habis.has(m.no) ? "habis" : "ada"}">${gbrMenu(m)}${SILANG_BESAR}<span class="cap">HABIS</span><span class="tanda">${ik("centang", 1)}</span><span class="nm">${esc(m.nama)}</span></button>`).join("")}</div>` : "";
     }).join("")}`, "habis");
 }
 
@@ -943,6 +994,17 @@ document.addEventListener("click", async e => {
     set.has(kode) ? set.delete(kode) : set.add(kode);
     SET.habis = [...set]; gambarHabis();
     if (await simpanSetelan({habis: SET.habis})) kabar(set.has(kode) ? `${namaMenu(kode)} HABIS` : `${namaMenu(kode)} ada lagi`, false, set.has(kode) ? "silang" : "centang");
+    return;
+  }
+  if (b.dataset.bahanHabis){
+    const bh = BAHAN_HABIS.find(x => x.k === b.dataset.bahanHabis), isi = isiBahan(bh), set = new Set(SET.habis || []);
+    const semua = isi.every(k => set.has(k));
+    if (semua){   // ada lagi: kecuali menu yang bahan lainnya masih habis (mis. nasi ada lagi, tapi bebek masih habis)
+      const lain = new Set(BAHAN_HABIS.filter(x => x !== bh).map(isiBahan).filter(l => l.every(k => set.has(k))).flat());
+      isi.forEach(k => { if (!lain.has(k)) set.delete(k); });
+    } else isi.forEach(k => set.add(k));
+    SET.habis = [...set]; gambarHabis();
+    if (await simpanSetelan({habis: SET.habis})) kabar(semua ? `${bh.nama} ada lagi` : `${bh.nama} HABIS · ${isi.length} menu ditandai`, false, semua ? "centang" : "silang");
     return;
   }
   if (b.dataset.habisSemua !== undefined){
