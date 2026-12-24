@@ -519,7 +519,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798108482;
+window.VERSI_WEB = 1798109262;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -530,9 +530,9 @@ window.VERSI_WEB = 1798108482;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798108482"></script>
-<script src="menu.js?v=1798108482"></script>
-<script src="struk.js?v=1798108482"></script>
+<script src="cloud.js?v=1798109262"></script>
+<script src="menu.js?v=1798109262"></script>
+<script src="struk.js?v=1798109262"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -1059,7 +1059,7 @@ async function kirimKeKasir(jendela){
     const ojol = kasirOjol();
     const r = await fetch("api/pesanan", {method:"POST", headers:{"Content-Type":"application/json", "X-PIN": MODE_KASIR ? (localStorage.getItem("cakmul_pin") || "") : ""},
       body: JSON.stringify({sumber: MODE_KASIR ? (ojol ? sumberKasir : "kasir") : "online", nama: pembeli.nama.trim(), catatan: pembeli.catatan.trim(),
-                            bayar: ojol ? "ojol" : caraBayar, lunas: MODE_KASIR, isi: isiPesanan(),
+                            bayar: ojol ? "ojol" : caraBayar, lunas: MODE_KASIR && (!!ojol || caraBayar !== "utang"), isi: isiPesanan(),
                             diskon: MODE_KASIR && !ojol ? diskonKasir : 0,
                             antar: pembeli.ambil === "antar", alamat: pembeli.alamat.trim(),
                             wa: MODE_KASIR || !waSah(pembeli.wa) ? "" : normalWA(pembeli.wa), jam_ambil: !MODE_KASIR && pembeli.ambil === "ambil" ? pembeli.jamAmbil : "",
@@ -1074,13 +1074,14 @@ async function kirimKeKasir(jendela){
     terakhir = d;
     pesanan.length = 0; pemberitahuan = ""; langkah = 2; pembeli.catatan = ""; pembeli.jamAmbil = "";
     const tadiOjol = kasirOjol();
+    if (caraBayar === "utang") caraBayar = WARUNG.qris ? "qris" : "tunai";   // pesanan berikutnya jangan ikut utang
     if (MODE_KASIR){ pembeli.nama = ""; pembeli.meja = ""; uangDiterima = 0; diskonKasir = 0; sumberKasir = "warung"; tandaiSumber(); }
     segarkan();
     if (MODE_KASIR){
       tutup();
       if (DITANAM) pesanKePapan("dicatat", {nomor: terakhir.nomor});   // papan tahu ini pesanan kasir sendiri: tidak perlu bunyi/notif
       const t = terakhir, kembali = t.uang ? Math.max(0, t.uang - t.total) : null;
-      kabar(`Pesanan #${t.nomor} tersimpan · Total ${rp(t.total)}${t.diskon ? ` (potongan ${rp(t.diskon)})` : ""}${kembali != null ? ` · Kembalian ${rp(kembali)}` : ""}`, 6000);
+      kabar(`Pesanan #${t.nomor} tersimpan · ${t.bayar === "utang" ? "Utang" : "Total"} ${rp(t.total)}${t.diskon ? ` (potongan ${rp(t.diskon)})` : ""}${kembali != null ? ` · Kembalian ${rp(kembali)}` : ""}`, 6000);
       if (tadiOjol){ if (DITANAM) setTimeout(() => pesanKePapan("tersimpan", {nomor: t.nomor}), 400); return; }   // ojol: tidak ada struk/kembalian
       if (DITANAM){ setTimeout(() => pesanKePapan("tersimpan", {nomor: t.nomor, bayar: true}), 400); return; }   // papan kasir yang menampilkan kembalian & urusan cetak
       setTimeout(() => { if (confirm(`${kembali != null ? `Kembalian ${rp(kembali)}\n\n` : ""}Total ${rp(t.total)}${t.diskon ? ` (sudah dipotong ${rp(t.diskon)})` : ""}\n\nCetak struk ${noStruk(t)} sekarang?`)) cetakStruk(t); }, 400);
@@ -1115,7 +1116,7 @@ function gambarTerkirim(){
       <p class="status-antre status-${t.status}">${teksStatus(t)}</p>${detail ? `<p class="sub">${detail}</p>` : ""}
       <p class="r-total" style="justify-content:center"><span>Total</span><b>${rp(t.total)}</b></p>
       ${t.diskon ? `<p class="sub">Sudah dipotong ${rp(t.diskon)}${t.promo ? ` (${esc(t.promo)})` : ""}</p>` : ""}
-      <p class="sub">${t.nama ? esc(t.nama) + " · " : ""}${t.bayar === "qris" ? "QRIS" : "Tunai"}${t.lunas ? " · Lunas" : ""}</p>
+      <p class="sub">${t.nama ? esc(t.nama) + " · " : ""}${t.bayar === "utang" ? "Utang" : t.bayar === "qris" ? "QRIS" : "Tunai"}${t.lunas ? " · Lunas" : ""}</p>
       ${t.toko && t.lunas ? "" : `<p class="sub">Pesanan tidak dapat dibatalkan.</p>`}
     </div>
     ${t.toko ? "" : `<a class="tombol-besar wa" href="${pesanWA(t)}" target="_blank" rel="noopener">${t.bayar === "qris" ? "Kirim struk + bukti bayar ke WA" : "Kirim struk ke WA lagi"}</a>
@@ -1161,6 +1162,7 @@ function cekData(h){  // null = siap kirim, teks = yang masih kurang. Urut sesua
   kolomKurang = "";
   if (MODE_KASIR){
     if (kasirOjol()){ if (!pembeli.nama.trim()){ kolomKurang = "isi-nama"; return `Ketik nomor pesanan dari ${OJOL[sumberKasir]} dulu.`; } return null; }
+    if (caraBayar === "utang"){ if (!pembeli.nama.trim()){ kolomKurang = "isi-nama"; return "Tulis nama yang utang dulu."; } return null; }
     if (caraBayar !== "tunai") return null;
     if (!uangDiterima){ kolomKurang = "isi-uang"; return "Isi uang dari pembeli dulu."; }
     if (uangDiterima < h.total){ kolomKurang = "isi-uang"; return `Uang kurang ${rp(h.total - uangDiterima)}.`; }
@@ -1214,9 +1216,26 @@ function kotakUang(total){
       ${teksKembalian(total)}
     </div>`;
 }
+/* Utang (hanya papan kasir): pilih nama yang sudah pernah utang, atau ketik nama baru di kotak Nama */
+let namaUtang = [];
+async function muatNamaUtang(){
+  try {
+    const r = await fetch("api/utang", {cache:"no-store", headers:{"X-PIN": localStorage.getItem("cakmul_pin") || ""}});
+    if (r.ok){ namaUtang = (await r.json()).nama; const a = $("area-bayar"); if (a && caraBayar === "utang") a.innerHTML = areaBayar(hitung().total); }
+  } catch(e){}
+}
+function kotakUtang(total){
+  return `<div class="kotak-uang">
+      <h4>Siapa yang utang?</h4>
+      ${namaUtang.length ? `<div class="pilih-uang">${namaUtang.map(n => `<button type="button" class="${pembeli.nama.trim().toLowerCase() === n.toLowerCase() ? "aktif" : ""}" data-nama-utang="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+      <p class="info-antar">Tidak ada di atas? Ketik di kotak <b>Nama</b>.</p>` : `<p class="info-antar">Ketik namanya di kotak <b>Nama</b>.</p>`}
+      <p class="kembalian kurang"><span>Utang</span><span>${rp(total)}</span></p>
+    </div>`;
+}
 function areaBayar(total){
   if (kasirOjol()) return `<p class="info-ojol">${ikonSiluet("centang", 1)} Sudah dibayar lewat aplikasi ${OJOL[sumberKasir]}. Tidak perlu terima uang.</p>`;
   if (MODE_KASIR && caraBayar === "tunai") return kotakUang(total);
+  if (MODE_KASIR && caraBayar === "utang") return kotakUtang(total);
   if (caraBayar !== "qris") return `<p class="catatan-bayar">${MODE_KASIR ? "Terima uang tunai, lalu simpan." : pembeli.ambil === "toko" ? "Bayar tunai di kasir, lalu pesanan dibuat." : pembeli.ambil === "antar" ? "Bayar tunai ke kurir saat pesanan sampai." : "Bayar tunai saat ambil pesanan."}</p>`;
   if (!MODE_KASIR && (!pembeli.nama.trim() || (pembeli.ambil !== "toko" && !waSah(pembeli.wa)))) return `<p class="catatan-bayar">Isi ${pembeli.ambil === "toko" ? "nama" : "nama dan nomor WA"} dulu, lalu QR pembayaran muncul di sini.</p>`;
   return kotakQris(total);
@@ -1224,7 +1243,7 @@ function areaBayar(total){
 function areaKirim(h){
   const alasan = cekData(h), mati = !!alasan;
   const tombol = adaServer
-    ? `<button class="tombol-besar wa" id="kirim-kasir" ${mati ? "disabled" : ""}>${MODE_KASIR ? (kasirOjol() ? `Simpan pesanan ${OJOL[sumberKasir]}` : "Simpan pesanan · Lunas") : pembeli.ambil === "toko" ? (caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim ke kasir` : `${ikonSiluet("centang", 1)} Kirim pesanan ke kasir`) : caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim pesanan` : `${ikonSiluet("centang", 1)} Kirim pesanan`}</button>`
+    ? `<button class="tombol-besar wa" id="kirim-kasir" ${mati ? "disabled" : ""}>${MODE_KASIR ? (kasirOjol() ? `Simpan pesanan ${OJOL[sumberKasir]}` : caraBayar === "utang" ? "Simpan pesanan · Utang" : "Simpan pesanan · Lunas") : pembeli.ambil === "toko" ? (caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim ke kasir` : `${ikonSiluet("centang", 1)} Kirim pesanan ke kasir`) : caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim pesanan` : `${ikonSiluet("centang", 1)} Kirim pesanan`}</button>`
     : `<a class="tombol-besar wa ${mati ? "mati" : ""}" id="kirim" href="${pesanWA()}" target="_blank" rel="noopener">${caraBayar === "qris" ? `${ikonSiluet("centang", 1)} Sudah bayar, kirim pesanan via WA` : "Pesan via WA"}</a>`;
   return `${MODE_KASIR ? "" : `<p class="tidak-batal">${ikonSiluet("peringatan")} Pesanan yang sudah dikirim <b>tidak dapat dibatalkan</b>.</p>`}
     ${tombol}${alasan ? `<p class="alasan-kirim">${alasan}</p>` : ""}`;
@@ -1268,7 +1287,7 @@ function bagianKasir(){
       <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="mis. F-123" maxlength="40" autocomplete="off" autocapitalize="characters">
       <p class="info-antar">Lihat di aplikasi ${OJOL[sumberKasir]} atau di HP driver.</p>
     </div>${(b => b.length ? `<p class="pemberitahuan">${ikonSiluet("peringatan")} Harga ${OJOL[sumberKasir]} belum diisi pemilik untuk: ${esc(b.join(", "))}. Dipakai harga warung.</p>` : "")([...new Set(pesanan.filter(x => ojolBelumDiisi(x.no)).map(x => menuDari(x.no).nama))])}` : `
-    <div class="opsi-grup"><h4>Nama <small>(boleh kosong)</small></h4>
+    <div class="opsi-grup"><h4>Nama <small>${caraBayar === "utang" ? "(wajib, ini utang)" : "(boleh kosong)"}</small></h4>
       <input class="isian" id="isi-nama" value="${esc(pembeli.nama)}" placeholder="mis. Pak Budi" maxlength="40">
     </div>`}
     ${ojol ? "" : `
@@ -1283,12 +1302,12 @@ function bagianKasir(){
       <input class="isian" id="isi-diskon" value="${titikRibu(diskonKasir)}" placeholder="mis. 5.000" inputmode="numeric" autocomplete="off" aria-label="Diskon dalam rupiah">
       <p class="info-antar">Kalau diisi, promo otomatis tidak dipakai.</p>
     </div>
-    ${WARUNG.qris ? `
     <div class="opsi-grup"><h4>Cara bayar</h4>
       <div class="pilih-dua">
-        <button class="${caraBayar==="qris"?"aktif":""}" data-bayar="qris" aria-pressed="${caraBayar==="qris"}">QRIS</button>
+        ${WARUNG.qris ? `<button class="${caraBayar==="qris"?"aktif":""}" data-bayar="qris" aria-pressed="${caraBayar==="qris"}">QRIS</button>` : ""}
         <button class="${caraBayar==="tunai"?"aktif":""}" data-bayar="tunai" aria-pressed="${caraBayar==="tunai"}">Tunai</button>
-      </div></div>` : ""}`}`;
+        <button class="${caraBayar==="utang"?"aktif":""}" data-bayar="utang" aria-pressed="${caraBayar==="utang"}">Utang</button>
+      </div></div>`}`;
 }
 function gambarCek(h){
   $("lembar").innerHTML = `
@@ -1387,7 +1406,8 @@ $("tirai").addEventListener("click", e => {
   if (a === "tutup") return tutup();
   if (b.dataset.kTambah){ ubahBaris(b.dataset.kTambah, 1); pemberitahuan = ""; segarkan(); return gambarKeranjang(); }
   if (b.dataset.kKurang){ ubahBaris(b.dataset.kKurang, -1); pemberitahuan = ""; segarkan(); return gambarKeranjang(); }
-  if (b.dataset.bayar){ caraBayar = b.dataset.bayar; return gambarKeranjang(); }
+  if (b.dataset.bayar){ caraBayar = b.dataset.bayar; if (caraBayar === "utang") muatNamaUtang(); return gambarKeranjang(); }
+  if (b.dataset.namaUtang !== undefined){ pembeli.nama = b.dataset.namaUtang; return gambarKeranjang(); }
   if (a === "lanjut"){   // langkah 2 -> 3: kalau ada yang kurang, tunjukkan & tandai kotaknya
     const alasan = cekData(hitung());
     if (alasan){

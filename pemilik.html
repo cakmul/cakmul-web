@@ -408,6 +408,13 @@
   .m-kali b{font-size:26px;line-height:1.25}
   .m-kali small{font-size:16px}
   .m-info{display:flex;gap:10px;align-items:center;background:var(--kuning);border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700;--lubang-ikon:var(--kuning)}
+  .m-utang{width:100%;border:0;text-align:left;color:var(--tinta);font-size:inherit;min-height:56px} .m-utang div{flex:1} .m-utang span{text-decoration:underline;text-underline-offset:3px}
+  details.utang{border-bottom:1px solid var(--garis)} details.utang:last-child{border-bottom:0}
+  details.utang summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:56px;font-size:19px;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+  details.utang summary::-webkit-details-marker{display:none} details.utang summary b:last-child{white-space:nowrap}
+  details.utang summary b:first-child::before{content:"+ ";color:var(--abu)} details.utang[open] summary b:first-child::before{content:"− "}
+  details.utang div{display:flex;justify-content:space-between;gap:12px;padding:8px 0 10px;font-size:16px} details.utang div b{white-space:nowrap}
+  details.utang small{display:block;font-size:15px;color:var(--abu)}
   .m-info.merah{background:#fdeceb;color:var(--merah);--lubang-ikon:#fdeceb}
   .m-tombol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
   .m-tombol button{position:relative;min-height:124px;border:2px solid var(--garis);border-radius:20px;background:#fff;font-weight:800;font-size:19px;line-height:1.2;
@@ -529,8 +536,9 @@
       <div><h3><i data-ikon="struk"></i> Asal pesanan</h3><p class="sub">Pesanan dari warung, dari web, dan dari ojol.</p><div class="kartu" id="per-sumber"></div></div>
       <div><h3><i data-ikon="uang"></i> Uang laci</h3><p class="sub">Uang tunai di laci dibanding catatan, per hari.</p><div class="kartu" id="kas-laci"></div></div>
     </div>
+    <h3><i data-ikon="catatan"></i> Utang pembeli</h3><p class="sub">Dicatat kasir. Tekan nama untuk lihat rinciannya. Uangnya baru dihitung masuk di hari utangnya dibayar.</p><div class="kartu" id="daftar-utang"></div>
     <h3><i data-ikon="kantong-uang"></i> Untung per menu</h3>
-    <p class="sub">Uang masuk dikurangi modal bahan (dari resep × harga belanja rata-rata). Hanya pesanan yang sudah lunas dan tidak batal; uang masuk sudah dikurangi diskon.</p>
+    <p class="sub">Uang masuk dikurangi modal bahan (dari resep × harga belanja rata-rata). Hanya pesanan yang sudah lunas atau diutang, dan tidak batal; uang masuk sudah dikurangi diskon.</p>
     <div class="kartu" id="untung-menu"></div>
     <div class="dua">
       <div><h3>Penjualan per hari</h3><div class="kartu" id="per-hari"></div></div>
@@ -734,7 +742,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798108482;
+window.VERSI_WEB = 1798109262;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -745,9 +753,9 @@ window.VERSI_WEB = 1798108482;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798108482"></script>
-<script src="menu.js?v=1798108482"></script>
-<script src="struk.js?v=1798108482"></script>
+<script src="cloud.js?v=1798109262"></script>
+<script src="menu.js?v=1798109262"></script>
+<script src="struk.js?v=1798109262"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -784,7 +792,7 @@ const OJOL = {gofood:"GoFood", grabfood:"GrabFood", shopeefood:"ShopeeFood"};
 const NAMA_SUMBER = {kasir:"Di warung", online:"Online", ...OJOL};
 const isOjol = p => p.sumber in OJOL;
 const kelompok = p => isOjol(p) ? "ojol" : p.sumber === "online" ? "online" : "warung";
-const teksBayar = p => p.bayar === "qris" ? "QRIS" : (p.bayar === "ojol" || isOjol(p)) ? "Lewat " + (OJOL[p.sumber] || "ojol") : "Tunai";
+const teksBayar = p => p.bayar === "utang" ? "Utang" : p.bayar === "qris" ? "QRIS" : (p.bayar === "ojol" || isOjol(p)) ? "Lewat " + (OJOL[p.sumber] || "ojol") : "Tunai";
 const labelSumber = p => `<span class="label ${isOjol(p) ? "l-ojol" : p.sumber === "online" ? "l-online" : "l-abu"}">${ik(isOjol(p) ? "motor" : p.sumber === "online" ? "hp" : "toko")} ${esc(NAMA_SUMBER[p.sumber] || p.sumber)}</span>`;
 
 /* ===== PIN ===== */
@@ -858,20 +866,20 @@ $("periode").addEventListener("click", e => { const b = e.target.closest("button
 }));
 
 /* ===== data ===== */
-let PESANAN = [], KELUAR = [], BAHAN = [], RESEP = [], KOREKSI = [], KAS = [];
+let PESANAN = [], KELUAR = [], BAHAN = [], RESEP = [], KOREKSI = [], KAS = [], UTANG = {baris: [], nama: [], bayar: []};   // utang dicatat kasir, di sini cuma dilihat
 async function muatSemua(){
   if (!pinKu()) return bukaKunci();
   try {
     const d = $("dari").value, s = $("sampai").value;
     const hasil = await Promise.allSettled([
       api(`pesanan?dari=${d}&sampai=${s}`), api(`keluar?dari=${d}&sampai=${s}`), api("bahan"), api("resep"), api("koreksi", undefined, true).catch(() => []),
-      api(`kas?dari=${d}&sampai=${s}`, undefined, true).catch(() => [])]);
+      api(`kas?dari=${d}&sampai=${s}`, undefined, true).catch(() => []), api(`utang?dari=${d}&sampai=${s}`, undefined, true)]);
     if (hasil.some(h => h.status === "rejected" && h.reason.message === "pin")) return;   // layar PIN sudah dibuka
     const ada = hasil.map(h => h.status === "fulfilled"), nilai = (i, lama) => ada[i] ? hasil[i].value : lama;
     PESANAN = nilai(0, PESANAN); KELUAR = nilai(1, KELUAR); BAHAN = nilai(2, BAHAN);
     BAHAN.forEach(b => { b.nama = namaRapi(b.nama); b.satuan = satuanRapi(b.satuan); }); RESEP = nilai(3, RESEP); KOREKSI = nilai(4, KOREKSI);
     [...KELUAR, ...KOREKSI].forEach(k => { if (k.bahan){ k.bahan = namaRapi(k.bahan); k.satuan = satuanRapi(k.satuan); } });
-    KAS = nilai(5, KAS);
+    KAS = nilai(5, KAS); UTANG = nilai(6, UTANG);
     // Satu data gagal dimuat atau satu bagian galat tidak boleh mengosongkan bagian lain. Angka uang hanya digambar kalau datanya lengkap.
     const gbr = (boleh, f) => { if (boleh) try { f(); } catch(e){ console.error(e); } };
     gbr(ada[2], gambarPilihBahan); gbr(ada[0] && ada[1] && ada[2] && ada[3], gambarRingkasan); gbr(ada[0], gambarPenjualan);
@@ -883,6 +891,16 @@ async function muatSemua(){
 }
 const sah = () => PESANAN.filter(p => p.status !== "batal");
 const lunas = () => sah().filter(p => p.lunas);
+const diutang = p => p.bayar === "utang";   // bayar belakangan: uangnya masuk hitungan di hari utangnya dibayar
+const laku = () => sah().filter(p => p.lunas || diutang(p));   // makanannya sudah keluar: dipakai untung per menu
+function orangUtang(){   // [{nama, sisa, baris}] yang masih utang, paling besar di atas
+  const m = new Map();
+  UTANG.baris.forEach(r => { const k = r.nama.trim().toLowerCase(), o = m.get(k) || {nama: r.nama, sisa: 0, baris: []};
+    o.sisa += r.jenis === "utang" ? r.uang : -r.uang; o.baris.push(r); if (o.sisa === 0) o.baris = []; m.set(k, o); });
+  return [...m.values()].filter(o => o.sisa > 0).sort((a, b) => b.sisa - a.sisa);
+}
+const daftarUtang = () => orangUtang().map(o => `<details class="utang"><summary><b>${esc(o.nama)}</b><b>${rp(o.sisa)}</b></summary>${o.baris.slice().reverse().map(r =>
+  `<div><span>${tglIndo(r.tanggal)} · ${r.jenis === "utang" ? "Utang" : `Bayar ${r.cara === "qris" ? "QRIS" : "tunai"}`}${r.catatan ? `<small>${esc(r.catatan)}</small>` : ""}${r.oleh ? `<small>Dicatat ${esc(r.oleh)}</small>` : ""}</span><b class="${r.jenis === "utang" ? "" : "hijau-t"}">${r.jenis === "utang" ? "" : "−"}${rp(r.uang)}</b></div>`).join("")}</details>`).join("");
 const jumlah = (arr, f = p => p.total) => arr.reduce((a, x) => a + f(x), 0);
 
 /* ===== ringkasan ===== */
@@ -896,17 +914,18 @@ function batang(baris){  // [{label, nilai, teks}]
 /* Semua angka ringkasan dihitung di sini (dipakai layar & laporan cetak) */
 function hitungAngka(){
   const L = lunas(), S = sah();
-  const masuk = jumlah(L), keluar = jumlah(KELUAR, k => k.nominal);
-  const qris = jumlah(L.filter(p => p.bayar === "qris")), ojolUang = jumlah(L.filter(p => p.bayar === "ojol" || isOjol(p)));
+  const uBayar = UTANG.bayar, bayarUtang = jumlah(uBayar, r => r.uang), utang = orangUtang();
+  const masuk = jumlah(L) + bayarUtang, keluar = jumlah(KELUAR, k => k.nominal);
+  const qris = jumlah(L.filter(p => p.bayar === "qris")) + jumlah(uBayar.filter(r => r.cara === "qris"), r => r.uang), ojolUang = jumlah(L.filter(p => p.bayar === "ojol" || isOjol(p)));
   const perSumber = {};
   S.forEach(p => { const s = perSumber[p.sumber] ||= {n:0, uang:0}; s.n++; if (p.lunas) s.uang += p.total; });
   const ojol = S.filter(isOjol), pakaiDiskon = L.filter(p => (p.diskon || 0) > 0);   // diskon: hanya pesanan lunas & tidak batal
   const laciDihitung = KAS.filter(k => k.selisih != null);
-  return {masuk, keluar, untung: masuk - keluar, nLunas: L.length, nSah: S.length, rata: L.length ? masuk / L.length : 0,
+  return {masuk, keluar, untung: masuk - keluar, nLunas: L.length, nSah: S.length, rata: L.length ? jumlah(L) / L.length : 0, bayarUtang, utang, utangUang: jumlah(utang, o => o.sisa),
     qris, ojolUang, tunai: masuk - qris - ojolUang, perSumber,
     nOjol: ojol.length, uangOjol: jumlah(ojol.filter(p => p.lunas)),
     diskon: jumlah(pakaiDiskon, p => p.diskon), nDiskon: pakaiDiskon.length,
-    belum: S.filter(p => !p.lunas), batal: PESANAN.filter(p => p.status === "batal"), diantar: S.filter(p => p.antar).length,
+    belum: S.filter(p => !p.lunas && !diutang(p)), batal: PESANAN.filter(p => p.status === "batal"), diantar: S.filter(p => p.antar).length,
     laciDihitung, laciSelisih: jumlah(laciDihitung, k => k.selisih), laciKurangHari: laciDihitung.filter(k => k.selisih < 0).length};
 }
 function kotakLaci(a){
@@ -919,7 +938,7 @@ function kotakLaci(a){
 function gambarRingkasan(){
   const a = hitungAngka();
   $("angka").innerHTML =
-    kotak("Penjualan (lunas)", rp(a.masuk), `${a.nLunas} pesanan`, "utama") +
+    kotak("Penjualan (lunas)", rp(a.masuk), `${a.nLunas} pesanan${a.bayarUtang ? ` · termasuk bayar utang ${rp(a.bayarUtang)}` : ""}`, "utama") +
     kotak("Pengeluaran", rp(a.keluar), `${KELUAR.length} catatan`) +
     kotak("Untung kasar", rp(a.untung), "penjualan − pengeluaran", a.untung < 0 ? "rugi" : "") +
     kotak("Rata-rata / pesanan", rp(a.rata)) +
@@ -928,7 +947,9 @@ function gambarRingkasan(){
     kotak(ik("label") + " Diskon diberikan", rp(a.diskon), `${a.nDiskon} pesanan lunas dapat potongan`) +
     kotakLaci(a) +
     kotak("Belum lunas", rp(jumlah(a.belum)), `${a.belum.length} pesanan`, a.belum.length ? "rugi" : "") +
+    kotak("Utang pembeli", rp(a.utangUang), a.utang.length ? `${a.utang.length} orang belum bayar, semua tanggal` : "tidak ada yang utang", a.utang.length ? "rugi" : "") +
     kotak("Batal", a.batal.length, rp(jumlah(a.batal)));
+  if (!document.querySelector("#daftar-utang details[open]")) $("daftar-utang").innerHTML = daftarUtang() || `<div class="kosong">Tidak ada yang utang</div>`;
 
   // asal pesanan
   const urutSumber = ["kasir", "online", "gofood", "grabfood", "shopeefood"];
@@ -954,6 +975,7 @@ function gambarRingkasan(){
   // per hari
   const hari = {}; for (let d = new Date($("dari").value + "T00:00"); tgl(d) <= $("sampai").value; d.setDate(d.getDate()+1)) hari[tgl(d)] = 0;
   lunas().forEach(p => hari[p.tanggal] = (hari[p.tanggal] || 0) + p.total);
+  UTANG.bayar.forEach(r => hari[r.tanggal] = (hari[r.tanggal] || 0) + r.uang);
   const kunciHari = Object.keys(hari).slice(-31);
   $("per-hari").innerHTML = a.masuk ? batang(kunciHari.map(k => ({label: tglIndo(k), nilai: hari[k], teks: rp(hari[k])}))) : `<div class="kosong">Belum ada penjualan</div>`;
 
@@ -1027,7 +1049,7 @@ function dobelResep(m){
    sisa pembulatan masuk ke item terakhir), jadi jumlah semua menu = uang masuk penjualan lunas. */
 function hitungUntungMenu(){
   const m = {};
-  lunas().forEach(p => {
+  laku().forEach(p => {
     const kotor = jumlah(p.isi, x => x.n * x.harga);
     let sisa = p.total;
     p.isi.forEach((x, i) => {
@@ -1077,7 +1099,8 @@ function htmlLaporan(){
   const hari = {};
   for (let t = new Date(d + "T00:00"); tgl(t) <= s; t.setDate(t.getDate() + 1)) hari[tgl(t)] = {n: 0, uang: 0};
   sah().forEach(p => { const h = hari[p.tanggal] ||= {n: 0, uang: 0}; h.n++; if (p.lunas) h.uang += p.total; });
-  const hariAda = Object.entries(hari).filter(([, h]) => h.n);
+  UTANG.bayar.forEach(r => { (hari[r.tanggal] ||= {n: 0, uang: 0}).uang += r.uang; });
+  const hariAda = Object.entries(hari).filter(([, h]) => h.n || h.uang);
   // terlaris
   const menu = {};
   sah().forEach(p => p.isi.forEach(x => { const m = menu[x.nama] ||= {n: 0, uang: 0}; m.n += x.n; m.uang += x.n * x.harga; }));
@@ -1101,6 +1124,7 @@ function htmlLaporan(){
       ["Bayar QRIS", rp(a.qris)], ["Bayar tunai", rp(a.tunai)], ["Lewat ojol", rp(a.ojolUang)],
       ["Diskon diberikan (pesanan lunas)", `${rp(a.diskon)} (${a.nDiskon} pesanan)`],
       ["Belum lunas", `${rp(jumlah(a.belum))} (${a.belum.length} pesanan)`],
+      ["Dari bayar utang (sudah termasuk penjualan)", rp(a.bayarUtang)], ["Utang pembeli yang belum dibayar", `${rp(a.utangUang)} (${a.utang.length} orang)`],
       ["Batal", `${rp(jumlah(a.batal))} (${a.batal.length} pesanan)`],
       ...sumber.map(k => ["Pesanan " + NAMA_SUMBER[k], `${a.perSumber[k].n} pesanan · ${rp(a.perSumber[k].uang)}`])
     ], [1])}
@@ -1111,7 +1135,7 @@ function htmlLaporan(){
     <h2>4. Untung per menu</h2>
     ${untung.length ? tabel(["Menu", "Terjual", "Uang masuk", "Modal", "Untung"], untung.map(r => [(r.dobel.size ? ik("peringatan") + " " : "") + esc(r.nama), r.n, rp(r.uang), r.sebab ? "belum bisa dihitung" : rp(r.modal), r.sebab ? "-" : rp(r.untung)])
         .concat([["<b>Jumlah</b>", `<b>${jumlah(untung, r => r.n)}</b>`, `<b>${rp(jumlah(untung, r => r.uang))}</b>`, "", ""]]), [1, 2, 3, 4])
-      + `<p class="lp-kecil">Hanya pesanan yang sudah lunas dan tidak batal. Uang masuk sudah dikurangi diskon.</p>`
+      + `<p class="lp-kecil">Hanya pesanan yang sudah lunas atau diutang, dan tidak batal. Uang masuk sudah dikurangi diskon.</p>`
       + (untung.some(r => r.sebab) ? `<p class="lp-kecil">Modal “belum bisa dihitung”: resep atau harga belanja bahannya belum diisi.</p>` : "")
       + (untung.some(r => r.dobel.size) ? `<p class="lp-kecil">${ik("peringatan")} = ada bahan yang terhitung dua kali (ada di resep menu dan di resep bagiannya), modalnya jadi terlalu besar.</p>` : "") : kosong("Belum ada penjualan lunas.")}
     <h2>5. Pengeluaran</h2>
@@ -1183,7 +1207,7 @@ function tambahHariJual(grup, mulai){   // berapa hari lagi supaya bertambah ±4
 function gambarPenjualan(){
   const daftar = PJ(), sahP = daftar.filter(p => p.status !== "batal"), lunasP = sahP.filter(p => p.lunas);
   const kenaDiskon = lunasP.filter(p => (p.diskon || 0) > 0), diskon = jumlah(kenaDiskon, p => p.diskon);   // hanya lunas & tidak batal, sama dengan Ringkasan
-  $("angka-jual").innerHTML = kotak("Pesanan", sahP.length) + kotak("Uang masuk", rp(jumlah(lunasP)), "", "utama") + kotak("Belum lunas", rp(jumlah(sahP.filter(p => !p.lunas)))) + kotak("Diskon diberikan", rp(diskon), `${kenaDiskon.length} pesanan lunas`);
+  $("angka-jual").innerHTML = kotak("Pesanan", sahP.length) + kotak("Uang masuk", rp(jumlah(lunasP)), "", "utama") + kotak("Belum lunas", rp(jumlah(sahP.filter(p => !p.lunas && !diutang(p))))) + (sahP.some(diutang) ? kotak("Diutang", rp(jumlah(sahP.filter(diutang)))) : "") + kotak("Diskon diberikan", rp(diskon), `${kenaDiskon.length} pesanan lunas`);
   const namaSaring = {semua: "", warung: "di warung", online: "online", ojol: "ojol"}[saring];
   if (!daftar.length) return $("daftar-jual").innerHTML = `<div class="kosong">Belum ada pesanan${namaSaring ? " " + namaSaring : ""} di tanggal ini</div>`;
   // kelompok per hari, terbaru di atas
@@ -1199,7 +1223,7 @@ function gambarPenjualan(){
   const barisTabel = p => { const no = noStruk(p), [nd, nu] = no.split("-");
       return `<tr><td>${p.waktu.slice(11,16).replace(":", ".")}</td><td><span class="no-struk" title="${no}">${nd}-<br><b>${nu}</b></span></td><td class="nama-jual">${esc(p.nama) || "-"}${p.wa ? `<br><small>${esc(waTampil(p.wa))}</small>` : ""}<br>${labelSumber(p)} <small>${teksJenis(p)}</small>${p.kasir ? `<br><small>${ik("orang")} Dicatat: ${esc(p.kasir)}</small>` : ""}</td>
       <td class="isi-jual">${p.isi.map(x => `${x.n}× ${esc(x.nama)}${x.ket ? ` <small style="color:var(--abu)">(${esc(x.ket)})</small>` : ""}`).join("<br>")}</td>
-      <td>${teksBayar(p)}<br><span class="label ${p.lunas ? "l-hijau" : "l-merah"}">${p.lunas ? "Lunas" : "Belum"}</span>${p.bayar === "tunai" && p.uang ? `<span class="uang-kembali">Uang ${rp(p.uang)}</span><span class="uang-kembali">Kembali ${rp(Math.max(0, p.uang - p.total))}</span>` : ""}</td>
+      <td>${teksBayar(p)}<br>${diutang(p) ? "" : `<span class="label ${p.lunas ? "l-hijau" : "l-merah"}">${p.lunas ? "Lunas" : "Belum"}</span>`}${p.bayar === "tunai" && p.uang ? `<span class="uang-kembali">Uang ${rp(p.uang)}</span><span class="uang-kembali">Kembali ${rp(Math.max(0, p.uang - p.total))}</span>` : ""}</td>
       <td><span class="label ${TEKS_STATUS[p.status][1]}">${TEKS_STATUS[p.status][0]}</span></td><td class="kanan"><b>${rp(p.total)}</b>${p.diskon > 0 ? `<br><small class="merah-t">${teksDiskon(p)}</small>` : ""}<br><button class="kecil-btn tombol-cetak" data-cetak="${p.id}" title="Cetak struk" aria-label="Cetak struk ${no}">${ik("cetak")} Cetak</button></td></tr>`; };
   const kartu = p => { const no = noStruk(p), st = TEKS_STATUS[p.status];
       return `<div class="jual ${p.status === "batal" ? "batal" : ""}">
@@ -1208,7 +1232,7 @@ function gambarPenjualan(){
         <div class="jual-isi">${p.isi.map(x => `${x.n}× ${esc(x.nama)}${x.ket ? ` (${esc(x.ket)})` : ""}`).join(", ")}</div>
         ${p.diskon > 0 ? `<div class="jual-isi merah-t">${ik("label")} ${teksDiskon(p)}</div>` : ""}
         ${p.kasir ? `<div class="jual-isi">${ik("orang")} Dicatat: ${esc(p.kasir)}</div>` : ""}
-        <div class="jual-bawah">${labelSumber(p)}${isOjol(p) ? "" : `<span class="label l-abu">${teksBayar(p)}</span>`}<span class="label ${p.lunas ? "l-hijau" : "l-merah"}">${p.lunas ? "Lunas" : "Belum lunas"}</span><span class="label ${st[1]}">${st[0]}</span>
+        <div class="jual-bawah">${labelSumber(p)}${isOjol(p) ? "" : `<span class="label l-abu">${teksBayar(p)}</span>`}${diutang(p) ? "" : `<span class="label ${p.lunas ? "l-hijau" : "l-merah"}">${p.lunas ? "Lunas" : "Belum lunas"}</span>`}<span class="label ${st[1]}">${st[0]}</span>
           ${p.bayar === "tunai" && p.uang ? `<small>Uang ${rp(p.uang)} · Kembali ${rp(Math.max(0, p.uang - p.total))}</small>` : ""}
           <button class="kecil-btn" data-cetak="${p.id}" aria-label="Cetak struk ${no}">${ik("cetak")} Cetak</button></div>
       </div>`; };
@@ -1418,8 +1442,9 @@ const KELOMPOK_BAHAN = [
   ["Daging & Lauk", [["Bebek","ekor"], ["Ayam","ekor"], ["Tempe","papan"], ["Tahu","bungkus"]]],
   ["Sayur & Cabe", [["Timun","kg"], ["Kol","kg"], ["Cabe","kg"]]],
   ["Bumbu Dapur", [["Bawang Merah","kg"], ["Bawang Putih","kg"], ["Lengkuas","kg"], ["Jahe","kg"], ["Kunyit","kg"], ["Sereh","ikat"], ["Ketumbar","kg"], ["Jinten","kg"]]],
-  ["Garam, Gula & Penyedap", [["Garam","bungkus"], ["Gula","kg"], ["Royco","bungkus"], ["Micin","bungkus"]]],
+  ["Garam & Penyedap", [["Garam","bungkus"], ["Royco","bungkus"], ["Micin","bungkus"]]],
   ["Beras, Tepung & Minyak", [["Beras","liter"], ["Tapioka","kg"], ["Tepung Beras","kg"], ["Minyak","liter"]]],
+  ["Minuman & Es", [["Teh","bungkus"], ["Jeruk","kg"], ["Gula","kg"], ["Es Batu","bungkus"]]],
   ["Gas & Kemasan", [["Gas","tabung"], ["Kemasan","pcs"]]]];
 const BAHAN_WARUNG = KELOMPOK_BAHAN.flatMap(([, isi]) => isi);
 const kunciBahan = n => String(n).trim().toLowerCase();
@@ -1827,6 +1852,9 @@ const GBR_BAHAN = {
   tahu: '<path d="M8 18l16-8 16 8v13l-16 9-16-9z" fill="#F3E3B0"/><path d="M8 18l16 8v14L8 31z" fill="#E0C67F"/><path d="M8 18l16-8 16 8-16 8z" fill="#FFF8E1"/>',
   tapioka: '<path d="M12 12h24l3 26c0 4-3 6-7 6H16c-4 0-7-2-7-6z" fill="#fff" stroke="#B9AE96" stroke-width="2"/><path d="M12 12l2-7h20l2 7z" fill="#3F9142"/><path d="M17 28c3-6 11-6 14 0 2 5-3 9-7 9s-9-4-7-9z" fill="#A9713F"/><path d="M20 27l3 2M26 32l3 1" stroke="#F1E3C8" stroke-width="2" stroke-linecap="round"/>',
   "tepung beras": '<path d="M12 12h24l3 26c0 4-3 6-7 6H16c-4 0-7-2-7-6z" fill="#fff" stroke="#B9AE96" stroke-width="2"/><path d="M12 12l2-7h20l2 7z" fill="#D42518"/><path d="M24 40V24M24 28c-5 0-7-3-7-6 5 0 7 3 7 6zM24 28c5 0 7-3 7-6-5 0-7 3-7 6zM24 35c-5 0-7-3-7-6 5 0 7 3 7 6zM24 35c5 0 7-3 7-6-5 0-7 3-7 6z" fill="#E0B13C" stroke="#E0B13C" stroke-width="1.5"/>',
+  teh: '<path d="M13 21h20v13c0 5-4 8-10 8s-10-3-10-8z" fill="#fff" stroke="#B9AE96" stroke-width="2"/><path d="M33 24h3c6 0 6 10 0 10h-3" fill="none" stroke="#B9AE96" stroke-width="3"/><path d="M15 25h16v3H15z" fill="#A8551C"/><path d="M27 21V9" stroke="#8C8C8C" stroke-width="1.6"/><path d="M27 4h10l3 4-3 4H27z" fill="#3F9142"/><path d="M17 16c-2-3 2-4 0-8M22 16c-2-3 2-4 0-8" stroke="#CDBB9A" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  jeruk: '<circle cx="23" cy="27" r="16" fill="#F08A1D"/><circle cx="17" cy="21" r="1.2" fill="#FFC27A"/><circle cx="14" cy="27" r="1.2" fill="#FFC27A"/><circle cx="20" cy="27" r="1.2" fill="#FFC27A"/><path d="M24 12c2-7 9-9 15-7-1 6-8 9-15 7z" fill="#3F9142"/><path d="M23 14c0-3-1-5-3-7" stroke="#6E4A1F" stroke-width="3" stroke-linecap="round" fill="none"/>',
+  "es batu": '<path d="M24 5l16 8v18l-16 9-16-9V13z" fill="#BFE3F5"/><path d="M8 13l16 8v19L8 31z" fill="#8CC8E8"/><path d="M8 13l16-8 16 8-16 8z" fill="#EAF7FD"/><path d="M29 25l6-3M29 31l4-2M12 20v7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   gas: '<rect x="10" y="15" width="28" height="26" rx="9" fill="#5FAF3E"/><path d="M16 15V7h16v8" fill="none" stroke="#3E7D28" stroke-width="3.5"/><rect x="21" y="9" width="6" height="7" rx="1.5" fill="#777"/><rect x="14" y="40" width="20" height="4" rx="1.5" fill="#3E7D28"/><path d="M24 21c4 5 5 6 5 9a5 5 0 0 1-10 0c0-3 3-4 5-9z" fill="#fff"/>',
 };
 const gbrBahan = nama => { const g = GBR_BAHAN[String(nama).trim().toLowerCase()];
@@ -1839,7 +1867,7 @@ const kepalaM = judul => `<div class="m-kepala"><button class="m-kembali" type="
 const statusM = b => b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Tinggal sedikit","l-kuning"] : ["Ada","l-hijau"];
 
 /* Tombol kembali di HP ikut jalan: depan → daftar → isian, mundurnya selalu satu langkah walau sudah mencatat banyak barang */
-const DALAM = {depan: 0, target: 1, beli: 1, beres: 1, stok: 1, habis: 1, jual: 1, isi: 2, sisa: 2}, INDUK = {isi: "beli", sisa: "stok"};
+const DALAM = {depan: 0, target: 1, utang: 1, beli: 1, beres: 1, stok: 1, habis: 1, jual: 1, isi: 2, sisa: 2}, INDUK = {isi: "beli", sisa: "stok"};
 let tujuM = null;
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // tiap layar mulai dari atas, tombol Kembali selalu kelihatan
 function keLayar(nama, data = null){
@@ -1886,8 +1914,8 @@ async function muatTarget(){
     const mulai = akhir(isi(/bebek/i)) || akhir(isi(/ayam/i)) || akhir(() => true);
     if (!mulai) TARGET = {modal: 0};
     else {
-      const jual = await api(`pesanan?dari=${mulai}&sampai=${kini}`, undefined, true);
-      TARGET = {mulai, modal: jumlah(beli, k => modalTarget(k, mulai, kini)), bumbu: beli.some(k => bumbuHitam(k) && modalTarget(k, mulai, kini) > 0), masuk: jumlah(jual.filter(p => p.lunas && p.status !== "batal")),
+      const [jual, utang] = await Promise.all([api(`pesanan?dari=${mulai}&sampai=${kini}`, undefined, true), api(`utang?dari=${mulai}&sampai=${kini}`, undefined, true).catch(() => ({bayar: []}))]);
+      TARGET = {mulai, modal: jumlah(beli, k => modalTarget(k, mulai, kini)), bumbu: beli.some(k => bumbuHitam(k) && modalTarget(k, mulai, kini) > 0), masuk: jumlah(jual.filter(p => p.lunas && p.status !== "batal")) + jumlah(utang.bayar, r => r.uang),
         hariKe: selisihHari(mulai, kini) + 1};
     }
     segarkanMudah();
@@ -1920,10 +1948,11 @@ const LAYAR = {
     const n = new Date(), hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][n.getDay()];
     return `<p class="m-sub">${hari}, ${tglPanjang(tgl(n))}</p>
       <div class="m-hari">${[["hari","Hari ini"],["kemarin","Kemarin"],["bulan","Bulan ini"]].map(([k, t]) => `<button type="button" data-m-hari="${k}" class="${periode === k ? "aktif" : ""}">${t}</button>`).join("")}</div>
-      <div class="m-uang"><span>Uang masuk</span><b>${a ? u(a.masuk) : "…"}</b><small>${a ? `${a.nLunas} pesanan sudah dibayar` : "Sedang memuat"}</small>
+      <div class="m-uang"><span>Uang masuk</span><b>${a ? u(a.masuk) : "…"}</b><small>${a ? `${a.nLunas} pesanan sudah dibayar${a.bayarUtang ? `, dan bayar utang ${rp(a.bayarUtang)}` : ""}` : "Sedang memuat"}</small>
         <div class="m-dua"><div><span>Uang keluar</span><b>${a ? u(a.keluar) : "…"}</b></div><div><span>Sisanya</span><b>${a ? u(a.untung) : "…"}</b></div></div></div>
       ${kartuTarget()}
       ${belum.length ? `<div class="m-info">${ik("peringatan")}<div>${belum.length} pesanan belum dibayar: ${rp(jumlah(belum))}</div></div>` : ""}
+      ${a && a.utang.length ? `<button type="button" class="m-info m-utang" data-m="utang">${ik("catatan")}<div>${a.utang.length} orang masih utang: ${rp(a.utangUang)}</div><span>Lihat</span></button>` : ""}
       ${a && a.laciSelisih < 0 ? `<div class="m-info merah">${ik("peringatan")}<div>Uang di laci kurang ${rp(-a.laciSelisih)}</div></div>` : ""}
       <div class="m-tombol">
         <button type="button" class="m-besar" data-m="beli">${ik("keranjang")} Catat belanja</button>
@@ -1935,6 +1964,10 @@ const LAYAR = {
       ${"tutup" in SET || "antar" in SET ? `<div class="m-warung"><div><b class="${SET.tutup ? "merah-t" : "hijau-t"}">Warung ${SET.tutup ? "TUTUP" : "BUKA"}</b><small>${SET.tutup ? "Pembeli di web tidak bisa pesan" : "Pembeli di web bisa pesan"}</small></div>
         <button type="button" class="tombol ${SET.tutup ? "hijau" : ""}" data-m="warung">${SET.tutup ? "Buka lagi" : "Tutup"}</button></div>` : ""}
       <div class="m-bawah"><a href="kasir.html">Papan kasir</a><button type="button" data-m="lengkap">Tampilan lengkap</button></div>`;
+  },
+  utang(){
+    const o = orangUtang();
+    return kepalaM("Utang pembeli") + (o.length ? `<div class="m-info"><div>${o.length} orang, semuanya ${rp(jumlah(o, x => x.sisa))}</div></div><p>Tekan nama untuk lihat rinciannya. Yang mencatat utang dan bayarnya kasir.</p><div class="m-daftar">${daftarUtang()}</div>` : `<div class="kosong">Tidak ada yang utang</div>`);
   },
   beli(){
     const daftar = [...BAHAN, ...bahanKurang().map(([nama, satuan]) => ({nama, satuan}))];
@@ -1982,13 +2015,13 @@ const LAYAR = {
     const S = sah().slice().sort((a, b) => b.id - a.id), nama = {hari: "hari ini", kemarin: "kemarin", bulan: "bulan ini"}[periode] || "";
     return kepalaM(`Pesanan ${nama}`) + (S.length ? `<div class="m-daftar">${S.slice(0, 100).map(p => `<div class="m-baris"><div><b>#${p.nomor} ${esc(namaRapi(p.nama))}</b>
         <small>${periode === "bulan" ? tglIndo(p.tanggal) + " · " : ""}${p.waktu.slice(11, 16).replace(":", ".")} · ${p.isi.map(x => `${x.n} ${esc(x.nama)}`).join(", ")}</small></div>
-        <div class="m-kanan"><b>${rp(p.total)}</b><span class="label ${p.lunas ? "l-hijau" : "l-kuning"}">${p.lunas ? "Lunas" : "Belum bayar"}</span></div></div>`).join("")}</div>${S.length > 100 ? `<p>Yang tampil 100 pesanan terbaru.</p>` : ""}`
+        <div class="m-kanan"><b>${rp(p.total)}</b><span class="label ${p.lunas ? "l-hijau" : "l-kuning"}">${p.lunas ? "Lunas" : diutang(p) ? "Utang" : "Belum bayar"}</span></div></div>`).join("")}</div>${S.length > 100 ? `<p>Yang tampil 100 pesanan terbaru.</p>` : ""}`
       : `<div class="kosong">Belum ada pesanan ${nama}</div>`);
   }
 };
 function gambarMudah(){ if (modeMudah) $("mudah").innerHTML = LAYAR[layarM](); }
 /* Data baru datang: layar yang sedang diketik jangan digambar ulang */
-function segarkanMudah(){ if (modeMudah && ["depan","target","beli","stok","habis","jual"].includes(layarM)) gambarMudah(); }
+function segarkanMudah(){ if (modeMudah && layarM === "utang" && !document.querySelector("#mudah details[open]")) return gambarMudah(); if (modeMudah && ["depan","target","beli","stok","habis","jual"].includes(layarM)) gambarMudah(); }
 
 const hargaM = () => +$("m-harga").value.replace(/\D/g, "") || 0;
 function cekRibu(){   // orang sering mengetik 70 untuk 70 ribu

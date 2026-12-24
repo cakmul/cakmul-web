@@ -91,6 +91,7 @@ function _waktuTampil(t){
 
 function _teksBayar(t){
   if (ojolStruk(t) || t.bayar === "ojol") return "Lewat aplikasi" + (ojolStruk(t) ? ` (${ojolStruk(t)})` : "") + " · LUNAS";
+  if (t.bayar === "utang") return "Utang · BELUM BAYAR";
   if (t.bayar === "qris") return t.lunas ? "QRIS · LUNAS" : "QRIS (bukti transfer saya lampirkan)";
   if (t.lunas) return "Tunai · LUNAS";
   return t.antar ? "Tunai ke kurir" : "Tunai di kasir";
@@ -146,7 +147,7 @@ function htmlStrukCetak(t){
   <div class="s-garis"></div>
   ${t.diskon ? baris("Subtotal", _rp(t.total + t.diskon)) + baris(_esc(t.promo || "Diskon"), "-" + _rp(t.diskon)) : ""}
   ${baris("TOTAL", _rp(t.total), "s-total")}
-  ${baris("Bayar", ojolStruk(t) ? "Lewat aplikasi" : t.bayar === "qris" ? "QRIS" : "Tunai")}
+  ${baris("Bayar", ojolStruk(t) ? "Lewat aplikasi" : t.bayar === "utang" ? "Utang" : t.bayar === "qris" ? "QRIS" : "Tunai")}
   ${t.uang ? baris("Uang", _rp(t.uang)) + baris("Kembali", _rp(Math.max(0, t.uang - t.total)), "s-tebal") : ""}
   ${baris("Status", t.lunas ? "LUNAS" : "BELUM LUNAS", "s-tebal")}
   ${t.catatan ? `<div class="s-kecil">Catatan: ${_esc(t.catatan)}</div>` : ""}
@@ -246,7 +247,7 @@ function strukEscPos(t){
   s += E.garis;
   if (t.diskon) s += _duaSisi("Subtotal", _rp(t.total + t.diskon)) + _duaSisi(_bersih(t.promo || "Diskon"), "-" + _rp(t.diskon));
   s += E.tebal + E.tinggi + _duaSisi("TOTAL", _rp(t.total)) + E.biasa + E.tipis;
-  s += _duaSisi("Bayar", ojolStruk(t) ? "Lewat aplikasi" : t.bayar === "qris" ? "QRIS" : "Tunai");
+  s += _duaSisi("Bayar", ojolStruk(t) ? "Lewat aplikasi" : t.bayar === "utang" ? "Utang" : t.bayar === "qris" ? "QRIS" : "Tunai");
   if (t.uang) s += _duaSisi("Uang", _rp(t.uang)) + E.tebal + _duaSisi("Kembali", _rp(Math.max(0, t.uang - t.total))) + E.tipis;
   s += E.tebal + _duaSisi("Status", t.lunas ? "LUNAS" : "BELUM LUNAS") + E.tipis;
   if (t.catatan) s += _bungkus("Catatan: " + t.catatan);
