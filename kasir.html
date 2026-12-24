@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Kasir · Cak Mul</title>
 <link rel="icon" type="image/svg+xml" href="ikon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
-<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-app-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="ikon-apple-180.png">
 <meta name="theme-color" content="#19532B">
 <link rel="manifest" href="app-kasir.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -346,6 +346,28 @@
   @keyframes turun{from{transform:translate(-50%,-20px);opacity:0}}
   .notif button{animation-name:turun2}
   @keyframes turun2{from{transform:translateY(-20px);opacity:0}}
+  .pita-grup,.lipatan{display:contents}
+  /* Layar mudah di tablet miring yang pendek: tombol pesanan baru naik sebaris dengan kepala */
+  @media (min-width:900px) and (max-height:820px){
+    .dapur-kepala{min-height:76px}
+    .dapur-baru{position:absolute;top:calc(8px + env(safe-area-inset-top));left:300px;right:210px;padding:0;background:none}
+    .dapur-baru button{min-height:60px}
+  }
+  /* ===== Tablet miring & laptop: tiga kolom berkotak, info sebaris, lipatan berdampingan ===== */
+  @media (min-width:901px){
+    header{padding:10px 18px;gap:10px}
+    .logo img{height:60px}
+    .pita-grup{display:flex;gap:12px;padding:0 14px}
+    .pita-grup .pita{flex:1 1 0;min-width:0;margin:12px 0 0}
+    .pita-kas span{flex:0 1 auto;margin-right:8px}
+    .papan{align-items:stretch;gap:12px;padding:12px 14px}
+    .kolom{background:rgba(251,245,230,.75);border:2px solid var(--garis);border-radius:18px;padding:12px;min-width:0}
+    .kolom h2{font-size:19px;white-space:nowrap}
+    .lipatan{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 14px;align-items:start}
+    .lipatan .riwayat{margin:0;padding:2px 14px;background:var(--kertas);border:2px solid var(--garis);border-radius:14px;min-width:0}
+    .lipatan .uang-hari summary{--lubang-ikon:var(--kertas)}
+    .lipatan .ringkasan div{background:#fff}
+  }
   @media (max-width:900px){
     .tab{display:flex}
     .papan{grid-template-columns:1fr;padding-top:10px}
@@ -445,9 +467,11 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 
 <div class="putus" id="putus">Tidak tersambung. Cek internet/kuota HP atau tablet, lalu tunggu sebentar.</div>
 <div class="pita pita-tutup" id="pita-tutup" hidden><span><i data-ikon="gembok"></i> Warung TUTUP untuk pesanan online<small id="pita-tutup-ket"></small></span><button id="buka-lagi"><i data-ikon="gembok-buka"></i> Buka lagi</button></div>
+<div class="pita-grup">
 <div class="pita pita-kas" id="pita-kas" hidden><span><i data-ikon="uang"></i> Belum buka kas hari ini<small>Hitung uang di laci dulu sebelum jualan.</small></span><button data-buka-kas>Buka kas</button><button class="nanti" id="kas-nanti">Nanti</button></div>
 <div class="pita pita-info" id="pita-habis" hidden><span id="teks-habis"></span><button data-buka="habis">Ubah</button></div>
 <div class="pita pita-info" id="pita-antar" hidden><span><i data-ikon="motor"></i> Antar sedang DITUTUP<small>Pembeli online cuma bisa ambil sendiri.</small></span><button id="antar-buka">Buka antar</button></div>
+</div>
 
 <nav class="tab" id="tab">
   <button data-tab="baru" class="aktif">Baru<span class="jml" id="j-baru">0</span></button>
@@ -461,8 +485,10 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
   <section class="kolom" data-kolom="siap"><h2>③ Siap (diambil / diantar) <span class="jml" id="h-siap">0</span></h2><div id="k-siap"></div></section>
 </main>
 
+<div class="lipatan">
 <details class="riwayat uang-hari" id="uang-hari"><summary><i data-ikon="uang"></i> Uang masuk hari ini</summary><div class="ringkasan" id="ringkasan"></div></details>
 <details class="riwayat" id="riwayat"><summary>Selesai & batal hari ini</summary><div id="k-riwayat"></div></details>
+</div>
 
 <nav class="bawah" id="bawah">
   <button data-buka="kas"><i data-ikon="uang" data-skala="1"></i>Uang laci<span class="lencana" id="lencana-kas" hidden>!</span></button>
@@ -503,7 +529,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798077287;
+window.VERSI_WEB = 1798101341;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -514,9 +540,9 @@ window.VERSI_WEB = 1798077287;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798077287"></script>
-<script src="menu.js?v=1798077287"></script>
-<script src="struk.js?v=1798077287"></script>
+<script src="cloud.js?v=1798101341"></script>
+<script src="menu.js?v=1798101341"></script>
+<script src="struk.js?v=1798101341"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);

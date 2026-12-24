@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Pemilik · Cak Mul</title>
 <link rel="icon" type="image/svg+xml" href="ikon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
-<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-app-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="ikon-apple-180.png">
 <meta name="theme-color" content="#19532B">
 <link rel="manifest" href="app-pemilik.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -626,7 +626,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798077287;
+window.VERSI_WEB = 1798101341;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -637,9 +637,9 @@ window.VERSI_WEB = 1798077287;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798077287"></script>
-<script src="menu.js?v=1798077287"></script>
-<script src="struk.js?v=1798077287"></script>
+<script src="cloud.js?v=1798101341"></script>
+<script src="menu.js?v=1798101341"></script>
+<script src="struk.js?v=1798101341"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);

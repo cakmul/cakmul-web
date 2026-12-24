@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cak Mul · Nasi Bebek Madura, Pitara Depok</title>
 <link rel="icon" type="image/svg+xml" href="ikon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="ikon-512.png">
-<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-app-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="ikon-apple-180.png">
 <meta name="theme-color" content="#19532B">
 <link rel="manifest" href="app-pembeli.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@
     --krem:#F3E8CC; --kertas:#FBF5E6; --tinta:#19532B; --abu:#4D6149;
     --merah:#D42518; --merah-gelap:#A81C12; --kuning:#FFCA26; --garis:#E3D4AE;
     --wortel:#F86015; --kiwi:#9ABC04; --kiwi-tulisan:#0F2E18;
-    --tinggi-kepala:60px; --tinggi-bar:76px;
+    --tinggi-kepala:84px; --tinggi-bar:76px;
     /* Ukuran huruf: judul > bagian > nama menu > isi > kecil */
     --f-judul:28px; --f-bagian:21px; --f-nama:18px; --f-isi:17px; --f-kecil:16px;
   }
@@ -44,7 +44,7 @@
   header{position:sticky;top:0;z-index:30;height:var(--tinggi-kepala);background:var(--tinta);color:#fff;
     display:flex;align-items:center;justify-content:space-between;padding:0 18px}
   .logo{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-weight:800;font-size:22px;letter-spacing:-.3px;text-decoration:none;color:#fff}
-  .logo img{height:52px;width:auto;display:block}
+  .logo img{height:68px;width:auto;display:block}
   .logo img[hidden]{display:none}
   .logo-teks span{color:var(--kuning)}
   .status{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;font-weight:700;
@@ -321,9 +321,9 @@
 
   /* HP: kategori pindah ke atas */
   @media (max-width:760px){
-    :root{--tinggi-kepala:58px}
-    .logo img{height:48px}
-    header{padding:0 14px}
+    :root{--tinggi-kepala:64px}
+    .logo img{height:46px}
+    header{padding:0 12px}
     .logo{font-size:20px}
     .kios{display:block}
     .samping{position:sticky;top:var(--tinggi-kepala);z-index:20;width:auto;height:auto;display:flex;gap:8px;
@@ -352,7 +352,15 @@
     .kartu .teks{padding:10px 10px 10px 12px}
     .bantuan{padding:8px 12px}
     .status{padding:6px 10px}
+    /* Logo besar di tengah. Saat digulir, kepala naik sejauh --susut dan logo mengecil (--p 0..1 diisi skrip), jadi menu tetap lega. */
+    body:not(.mode-kasir){--susut:44px}
+    body:not(.mode-kasir) header{height:calc(var(--tinggi-kepala) + var(--susut));top:calc(-1 * var(--susut))}
+    body:not(.mode-kasir) .kanan-kepala{display:contents}
+    body:not(.mode-kasir) .logo{position:absolute;left:50%;top:50%;translate:-50% calc(-50% + var(--p,0) * var(--susut) / 2);scale:calc(1 - var(--p,0) * .44)}
+    body:not(.mode-kasir) .logo img{height:92px}
+    body:not(.mode-kasir) :is(.status,.bantuan){translate:0 calc(var(--p,0) * var(--susut) / 2)}
   }
+  @media (max-width:350px){ body:not(.mode-kasir) .logo img{height:72px} }
   @media (min-width:761px){
     .tirai{align-items:center}
     .lembar{border-radius:20px}
@@ -511,7 +519,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798077287;
+window.VERSI_WEB = 1798101341;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -522,9 +530,9 @@ window.VERSI_WEB = 1798077287;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798077287"></script>
-<script src="menu.js?v=1798077287"></script>
-<script src="struk.js?v=1798077287"></script>
+<script src="cloud.js?v=1798101341"></script>
+<script src="menu.js?v=1798101341"></script>
+<script src="struk.js?v=1798101341"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -1504,6 +1512,9 @@ window.aturSumberKasir = s => {
   if (s !== sumberKasir){ pesanan.length = 0; pembeli.nama = ""; pembeli.meja = ""; uangDiterima = 0; diskonKasir = 0; if ($("tirai").classList.contains("buka")) tutup(); }
   sumberKasir = s; tandaiSumber(); segarkan();
 };
+/* Logo di kepala mengecil halus saat halaman digulir (HP) */
+const aturLogo = () => document.querySelector("header").style.setProperty("--p", Math.min(1, Math.max(0, scrollY / 44)).toFixed(3));
+addEventListener("scroll", aturLogo, {passive:true}); aturLogo();
 if (MODE_KASIR){
   document.body.classList.add("mode-kasir");
   document.title = "Kasir · " + WARUNG.nama;
