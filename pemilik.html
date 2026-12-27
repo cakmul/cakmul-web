@@ -377,6 +377,17 @@
   .m-hari{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
   .m-hari button{min-height:52px;border:2px solid var(--garis);border-radius:14px;background:var(--kertas);font-weight:800;font-size:17px;padding:4px}
   .m-hari button.aktif{background:var(--tinta);border-color:var(--tinta);color:#fff}
+  .m-hari .m-tanggal{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}
+  .m-hari .m-tanggal svg{width:22px;height:22px;flex:none}
+  .pilih-tgl h2{margin:0 0 12px}
+  .pilih-tgl .cepat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+  .pilih-tgl .cepat button{min-height:52px;border:2px solid var(--garis);border-radius:14px;background:#fff;font-weight:700;font-size:16px;line-height:1.2;padding:4px}
+  .pilih-tgl .cepat button.aktif{border-color:var(--tinta);background:var(--kuning)}
+  .pilih-tgl .dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .pilih-tgl label{display:block;font-weight:700;font-size:17px;color:var(--tinta)}
+  .pilih-tgl input{display:block;width:100%;min-width:0;min-height:56px;margin-top:6px;padding:8px;border:2px solid var(--garis);border-radius:12px;background:#fff;font:inherit;font-size:17px;color:var(--tinta);-webkit-appearance:none;appearance:none}
+  @media(max-width:350px){.pilih-tgl .dua{grid-template-columns:1fr}}
+  .pilih-tgl .hasil{margin:14px 0 0;font-size:18px;font-weight:700}
   .m-uang{background:var(--tinta);color:#fff;border-radius:20px;padding:18px;--lubang-ikon:var(--tinta)}
   .m-uang > span{font-weight:700;font-size:18px}
   .m-uang > b{display:block;font-size:min(42px,10.5vw);line-height:1.15;margin:2px 0}
@@ -743,7 +754,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798226202;
+window.VERSI_WEB = 1798359586;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -754,9 +765,9 @@ window.VERSI_WEB = 1798226202;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798226202"></script>
-<script src="menu.js?v=1798226202"></script>
-<script src="struk.js?v=1798226202"></script>
+<script src="cloud.js?v=1798359586"></script>
+<script src="menu.js?v=1798359586"></script>
+<script src="struk.js?v=1798359586"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -849,8 +860,12 @@ $("form-pin").addEventListener("submit", async e => {
 
 /* ===== periode ===== */
 let periode = "hari";
+const teksRentang = (d, s) => d === s ? tglPanjang(d) : d.slice(0, 4) === s.slice(0, 4) ? `${tglIndo(d)} – ${tglIndo(s)} ${s.slice(0, 4)}` : `${tglIndo(d)} ${d.slice(0, 4)} – ${tglIndo(s)} ${s.slice(0, 4)}`;
+/* Nama waktu yang sedang dilihat, dipakai di tampilan mudah */
+const namaPeriode = () => ({hari: "Hari ini", kemarin: "Kemarin", bulan: "Bulan ini"}[periode] || teksRentang($("dari").value, $("sampai").value));
 function aturPeriode(p){
   periode = p;
+  if (p === "pilih") return document.querySelectorAll("#periode button").forEach(x => x.classList.remove("aktif"));   // tanggal pilihan sendiri: isi Dari & Sampai dibiarkan
   const n = new Date(); let a = new Date(n), b = new Date(n);
   if (p === "kemarin"){ a.setDate(n.getDate()-1); b = new Date(a); }
   if (p === "7") a.setDate(n.getDate()-6);
@@ -863,7 +878,7 @@ $("periode").addEventListener("click", e => { const b = e.target.closest("button
 ["dari","sampai"].forEach(id => $(id).addEventListener("change", () => {
   if (!$("dari").value || !$("sampai").value){ aturPeriode("hari"); return muatSemua(); }   // tanggal dihapus: kembali ke hari ini
   if ($("dari").value > $("sampai").value) $("sampai").value = $("dari").value;
-  document.querySelectorAll("#periode button").forEach(x => x.classList.remove("aktif")); muatSemua();
+  aturPeriode("pilih"); muatSemua();
 }));
 
 /* ===== data ===== */
@@ -876,6 +891,7 @@ async function muatSemua(){
       api(`pesanan?dari=${d}&sampai=${s}`), api(`keluar?dari=${d}&sampai=${s}`), api("bahan"), api("resep"), api("koreksi", undefined, true).catch(() => []),
       api(`kas?dari=${d}&sampai=${s}`, undefined, true).catch(() => []), api(`utang?dari=${d}&sampai=${s}`, undefined, true)]);
     if (hasil.some(h => h.status === "rejected" && h.reason.message === "pin")) return;   // layar PIN sudah dibuka
+    if (d !== $("dari").value || s !== $("sampai").value) return;   // tanggalnya keburu diganti: data ini sudah tidak dipakai
     const ada = hasil.map(h => h.status === "fulfilled"), nilai = (i, lama) => ada[i] ? hasil[i].value : lama;
     PESANAN = nilai(0, PESANAN); KELUAR = nilai(1, KELUAR); BAHAN = nilai(2, BAHAN);
     BAHAN.forEach(b => { b.nama = namaRapi(b.nama); b.satuan = satuanRapi(b.satuan); }); RESEP = nilai(3, RESEP); KOREKSI = nilai(4, KOREKSI);
@@ -1790,7 +1806,7 @@ const BANTUAN = {
     "Salah catat? Buka <b>Catat belanja</b>, cari di bawah, tekan <b>Hapus</b>, lalu catat lagi.",
     "Ada makanan yang habis? Tekan <b>Menu habis</b>, lalu tekan gambarnya.",
     "<b>Belanjaan sejak…</b> = uang yang masuk dibanding uang belanja, dihitung dari belanja bebek terakhir. Garis kecil di tengah = balik modal.",
-    "Mau lihat uang kemarin? Tekan <b>Kemarin</b> di atas.",
+    "Mau lihat uang kemarin? Tekan <b>Kemarin</b> di atas. Tanggal lain? Tekan <b>Pilih tanggal</b>.",
     "Bingung mau balik? Tekan <b>← Kembali</b>."]],
   ringkasan: ["Ringkasan", [
     "Pilih tanggal di atas: <b>Hari ini</b>, <b>7 hari</b>, <b>Bulan ini</b>, dan lainnya.",
@@ -1891,7 +1907,7 @@ addEventListener("popstate", e => {
 function aturMudah(nyala){
   modeMudah = nyala; localStorage.setItem("cakmul_pemilik_mudah", nyala ? "1" : "0");
   document.documentElement.classList.toggle("mode-mudah", nyala);
-  layarM = "depan"; if (nyala && !["hari","kemarin","bulan"].includes(periode)) { aturPeriode("hari"); muatSemua(); }
+  layarM = "depan"; if (nyala && !["hari","kemarin","bulan","pilih"].includes(periode)) { aturPeriode("hari"); muatSemua(); }
   gambarMudah(); scrollTo(0, 0);
 }
 
@@ -1955,7 +1971,8 @@ const LAYAR = {
     const belum = a ? a.belum : [], stokHabis = BAHAN.filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0)).length, nHabis = (SET.habis || []).length;
     const n = new Date(), hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][n.getDay()];
     return `<p class="m-sub">${hari}, ${tglPanjang(tgl(n))}</p>
-      <div class="m-hari">${[["hari","Hari ini"],["kemarin","Kemarin"],["bulan","Bulan ini"]].map(([k, t]) => `<button type="button" data-m-hari="${k}" class="${periode === k ? "aktif" : ""}">${t}</button>`).join("")}</div>
+      <div class="m-hari">${[["hari","Hari ini"],["kemarin","Kemarin"],["bulan","Bulan ini"]].map(([k, t]) => `<button type="button" data-m-hari="${k}" class="${periode === k ? "aktif" : ""}">${t}</button>`).join("")}
+        <button type="button" data-m="tanggal" class="m-tanggal${periode === "pilih" ? " aktif" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${periode === "pilih" ? namaPeriode() : "Pilih tanggal"}</button></div>
       <div class="m-uang"><span>Uang masuk</span><b>${a ? u(a.masuk) : "…"}</b><small>${a ? `${a.nLunas} pesanan sudah dibayar${a.bayarUtang ? `, dan bayar utang ${rp(a.bayarUtang)}` : ""}` : "Sedang memuat"}</small>
         <div class="m-dua"><div><span>Uang keluar</span><b>${a ? u(a.keluar) : "…"}</b></div><div><span>Sisanya</span><b>${a ? u(a.untung) : "…"}</b></div></div></div>
       ${kartuTarget()}
@@ -1976,7 +1993,7 @@ const LAYAR = {
   },
   ambil(){
     const s = jumlah(ambilPribadi(), c => c.uang);
-    return kepalaM("Diambil buat pribadi") + (s ? `<div class="m-info"><div>${{hari: "Hari ini", kemarin: "Kemarin", bulan: "Bulan ini"}[periode] || "Semuanya"} ${rp(s)}</div></div><p>Uang laci yang diambil buat rokok, kopi, dan lain-lain. Ini bukan biaya warung, jadi belum dipotong dari “Sisanya”.</p><div class="m-daftar">${daftarAmbil()}</div>` : `<div class="kosong">Tidak ada uang yang diambil</div>`);
+    return kepalaM("Diambil buat pribadi") + (s ? `<div class="m-info"><div>${namaPeriode()}: ${rp(s)}</div></div><p>Uang laci yang diambil buat rokok, kopi, dan lain-lain. Ini bukan biaya warung, jadi belum dipotong dari “Sisanya”.</p><div class="m-daftar">${daftarAmbil()}</div>` : `<div class="kosong">Tidak ada uang yang diambil</div>`);
   },
   utang(){
     const o = orangUtang();
@@ -2025,9 +2042,9 @@ const LAYAR = {
       return `<button type="button" data-m-habis="${m.no}" class="${h ? "habis" : ""}" aria-pressed="${h}">${m.foto ? `<img src="${m.foto.replace(/\.jpg$/, ".webp")}" alt="" loading="lazy">` : `<div class="m-tanpa">${ik("makan")}</div>`}${esc(m.nama)}<span>${h ? `${ik("silang")} HABIS` : `${ik("centang")} Ada`}</span></button>`; }).join("")}</div>`;
   },
   jual(){
-    const S = sah().slice().sort((a, b) => b.id - a.id), nama = {hari: "hari ini", kemarin: "kemarin", bulan: "bulan ini"}[periode] || "";
+    const S = sah().slice().sort((a, b) => b.id - a.id), nama = periode === "pilih" ? namaPeriode() : namaPeriode().toLowerCase();
     return kepalaM(`Pesanan ${nama}`) + (S.length ? `<div class="m-daftar">${S.slice(0, 100).map(p => `<div class="m-baris"><div><b>#${p.nomor} ${esc(namaRapi(p.nama))}</b>
-        <small>${periode === "bulan" ? tglIndo(p.tanggal) + " · " : ""}${p.waktu.slice(11, 16).replace(":", ".")} · ${p.isi.map(x => `${x.n} ${esc(x.nama)}`).join(", ")}</small></div>
+        <small>${$("dari").value !== $("sampai").value ? tglIndo(p.tanggal) + " · " : ""}${p.waktu.slice(11, 16).replace(":", ".")} · ${p.isi.map(x => `${x.n} ${esc(x.nama)}`).join(", ")}</small></div>
         <div class="m-kanan"><b>${rp(p.total)}</b><span class="label ${p.lunas ? "l-hijau" : "l-kuning"}">${p.lunas ? "Lunas" : diutang(p) ? "Utang" : "Belum bayar"}</span></div></div>`).join("")}</div>${S.length > 100 ? `<p>Yang tampil 100 pesanan terbaru.</p>` : ""}`
       : `<div class="kosong">Belum ada pesanan ${nama}</div>`);
   }
@@ -2035,6 +2052,43 @@ const LAYAR = {
 function gambarMudah(){ if (modeMudah) $("mudah").innerHTML = LAYAR[layarM](); }
 /* Data baru datang: layar yang sedang diketik jangan digambar ulang */
 function segarkanMudah(){ if (modeMudah && layarM === "utang" && !document.querySelector("#mudah details[open]")) return gambarMudah(); if (modeMudah && ["depan","target","beli","stok","habis","jual"].includes(layarM)) gambarMudah(); }
+
+/* Pilih tanggal sendiri: satu hari atau beberapa hari */
+const rentangCepat = () => { const n = new Date(), h = x => tgl(new Date(n.getFullYear(), n.getMonth(), n.getDate() + x)), senin = (n.getDay() + 6) % 7;
+  return {minggu: ["Minggu ini", h(-senin), h(0)], minggulalu: ["Minggu lalu", h(-senin - 7), h(-senin - 1)],
+    bulanlalu: ["Bulan lalu", tgl(new Date(n.getFullYear(), n.getMonth() - 1, 1)), tgl(new Date(n.getFullYear(), n.getMonth(), 0))]}; };
+function pilihTanggal(){
+  const kini = tgl(new Date()), [d, s] = periode === "pilih" ? [$("dari").value, $("sampai").value] : [kini, kini];
+  buka(`<form id="form-tanggal" class="pilih-tgl" novalidate><h2>Mau lihat tanggal berapa?</h2>
+    <div class="cepat">${Object.entries(rentangCepat()).map(([k, [t]]) => `<button type="button" data-cepat="${k}">${t}</button>`).join("")}</div>
+    <div class="dua"><label>Dari<input type="date" id="tgl-dari" value="${d}" max="${kini}"></label><label>Sampai<input type="date" id="tgl-sampai" value="${s}" max="${kini}"></label></div>
+    <p class="hasil" id="tgl-hasil" role="status"></p>
+    <div class="aksi"><button class="tombol tipis" type="button" data-tutup>Batal</button><button class="tombol hijau" id="tgl-lihat">Lihat</button></div></form>`);
+  segarkanTanggal();
+}
+function segarkanTanggal(){
+  const d = $("tgl-dari").value, s = $("tgl-sampai").value, siap = !!(d && s), kini = tgl(new Date()), lewat = siap && (d > kini || s > kini);
+  $("tgl-hasil").textContent = !siap ? "Isi tanggal Dari dan Sampai" : lewat ? "Tanggal itu belum datang. Paling akhir hari ini." : `${teksRentang(d, s)} (${selisihHari(d, s) + 1} hari)`;
+  $("tgl-lihat").disabled = !siap || lewat;
+  document.querySelectorAll("[data-cepat]").forEach(b => { const [, a, z] = rentangCepat()[b.dataset.cepat]; b.classList.toggle("aktif", a === d && z === s); });
+}
+/* Dari lebih baru daripada Sampai: tanggal satunya ikut, jadi rentangnya tidak pernah terbalik */
+$("lembar").addEventListener("change", e => {
+  if (!["tgl-dari","tgl-sampai"].includes(e.target.id)) return;
+  const d = $("tgl-dari"), s = $("tgl-sampai");
+  if (d.value && s.value && d.value > s.value) (e.target === d ? s : d).value = e.target.value;
+  segarkanTanggal();
+});
+$("lembar").addEventListener("click", e => {
+  const b = e.target.closest("[data-cepat]"); if (!b) return;
+  const [, d, s] = rentangCepat()[b.dataset.cepat]; $("tgl-dari").value = d; $("tgl-sampai").value = s; segarkanTanggal();
+});
+$("lembar").addEventListener("submit", e => {
+  if (e.target.id !== "form-tanggal") return;
+  e.preventDefault(); if ($("tgl-lihat").disabled) return;
+  $("dari").value = $("tgl-dari").value; $("sampai").value = $("tgl-sampai").value;
+  aturPeriode("pilih"); tutup(); gambarMudah(); muatSemua();
+});
 
 const hargaM = () => +$("m-harga").value.replace(/\D/g, "") || 0;
 function cekRibu(){   // orang sering mengetik 70 untuk 70 ribu
@@ -2064,6 +2118,7 @@ $("mudah").addEventListener("click", async e => {
   if (m === "kembali") return keLayar(INDUK[layarM] || "depan");
   if (m === "pulang") return keLayar("depan");
   if (m === "lengkap") return aturMudah(false);
+  if (m === "tanggal") return pilihTanggal();
   if (m === "laporan") return $("cetak-laporan").click();
   if (m === "warung"){ const tt = !!SET.tutup;
     return buka(`<h2>${tt ? "Buka warung lagi?" : "Tutup warung sekarang?"}</h2><p style="font-size:18px">${tt ? "Pembeli di web bisa pesan lagi." : "Pembeli di web tidak bisa pesan sampai warung dibuka lagi."}</p>
