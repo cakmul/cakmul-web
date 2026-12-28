@@ -252,6 +252,15 @@
   #dapur .dapur-lain{background:#fff;color:var(--tinta);position:relative;--lubang-ikon:#fff}
   .dapur-lain .lencana{min-width:24px;padding:2px 6px;border-radius:99px;background:var(--merah);color:#fff;font-size:14px;text-align:center}
   .dapur-lain .lencana[hidden]{display:none}
+  .lain-besar button:last-child:nth-child(odd){grid-column:1/-1}
+  .lipatan > .tombol-penuh{display:block;width:calc(100% - 28px);margin:8px 14px}
+  .q-isi{display:grid;gap:4px}
+  a.q-simpan{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+  .q-isi label{font-weight:800;font-size:20px;margin-top:8px}
+  .q-total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px;padding:14px 16px;border-radius:14px;background:var(--kuning);font-weight:800;font-size:20px}
+  .q-total b{font-size:30px;white-space:nowrap}
+  .q-gbr{display:block;width:100%;max-width:340px;height:auto;margin:10px auto;border:2px solid var(--garis);border-radius:16px}
+  .q-cek{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--kuning);font-weight:800;font-size:18px;line-height:1.35}
   .lain-besar{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
   .lain-besar button{min-height:96px;padding:8px 6px;border:3px solid var(--garis);border-radius:18px;background:#fff;color:var(--tinta);font-weight:800;font-size:19px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;--lubang-ikon:#fff}
   @media (min-width:700px){ .lain-besar{grid-template-columns:repeat(4,1fr)} }
@@ -416,6 +425,7 @@
     .pita-grup{display:flex;gap:12px;padding:0 14px}
     .pita-grup .pita{flex:1 1 0;min-width:0;margin:12px 0 0}
     .pita-kas span{flex:0 1 auto;margin-right:8px}
+    .lipatan > .tombol-penuh{grid-column:1/-1;width:100%;margin:0}
     .lipatan{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 14px;align-items:start}
     .lipatan .riwayat{margin:0;padding:2px 14px;background:var(--kertas);border:2px solid var(--garis);border-radius:14px;min-width:0}
     .lipatan .uang-hari summary{--lubang-ikon:var(--kertas)}
@@ -526,6 +536,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 </main>
 
 <div class="lipatan">
+<button class="tombol-penuh putih" data-buka="qris"><i data-ikon="kodeqr"></i> Kirim QRIS kemasan</button>
 <details class="riwayat uang-hari" id="uang-hari"><summary><i data-ikon="uang"></i> Uang masuk hari ini</summary><div class="ringkasan" id="ringkasan"></div></details>
 <details class="riwayat" id="riwayat"><summary>Selesai & batal hari ini</summary><div id="k-riwayat"></div></details>
 </div>
@@ -570,7 +581,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798425260;
+window.VERSI_WEB = 1798426011;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -581,16 +592,18 @@ window.VERSI_WEB = 1798425260;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798425260"></script>
-<script src="menu.js?v=1798425260"></script>
+<script src="cloud.js?v=1798426011"></script>
+<script src="menu.js?v=1798426011"></script>
 <script>window.HALAMAN_KASIR = true;</script>
-<script src="struk.js?v=1798425260"></script>
+<script src="struk.js?v=1798426011"></script>
+<script src="qris.js?v=1798426011"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Ikon siluet (struk.js) + beberapa ikon tambahan khusus papan kasir, gaya sama */
 Object.assign(IKON_SILUET, {
+  kodeqr: '<path fill-rule="evenodd" d="M3 3h8v8H3zM5.4 5.4v3.2h3.2V5.4zM13 3h8v8h-8zM15.4 5.4v3.2h3.2V5.4zM3 13h8v8H3zM5.4 15.4v3.2h3.2v-3.2z"/><path d="M13 13h3.4v3.4H13zM17.6 17.6H21V21h-3.4zM17.6 13H21v3h-3.4zM13 18h3v3h-3z"/>',
   hapus: '<path d="M9 5h10.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.5-7z"/>' + _l("M11.5 9.5l5 5M16.5 9.5l-5 5", 2),
   "uang-keluar": '<rect x="2.5" y="10.5" width="19" height="11" rx="2.5"/>' + _lb('<circle cx="12" cy="16" r="2.5"/>') + _g("M12 7.5V2.5M9.2 4.8L12 2.2l2.8 2.6", 2.4),
   payung: '<path d="M2.5 12.5a9.5 9.5 0 0 1 19 0z"/>' + _g("M12 3V2M12 12.5v6.3a2.2 2.2 0 0 1-4.4 0", 2.2),
@@ -1182,8 +1195,44 @@ function bukaLainnya(){
     ${t("ambil", "uang-keluar", "Ambil uang")}${t("utang", "catatan", "Utang")}
     ${t("kas", "uang", KAS && KAS.buka === null ? "Buka kas" : "Uang laci")}${t("stok", "kotak", "Stok bahan")}
     ${t("warung", SET.tutup ? "gembok" : "toko", SET.tutup ? "Warung tutup" : "Warung buka")}${t("printer", "cetak", "Printer struk")}
-    ${t("bantuan", "tanya", "Cara pakai")}<button data-keluar-dapur>${ik("struk", 1.7)}Papan lengkap</button></div>`, "lainnya");
+    ${t("qris", "kodeqr", "Kirim QRIS")}${t("bantuan", "tanya", "Cara pakai")}<button data-keluar-dapur>${ik("struk", 1.7)}Papan lengkap</button></div>`, "lainnya");
 }
+
+/* ===== Kirim QRIS kemasan: ketik harga barang + ongkir, keluar QR dengan nominal terisi, kirim ke WA pembeli. Tidak dicatat di pendapatan. ===== */
+let qBarang = 0, qOngkir = 0, qBerkas = null;
+const kolomQ = (id, judul, nilai, contoh) => `<label for="${id}">${judul}</label><input class="isian" id="${id}" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="mis. ${contoh}" value="${nilai ? nilai.toLocaleString("id-ID") : ""}">`;
+function bukaQris(){ qBarang = qOngkir = 0; qBerkas = null; gambarQris(); }
+function gambarQris(){
+  bukaSheet(`<h2>${ik("kodeqr")} Kirim QRIS</h2><p class="sub">Buat pesanan kemasan dari WA.</p>
+    <div class="q-isi">${kolomQ("q-barang", "Total di WA", qBarang, "115.000")}${kolomQ("q-ongkir", "Ongkir", qOngkir, "20.000")}</div>
+    <div class="q-total"><span>Pembeli bayar</span><b id="q-total">${rp(qBarang + qOngkir)}</b></div>
+    <button class="tombol-penuh hijau" id="q-buat">${ik("kodeqr")} Buat QR</button>`, "qris");
+}
+async function buatQris(){
+  if (!qBarang) return kabar("Ketik dulu total di WA", true);
+  if (qBarang < 1000 || (qOngkir && qOngkir < 1000)) return kabar("Ketik lengkap sampai ribuan, misalnya 20.000", true);
+  if (qBarang + qOngkir > 10000000) return kabar("QRIS paling banyak Rp10.000.000", true);
+  if (!qOngkir && !(await tanya({judul: "Ongkir kosong", teks: "Memang tanpa ongkir?", ya: "Ya, tanpa ongkir", tidak: "Isi ongkir"}))) return;
+  const total = qBarang + qOngkir, c = gambarQrisKirim(qBarang, qOngkir), blob = await new Promise(r => c.toBlob(r, "image/png")), nama = `QRIS Cak Mul ${total}.png`;
+  qBerkas = new File([blob], nama, {type: "image/png"});
+  const bisa = !!(navigator.canShare && navigator.canShare({files: [qBerkas]})), url = c.toDataURL("image/png");
+  bukaSheet(`<h2>${ik("kodeqr")} QR ${rp(total)}</h2>
+    <img class="q-gbr" src="${url}" alt="QRIS ${rp(total)} atas nama ${esc(WARUNG.namaQris)}">
+    ${bisa ? `<button class="tombol-penuh hijau" id="q-kirim">${ik("hp")} Kirim ke WA</button>` : ""}
+    <a class="tombol-penuh ${bisa ? "putih" : "hijau"} q-simpan" href="${url}" download="${nama}">${ik("unduh")} Simpan gambar</a>
+    <button class="tombol-penuh putih" id="q-ubah">${ik("balik")} Ubah angka</button>
+    <p class="q-cek">Cek uang ${rp(total)} sudah masuk, baru kirim barangnya.</p>`, "qris-jadi");
+}
+async function kirimQris(){
+  try { await navigator.share({files: [qBerkas]}); }
+  catch(e){ if (e.name !== "AbortError") kabar("Belum bisa kirim. Tekan Simpan gambar, lalu kirim dari galeri.", true); }
+}
+document.addEventListener("input", e => {
+  if (e.target.id !== "q-barang" && e.target.id !== "q-ongkir") return;
+  const n = Math.min(99999999, angkaDari(e.target.value)); e.target.value = n ? n.toLocaleString("id-ID") : "";
+  if (e.target.id === "q-barang") qBarang = n; else qOngkir = n;
+  $("q-total").textContent = rp(qBarang + qOngkir);
+});
 
 /* ===== Printer struk ===== */
 /* Sesudah lunas: cetak sendiri kalau "Cetak otomatis" nyala, kalau tidak ditanya dulu. Kembalian selalu ditampilkan besar. */
@@ -1409,6 +1458,10 @@ document.addEventListener("click", async e => {
   if (b.dataset.buka === "stok") return bukaStok();
   if (b.dataset.buka === "utang") return bukaUtang();
   if (b.dataset.buka === "ambil") return bukaAmbil();
+  if (b.dataset.buka === "qris") return bukaQris();
+  if (b.id === "q-buat") return buatQris();
+  if (b.id === "q-ubah") return gambarQris();
+  if (b.id === "q-kirim") return kirimQris();
   if (b.dataset.buka === "bantuan") return bukaBantuan();
   if (b.dataset.buka === "lainnya") return bukaLainnya();
   if (b.dataset.ambilUntuk){ ambilUntuk = b.dataset.ambilUntuk; b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("pilih", x === b); x.setAttribute("aria-pressed", x === b); }); return; }

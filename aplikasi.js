@@ -111,7 +111,7 @@ function layarMenu(){
   const k = KAT.find(x => x.k === kat), chip = [KAT.at(-1), ...KAT.slice(0,-1)];
   const kelompok = kat === "semua" ? [["Pakai nasi",SARING[0].s],["Tanpa nasi",SARING[1].s],["Lauk tambahan",lauk],["Minum",minuman],["Kemasan, kirim ke seluruh Indonesia",kemasan]] : [["",k.s]];
   return `${pitaTutup()}<div class="saring" id="chip">${chip.map(x => `<button data-kat="${x.k}" class="${x.k===kat?"on":""}" aria-pressed="${x.k===kat}">${x.n}</button>`).join("")}</div>
-  ${kat === "kemasan" ? `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Masukkan ke keranjang, lalu kirim lewat WA. Dikirim 3 hari setelah lunas. Khusus ungkep cuma bisa pakai kurir instan dari Depok.</p>` : ""}${kelompok.map(([n,s],i) => `<section ${i ? 'class="bagian"' : ""}>${n ? `<div class="kepala-b"><h2>${n}</h2></div>` : ""}<div class="dua">${urut(MENU.filter(s)).map(petak).join("")}</div></section>`).join("")}`;
+  ${kat === "kemasan" ? `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Masukkan ke keranjang, lalu kirim lewat WA. Stok ada: langsung dikirim setelah lunas. Stok kosong: 3 hari. Khusus ungkep cuma bisa pakai kurir instan dari Depok.</p>` : ""}${kelompok.map(([n,s],i) => `<section ${i ? 'class="bagian"' : ""}>${n ? `<div class="kepala-b"><h2>${n}</h2></div>` : ""}<div class="dua">${urut(MENU.filter(s)).map(petak).join("")}</div></section>`).join("")}`;
 }
 function layarPesanan(){
   const r = simpan.baca();
@@ -187,7 +187,7 @@ gambarTerkirim = (asli => () => { const t = terakhir, d = simpan.baca();
 const tabKeranjang = kini => !pesanan.length || !po.length ? "" : `<div class="tab-k">${[["makan","Dari warung",pesanan.reduce((a,p) => a + p.n, 0)],["po","Pre-order",jumlahPO()]]
   .map(([k,n,j]) => `<button data-tab-k="${k}" class="${k===kini?"on":""}" aria-pressed="${k===kini}">${n} (${j})</button>`).join("")}</div>`;
 const penerima = {nama:"", kota:""};
-const teksPO = () => `Halo ${WARUNG.nama}, saya mau pre-order:\n${po.map(p => { const m = menuDari(p.no); return `- ${m.nama}${p.bagian ? ` (${p.bagian})` : ""}${m.instan ? ", kurir instan" : ""}, ${p.n} pcs, ${rp(hargaK(m,p.bagian)*p.n)}`; }).join("\n")}\nTotal ${rp(totalPO())}, belum ongkir\n\nNama: ${penerima.nama || pembeli.nama || ""}\nDikirim ke: ${penerima.kota}\nMohon info ongkir dan QRIS-nya.`;
+const teksPO = () => `Halo ${WARUNG.nama}, saya mau pre-order:\n${po.map(p => { const m = menuDari(p.no); return `- ${m.nama}${p.bagian ? ` (${p.bagian})` : ""}${m.instan ? ", kurir instan" : ""}, ${p.n} pcs, ${rp(hargaK(m,p.bagian)*p.n)}`; }).join("\n")}\nTotal ${rp(totalPO())}, belum ongkir\n\nNama: ${penerima.nama || pembeli.nama || ""}\nDikirim ke: ${penerima.kota}\nMohon info stok, ongkir, dan QRIS-nya.`;
 function gambarPO(){
   lembarJenis = "po"; kelas("l-penuh");
   $("lembar").innerHTML = `<div class="k-kepala"><button data-aksi="tutup" aria-label="Kembali">${G.kembali}</button><div><h2>Keranjang</h2><p>${jumlahPO()} kemasan pre-order</p></div><button class="teks-m" data-kosong-po>Kosongkan</button></div>${tabKeranjang("po")}
@@ -197,7 +197,7 @@ function gambarPO(){
     <div class="opsi-grup"><h4>Dikirim ke mana?</h4><label class="label" for="po-nama">Nama kamu</label><input class="isian" id="po-nama" value="${esc(penerima.nama || pembeli.nama || "")}" placeholder="mis. Bu Sri" maxlength="40" autocomplete="name">
       <label class="label" for="po-kota">Kota dan kecamatan</label><input class="isian" id="po-kota" value="${esc(penerima.kota)}" placeholder="mis. Coblong, Bandung" maxlength="60"></div>
     ${po.some(p => menuDari(p.no).instan) ? `<p class="info-po"><b>Ungkep khusus kurir instan</b>Cuma untuk daerah yang terjangkau kurir instan dari Depok.${po.some(p => !menuDari(p.no).instan) ? " Produk lain tetap bisa dikirim ke seluruh Indonesia." : ""}</p>` : ""}
-    ${po.every(p => menuDari(p.no).instan) ? `<p class="info-po">Dikirim 3 hari setelah lunas. Bayar pakai QRIS. Harga belum termasuk ongkir, nanti dikabari lewat WA.</p>` : `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Dikirim dari Depok 3 hari setelah lunas. Bayar pakai QRIS. Harga belum termasuk ongkir, nanti dikabari lewat WA.</p>`}
+    ${po.every(p => menuDari(p.no).instan) ? `<p class="info-po">Stok ada: langsung dikirim setelah lunas. Stok kosong: 3 hari. Bayar pakai QRIS. Harga belum termasuk ongkir. Stok dan ongkir dikabari lewat WA.</p>` : `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Stok ada: langsung dikirim setelah lunas. Stok kosong: 3 hari. Dikirim dari Depok, bayar pakai QRIS. Harga belum termasuk ongkir. Stok dan ongkir dikabari lewat WA.</p>`}
     <div class="kaki-k"><a class="tombol-besar" id="kirim-po" href="${linkWA(teksPO())}" target="_blank" rel="noopener"><span>Pesan lewat WA</span><span>${rp(totalPO())}</span></a></div>`;
 }
 function bukaPO(){ gambarPO(); buka(); }
