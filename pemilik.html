@@ -392,6 +392,15 @@
   .m-uang > span{font-weight:700;font-size:18px}
   .m-uang > b{display:block;font-size:min(42px,10.5vw);line-height:1.15;margin:2px 0}
   .m-uang > small{font-size:16px;opacity:.9}
+  .m-kasir{margin-top:12px;background:#fff;border:2px solid var(--garis);border-radius:20px;padding:14px 16px 4px}
+  .m-kasir h3{margin:0;font-size:18px}
+  .m-kasir > div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--garis)}
+  .m-kasir > div:last-child{border-bottom:0}
+  .m-kasir strong{font-size:min(22px,5.6vw);overflow-wrap:anywhere}
+  .m-kasir small{grid-column:1/-1;font-size:16px;color:var(--abu)}
+  .m-kasir p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+  .m-kasir p span{background:var(--krem,#F4E8CF);border-radius:10px;padding:6px 10px;font-size:16px}
+  .m-kasir .nol strong{color:var(--abu)}
   .m-uang .m-dua{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .m-uang .m-dua div{background:rgba(255,255,255,.13);border-radius:14px;padding:10px;min-width:0}
   .m-uang .m-dua span{display:block;font-size:16px}
@@ -754,7 +763,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798448915;
+window.VERSI_WEB = 1798452413;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -765,9 +774,9 @@ window.VERSI_WEB = 1798448915;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798448915"></script>
-<script src="menu.js?v=1798448915"></script>
-<script src="struk.js?v=1798448915"></script>
+<script src="cloud.js?v=1798452413"></script>
+<script src="menu.js?v=1798452413"></script>
+<script src="struk.js?v=1798452413"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1945,6 +1954,11 @@ async function muatTarget(){
     segarkanMudah();
   } catch(e){}   // gagal dimuat: angka terakhir tetap dipakai
 }
+function kartuPerKasir(){   // siapa yang menerima uangnya: dari nama kasir (PIN) yang mencatat
+  const b = uangPerKasir(lunas(), UTANG.bayar, AKUN.map(k => k.nama));
+  return b.length ? `<div class="m-kasir"><h3>Uang masuk per kasir</h3>${b.map(k => `<div class="${k.uang ? "" : "nol"}"><strong>${esc(k.nama)}</strong><strong>${rp(k.uang)}</strong>
+    <small>${k.n || k.utang ? [k.n ? `${k.n} pesanan` : "", k.utang ? `bayar utang ${rp(k.utang)}` : ""].filter(Boolean).join(", ") : "Belum ada pesanan"}</small>${k.uang ? `<p>${rinciKasir(k, rp)}</p>` : ""}</div>`).join("")}</div>` : "";
+}
 function kartuTarget(){
   if (!TARGET || periode !== "hari") return "";
   if (!TARGET.modal) return `<div class="m-target"><span>Target belanjaan</span><small>Catat belanja dulu. Targetnya nanti muncul di sini.</small></div>`;
@@ -1975,6 +1989,7 @@ const LAYAR = {
         <button type="button" data-m="tanggal" class="m-tanggal${periode === "pilih" ? " aktif" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${periode === "pilih" ? namaPeriode() : "Pilih tanggal"}</button></div>
       <div class="m-uang"><span>Uang masuk</span><b>${a ? u(a.masuk) : "…"}</b><small>${a ? `${a.nLunas} pesanan sudah dibayar${a.bayarUtang ? `, dan bayar utang ${rp(a.bayarUtang)}` : ""}` : "Sedang memuat"}</small>
         <div class="m-dua"><div><span>Uang keluar</span><b>${a ? u(a.keluar) : "…"}</b></div><div><span>Sisanya</span><b>${a ? u(a.untung) : "…"}</b></div></div></div>
+      ${a ? kartuPerKasir() : ""}
       ${kartuTarget()}
       ${belum.length ? `<div class="m-info">${ik("peringatan")}<div>${belum.length} pesanan belum dibayar: ${rp(jumlah(belum))}</div></div>` : ""}
       ${a && a.utang.length ? `<button type="button" class="m-info m-utang" data-m="utang">${ik("catatan")}<div>${a.utang.length} orang masih utang: ${rp(a.utangUang)}</div><span>Lihat</span></button>` : ""}

@@ -119,3 +119,15 @@ const namaStok = nama => stokPotong({nama}) ? String(nama).replace(/ potong$/i, 
 /* Kasir: cuma stok ini, urutannya dari Topan. Beras dan bahan lain dilihat di halaman pemilik. */
 const urutStok = b => STOK_POTONG.findIndex(n => n.toLowerCase() === b.nama.trim().toLowerCase());
 const stokKasir = daftar => daftar.some(stokPotong) ? daftar.filter(stokPotong).sort((a, b) => urutStok(a) - urutStok(b)).map(b => ({...b, nama: namaStok(b.nama)})) : daftar;
+
+/* Uang masuk per kasir (kasir & pemilik): pesanan lunas menurut nama pencatatnya + uang bayar utang menurut penerimanya.
+   Jumlah semua baris = angka "Uang masuk". nama = akun kasir yang tetap ditampilkan walau belum ada uangnya. */
+const TANPA_KASIR = "Tanpa nama kasir";
+function uangPerKasir(lunas, bayarUtang, nama = []){
+  const m = new Map(nama.map(n => [n, {nama: n, n: 0, uang: 0, tunai: 0, qris: 0, ojol: 0, utang: 0}]));
+  const baris = n => { n = String(n || "").trim() || TANPA_KASIR; if (!m.has(n)) m.set(n, {nama: n, n: 0, uang: 0, tunai: 0, qris: 0, ojol: 0, utang: 0}); return m.get(n); };
+  for (const p of lunas){ const b = baris(p.kasir); b.n++; b.uang += p.total; b[["gofood", "grabfood", "shopeefood"].includes(p.sumber) || p.bayar === "ojol" ? "ojol" : p.bayar === "qris" ? "qris" : "tunai"] += p.total; }
+  for (const r of bayarUtang || []){ const b = baris(r.oleh); b.uang += r.uang; b.utang += r.uang; b[r.cara === "qris" ? "qris" : "tunai"] += r.uang; }
+  return [...m.values()].sort((a, b) => b.uang - a.uang);
+}
+const rinciKasir = (b, rp) => [["Tunai", b.tunai], ["QRIS", b.qris], ["Ojol", b.ojol]].filter(x => x[1]).map(([t, u]) => `<span>${t} <b>${rp(u)}</b></span>`).join("");
