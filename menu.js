@@ -102,3 +102,10 @@ if (/(kasir|pemilik)(\.html)?$/.test(location.pathname) || new URLSearchParams(l
 /* Menu bertanda hanyaKasir dibuang dari halaman pembeli; kasir & pemilik tetap melihatnya */
 if (!/(kasir|pemilik)(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get("mode") !== "kasir")
   for (let i = MENU.length - 1; i >= 0; i--) if (MENU[i].hanyaKasir) MENU.splice(i, 1);
+
+/* Stok daging dihitung per POTONG (kasir), belanjanya tetap per EKOR (pemilik, untuk modal).
+   Kalau bahan potongan sudah ada, baris ekor tidak ditampilkan di daftar stok. Lihat supabase/stok potong.sql. */
+const STOK_POTONG = ["Bebek Jumbo", "Bebek Sedang", "Ayam Potong", "Ayam Ketumbar"], STOK_EKOR = ["Bebek", "Ayam"];
+const adaNama = (daftar, b) => daftar.some(n => n.toLowerCase() === String(b.nama).trim().toLowerCase());
+const stokPotong = b => adaNama(STOK_POTONG, b);
+const stokTampil = daftar => daftar.some(stokPotong) ? daftar.filter(b => !adaNama(STOK_EKOR, b)) : daftar;

@@ -754,7 +754,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798426328;
+window.VERSI_WEB = 1798438483;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -765,9 +765,9 @@ window.VERSI_WEB = 1798426328;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798426328"></script>
-<script src="menu.js?v=1798426328"></script>
-<script src="struk.js?v=1798426328"></script>
+<script src="cloud.js?v=1798438483"></script>
+<script src="menu.js?v=1798438483"></script>
+<script src="struk.js?v=1798438483"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1021,7 +1021,7 @@ function gambarRingkasan(){
   $("per-kategori").innerHTML = kk.length ? batang(kk.map(([k, v]) => ({label: k, nilai: v, teks: rp(v)}))) : `<div class="kosong">Belum ada pengeluaran</div>`;
 
   // stok menipis
-  const tipis = BAHAN.filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0));
+  const tipis = stokTampil(BAHAN).filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0));
   const habis = tipis.filter(b => b.stok <= 0).length;
   $("peringatan-stok").innerHTML = tipis.length ? `<div class="peringatan"><div><b>${ik("peringatan")} ${tipis.length} bahan ${habis === tipis.length ? "habis" : habis ? `menipis / habis` : "menipis"}</b>
     <small>${tipis.slice(0, 4).map(b => esc(b.nama)).join(", ")}${tipis.length > 4 ? ` +${tipis.length - 4} lagi` : ""}</small></div>
@@ -1040,7 +1040,7 @@ function modalSatu(x){
   if (bag) kode.push("B:" + bag + (/bebek/i.test(x.nama) ? " Bebek" : " Ayam"));
   let modal = 0;
   for (const k of kode) for (const r of RESEP.filter(r => r.kode === k)){
-    const b = BAHAN.find(b => b.id === r.bahan_id); if (!b) continue;
+    const b = BAHAN.find(b => b.id === r.bahan_id); if (!b || stokPotong(b)) continue;   // potongan cuma untuk stok, modalnya dari ekor
     if (!(b.harga > 0)) return {modal: null, sebab: "harga", bahan: b.nama};
     modal += r.jumlah * b.harga;
   }
@@ -1307,7 +1307,7 @@ $("k-bahan").addEventListener("change", aturFormKeluar);
 /* Isi pilihan Bahan. Paling bawah selalu ada "+ Bahan baru", jadi belanja bisa dicatat walau daftar bahan masih kosong. */
 let isiPilihBahan = "";
 function gambarPilihBahan(){
-  const el = $("k-bahan"), html = perKelompok(BAHAN).map(([j, isi]) => `<optgroup label="${esc(j)}">${isi.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("")}</optgroup>`).join("") + `<option value="baru">+ Baru</option>`;
+  const el = $("k-bahan"), html = perKelompok(BAHAN.filter(b => !stokPotong(b))).map(([j, isi]) => `<optgroup label="${esc(j)}">${isi.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("")}</optgroup>`).join("") + `<option value="baru">+ Baru</option>`;
   if (html === isiPilihBahan) return;   // tidak berubah: jangan digambar ulang, pilihan yang sedang dibuka bisa tertutup sendiri
   const pilih = el.value;
   el.innerHTML = isiPilihBahan = html;
@@ -1377,7 +1377,7 @@ function gambarStok(){
     <button class="tombol hijau" id="isi-bahan-warung">Isi ${kurang.length} bahan sekaligus</button></div>`;
   $("daftar-bahan").hidden = !BAHAN.length;
   $("daftar-bahan").innerHTML = BAHAN.length ? `<div class="daftar-bahan">${
-    perKelompok(BAHAN).map(([j, isi]) => `<h4 class="kel-bahan">${esc(j)}</h4>` + isi.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
+    perKelompok(stokTampil(BAHAN)).map(([j, isi]) => `<h4 class="kel-bahan">${esc(j)}</h4>` + isi.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
       return `<div class="bahan"><div class="bahan-info"><b>${esc(b.nama)}</b><small>min. ${angkaTampil(b.minimum)} ${esc(b.satuan)}</small></div>
         <div class="bahan-stok"><b>${angkaTampil(b.stok)}</b> ${esc(b.satuan)}<span class="label ${st[1]}">${st[0]}</span></div>
         <div class="bahan-tombol"><button class="kecil-btn" data-hitung="${b.id}">Hitung ulang</button><button class="kecil-btn" data-ubah-bahan="${b.id}">Ubah</button></div></div>`; }).join("")).join("")}</div>
@@ -1463,14 +1463,14 @@ document.addEventListener("submit", async e => {
 
 /* Daftar bahan warung dari Topan (24 Des 2026), dikelompokkan supaya gampang dicari. Satuannya tebakan, bisa diganti lewat tombol "Ubah" di tab Stok. */
 const KELOMPOK_BAHAN = [
-  ["Daging & Lauk", [["Bebek","ekor"], ["Ayam","ekor"], ["Tempe","papan"], ["Tahu","bungkus"]]],
+  ["Daging & Lauk", [["Bebek","ekor"], ["Ayam","ekor"], ...STOK_POTONG.map(n => [n, "potong"]), ["Tempe","papan"], ["Tahu","bungkus"]]],
   ["Sayur & Cabe", [["Timun","kg"], ["Kol","kg"], ["Cabe","kg"]]],
   ["Bumbu Dapur", [["Bawang Merah","kg"], ["Bawang Putih","kg"], ["Lengkuas","kg"], ["Jahe","kg"], ["Kunyit","kg"], ["Sereh","ikat"], ["Ketumbar","kg"], ["Jinten","kg"]]],
   ["Garam & Penyedap", [["Garam","bungkus"], ["Royco","bungkus"], ["Micin","bungkus"]]],
   ["Beras, Tepung & Minyak", [["Beras","liter"], ["Tapioka","kg"], ["Tepung Beras","kg"], ["Minyak","liter"]]],
   ["Minuman & Es", [["Teh","bungkus"], ["Jeruk","kg"], ["Gula","kg"], ["Es Batu","bungkus"]]],
   ["Gas & Kemasan", [["Gas","tabung"], ["Kemasan","pcs"]]]];
-const BAHAN_WARUNG = KELOMPOK_BAHAN.flatMap(([, isi]) => isi);
+const BAHAN_WARUNG = KELOMPOK_BAHAN.flatMap(([, isi]) => isi).filter(([nama]) => !stokPotong({nama}));
 const kunciBahan = n => String(n).trim().toLowerCase();
 /* Susun daftar bahan per kelompok: [[judul, [bahan, ...]], ...]. Bahan yang ditambah sendiri masuk "Lain-lain". */
 function perKelompok(daftar){
@@ -1881,7 +1881,7 @@ const GBR_BAHAN = {
   "es batu": '<path d="M24 5l16 8v18l-16 9-16-9V13z" fill="#BFE3F5"/><path d="M8 13l16 8v19L8 31z" fill="#8CC8E8"/><path d="M8 13l16-8 16 8-16 8z" fill="#EAF7FD"/><path d="M29 25l6-3M29 31l4-2M12 20v7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   gas: '<rect x="10" y="15" width="28" height="26" rx="9" fill="#5FAF3E"/><path d="M16 15V7h16v8" fill="none" stroke="#3E7D28" stroke-width="3.5"/><rect x="21" y="9" width="6" height="7" rx="1.5" fill="#777"/><rect x="14" y="40" width="20" height="4" rx="1.5" fill="#3E7D28"/><path d="M24 21c4 5 5 6 5 9a5 5 0 0 1-10 0c0-3 3-4 5-9z" fill="#fff"/>',
 };
-const gbrBahan = nama => { const g = GBR_BAHAN[String(nama).trim().toLowerCase()];
+const gbrBahan = nama => { const n = String(nama).trim().toLowerCase(), g = GBR_BAHAN[stokPotong({nama}) ? n.split(" ")[0] : n];
   return g ? `<svg class="b" viewBox="0 0 48 48" aria-hidden="true">${g}</svg>` : ik("kotak"); };
 const BIAYA = [["Gaji","orang"], ["Listrik & air","api"], ["Sewa","toko"], ["Lainnya","uang"]];
 let modeMudah = localStorage.getItem("cakmul_pemilik_mudah") !== "0", layarM = "depan", pilihM = null, beresM = "", uangTermuat = "";
@@ -1968,7 +1968,7 @@ const LAYAR = {
   },
   depan(){
     const siap = uangTermuat === $("dari").value + $("sampai").value, a = siap ? hitungAngka() : null, u = n => siap ? rp(n) : "…";
-    const belum = a ? a.belum : [], stokHabis = BAHAN.filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0)).length, nHabis = (SET.habis || []).length;
+    const belum = a ? a.belum : [], stokHabis = stokTampil(BAHAN).filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0)).length, nHabis = (SET.habis || []).length;
     const n = new Date(), hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][n.getDay()];
     return `<p class="m-sub">${hari}, ${tglPanjang(tgl(n))}</p>
       <div class="m-hari">${[["hari","Hari ini"],["kemarin","Kemarin"],["bulan","Bulan ini"]].map(([k, t]) => `<button type="button" data-m-hari="${k}" class="${periode === k ? "aktif" : ""}">${t}</button>`).join("")}
@@ -2000,7 +2000,7 @@ const LAYAR = {
     return kepalaM("Utang pembeli") + (o.length ? `<div class="m-info"><div>${o.length} orang, semuanya ${rp(jumlah(o, x => x.sisa))}</div></div><p>Tekan nama untuk lihat rinciannya. Yang mencatat utang dan bayarnya kasir.</p><div class="m-daftar">${daftarUtang()}</div>` : `<div class="kosong">Tidak ada yang utang</div>`);
   },
   beli(){
-    const daftar = [...BAHAN, ...bahanKurang().map(([nama, satuan]) => ({nama, satuan}))];
+    const daftar = [...BAHAN.filter(b => !stokPotong(b)), ...bahanKurang().map(([nama, satuan]) => ({nama, satuan}))];
     const hariIni = KELUAR.filter(k => k.tanggal === tgl(new Date()));
     return kepalaM("Beli apa?") + perKelompok(daftar).map(([j, isi]) => `<p class="m-sub">${esc(j)}</p><div class="m-pilih">${isi.map(b => `<button type="button" data-m-beli="${esc(JSON.stringify({id: b.id || null, nama: b.nama, satuan: b.satuan}))}">${gbrBahan(b.nama)}${esc(b.nama)}</button>`).join("")}</div>`).join("")
       + `<p class="m-sub">Tidak ada di atas?</p><div class="m-pilih"><button type="button" class="m-baru" data-m-beli='{"baru":true}'>${ik("tambah")}Barang lain</button></div>
@@ -2021,13 +2021,13 @@ const LAYAR = {
       ${p.biaya ? `<label>Buat apa? (boleh kosong)<input class="m-teks" id="m-ket" maxlength="120" autocomplete="off"></label>` : ""}
       <button class="tombol hijau m-simpan">Simpan</button></form>`;
   },
-  beres(){ return `<div class="m-isi m-ok">${ik("centang-bulat")}<h2>Sudah dicatat</h2><p>${esc(beresM)}</p>
+  beres(){ return `<div class="m-isi m-ok">${ik("centang-bulat")}<h2>Sudah dicatat</h2><p>${esc(beresM)}</p>${BAHAN.some(stokPotong) && /^(Bebek|Ayam) /.test(beresM) ? `<p>Sudah dipotong? Isi jumlah potongnya di kasir: <b>Stok bahan</b>, lalu <b>+ Masuk</b>.</p>` : ""}
       <button type="button" class="tombol hijau" data-m="beli">Catat belanja lagi</button><button type="button" class="tombol tipis" data-m="pulang">Selesai</button></div>`; },
   stok(){
     const baris = b => { const s = statusM(b);
       return `<div class="m-baris">${gbrBahan(b.nama)}<div><b>${esc(b.nama)}</b><small>${b.stok > 0 ? `${angkaTampil(b.stok)} ${esc(b.satuan)} ` : ""}<span class="label ${s[1]}">${s[0]}</span></small></div>
           <button type="button" class="kecil-btn" data-m-sisa="${b.id}">Hitung</button></div>`; };
-    return kepalaM("Sisa bahan") + (BAHAN.length ? `<p>Tekan <b>Hitung</b> kalau angkanya beda dengan yang ada di dapur.</p>${perKelompok(BAHAN).map(([j, isi]) => `<p class="m-sub">${esc(j)}</p><div class="m-daftar">${isi.map(baris).join("")}</div>`).join("")}`
+    return kepalaM("Sisa bahan") + (BAHAN.length ? `<p>Tekan <b>Hitung</b> kalau angkanya beda dengan yang ada di dapur.</p>${perKelompok(stokTampil(BAHAN)).map(([j, isi]) => `<p class="m-sub">${esc(j)}</p><div class="m-daftar">${isi.map(baris).join("")}</div>`).join("")}`
       : `<div class="m-isi"><p style="margin-top:0">Belum ada bahan. Sisa bahan muncul sendiri sesudah belanja dicatat.</p><button type="button" class="tombol hijau m-simpan" data-m="beli">Catat belanja</button></div>`);
   },
   sisa(){
