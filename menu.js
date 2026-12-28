@@ -16,7 +16,7 @@ const WARUNG = {
   namaQris: "NASI BEBEK MUL",             // nama yang muncul di aplikasi pembeli saat scan
   // Antar gratis: jarak maksimal (km, garis lurus dari warung) dan minimal belanja.
   // lat/lng = titik warung di Google Maps (tekan lama di peta → angka seperti -6.40, 106.81). null = jarak dicek kasir.
-  antar: {aktif: true, maksKm: 2, minimal: 50000, estimasi: "30 menit – 1 jam", lat: -6.4103861, lng: 106.8004141},  // estimasi sampai, dihitung dari pembayaran
+  antar: {aktif: true, maksKm: 1, minimal: 50000, estimasi: "30 menit – 1 jam", lat: -6.4103861, lng: 106.8004141},  // estimasi sampai, dihitung dari pembayaran
   // Info pesanan jumlah banyak (acara, kantor, hajatan): lewat WA, paling lambat H-berapa.
   pesananBanyak: {aktif: true, hMin: 3}
 };
