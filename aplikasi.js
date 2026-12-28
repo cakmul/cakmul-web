@@ -20,16 +20,18 @@ const G = {
   jam: garis('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   chat: garis('<path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.3-4.4a8.4 8.4 0 1 1 15.7-4.3z"/>')
 };
-const makanan = m => !m.no.startsWith("M");
+const makanan = m => /^[PS]/.test(m.no);
+const minuman = m => m.no.startsWith("M");
 const lauk = m => /^S1[2-7]$/.test(m.no);
 const KAT = [
-  {k:"bebek",  n:"Bebek",       f:"S2",  s:m => /Bebek/.test(m.nama) && !lauk(m)},
-  {k:"ayam",   n:"Ayam",        f:"S3",  s:m => /Ayam/.test(m.nama)},
-  {k:"hitam",  n:"Bumbu hitam", f:"P1",  s:m => /Bumbu Hitam/.test(m.nama)},
+  {k:"bebek",  n:"Bebek",       f:"S2",  s:m => makanan(m) && /Bebek/.test(m.nama) && !lauk(m)},
+  {k:"ayam",   n:"Ayam",        f:"S3",  s:m => makanan(m) && /Ayam/.test(m.nama)},
+  {k:"hitam",  n:"Bumbu hitam", f:"P1",  s:m => makanan(m) && /Bumbu Hitam/.test(m.nama)},
   {k:"bakar",  n:"Bakar",       f:"S7",  s:m => /Bakar/.test(m.nama)},
-  {k:"kremes", n:"Kremes",      f:"S4",  s:m => /Kremes|Kresjo/.test(m.nama)},
+  {k:"kremes", n:"Kremes",      f:"S4",  s:m => makanan(m) && /Kremes|Kresjo/.test(m.nama)},
   {k:"lauk",   n:"Lauk",        f:"S12", s:lauk},
-  {k:"minum",  n:"Minum",       f:"M1",  s:m => !makanan(m)},
+  {k:"minum",  n:"Minum",       f:"M1",  s:minuman},
+  {k:"kemasan", n:"Kemasan",    f:"K3",  s:kemasan},
   {k:"semua",  n:"Semua",       f:"P10", s:() => true}
 ];
 const SARING = [
@@ -69,7 +71,7 @@ function isiAksi(m){
 function petak(m){
   const habis = menuHabis(m.no);
   return `<div class="petak ${habis?"habis":""}"><button class="buka-menu" data-buka="${m.no}">${foto(m.no)}<span class="nm">${m.nama}</span><span class="hg">${rp(m.harga)}</span></button>
-    ${habis ? `<span class="cap-m abu">Habis</span>` : `${m.laris ? `<span class="cap-m">Paling laris</span>` : ""}<div class="aksi ${jumlahMenu(m.no)?"ada":""}" data-no="${m.no}" data-n="${jumlahMenu(m.no)}">${isiAksi(m)}</div>`}</div>`;
+    ${habis ? `<span class="cap-m abu">Habis</span>` : `${kemasan(m) ? `<span class="cap-m po">Pre-order</span>` : ""}${m.laris ? `<span class="cap-m">Paling laris</span>` : ""}<div class="aksi ${jumlahMenu(m.no)?"ada":""}" data-no="${m.no}" data-n="${jumlahMenu(m.no)}">${isiAksi(m)}</div>`}</div>`;
 }
 const urut = d => d.slice().sort((a,b) => (menuHabis(a.no) - menuHabis(b.no)) || (!!b.laris - !!a.laris));
 const TAHAP = {baru:0, proses:1, siap:2, selesai:3};
@@ -102,13 +104,14 @@ function beranda(){
     <div class="saring">${SARING.map((s,i) => `<button data-saring="${i}" class="${i===saring?"on":""}" aria-pressed="${i===saring}">${s.n}</button>`).join("")}</div>
     <div class="dua">${pilih.slice(0,6).map(petak).join("")}</div>
     <div class="lihat-semua"><button data-kat="semua">Lihat semua menu</button></div></section>
-  <section class="bagian"><div class="kepala-b"><h2>Minumnya sekalian</h2><button data-kat="minum">Semua</button></div><div class="geser">${MENU.filter(m => !makanan(m)).map(petak).join("")}</div></section>`;
+  <section class="bagian"><div class="kepala-b"><h2>Minumnya sekalian</h2><button data-kat="minum">Semua</button></div><div class="geser">${MENU.filter(minuman).map(petak).join("")}</div></section>
+  <section class="bagian"><div class="kepala-b"><h2>Kirim ke seluruh Indonesia</h2><button data-kat="kemasan">Semua</button></div><p class="ket-po">Sambal, bumbu, dan bebek ungkep kemasan. Pre-order lewat WA.</p><div class="geser">${MENU.filter(kemasan).map(petak).join("")}</div></section>`;
 }
 function layarMenu(){
-  const k = KAT.find(x => x.k === kat), chip = [KAT[7], ...KAT.slice(0,7)];
-  const kelompok = kat === "semua" ? [["Pakai nasi",SARING[0].s],["Tanpa nasi",SARING[1].s],["Lauk tambahan",lauk],["Minum",m => !makanan(m)]] : [["",k.s]];
+  const k = KAT.find(x => x.k === kat), chip = [KAT.at(-1), ...KAT.slice(0,-1)];
+  const kelompok = kat === "semua" ? [["Pakai nasi",SARING[0].s],["Tanpa nasi",SARING[1].s],["Lauk tambahan",lauk],["Minum",minuman],["Kemasan, kirim ke seluruh Indonesia",kemasan]] : [["",k.s]];
   return `${pitaTutup()}<div class="saring" id="chip">${chip.map(x => `<button data-kat="${x.k}" class="${x.k===kat?"on":""}" aria-pressed="${x.k===kat}">${x.n}</button>`).join("")}</div>
-  ${kelompok.map(([n,s],i) => `<section ${i ? 'class="bagian"' : ""}>${n ? `<div class="kepala-b"><h2>${n}</h2></div>` : ""}<div class="dua">${urut(MENU.filter(s)).map(petak).join("")}</div></section>`).join("")}`;
+  ${kat === "kemasan" ? `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Pilih produknya, lalu pesan lewat WA. Ongkir dan lama kirim dikabari di sana.</p>` : ""}${kelompok.map(([n,s],i) => `<section ${i ? 'class="bagian"' : ""}>${n ? `<div class="kepala-b"><h2>${n}</h2></div>` : ""}<div class="dua">${urut(MENU.filter(s)).map(petak).join("")}</div></section>`).join("")}`;
 }
 function layarPesanan(){
   const r = simpan.baca();

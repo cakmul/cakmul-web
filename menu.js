@@ -24,7 +24,8 @@ const WARUNG = {
 const KATEGORI = [
   {kode:"P", nama:"Paket",   sub:"Dengan nasi",                ikon:"mangkok", warna:["#D42518","#F86015"]},
   {kode:"S", nama:"Satuan",  sub:"Tanpa nasi & lauk tambahan", ikon:"ayam",    warna:["#19532B","#9ABC04"]},
-  {kode:"M", nama:"Minum",   sub:"Dingin & hangat",            ikon:"gelas",   warna:["#F86015","#FFCA26"]}
+  {kode:"M", nama:"Minum",   sub:"Dingin & hangat",            ikon:"gelas",   warna:["#F86015","#FFCA26"]},
+  {kode:"K", nama:"Kemasan", sub:"Pre-order, kirim se-Indonesia", ikon:"botol",   warna:["#D42518","#FFCA26"]}
 ];
 // Sesuai menu asli Cak Mul (desain/menu asli Cak Mul.jpg).
 // ket = keterangan singkat di bawah nama (SEMENTARA, dibuat dari nama menu; ganti sesuai Cak Mul).
@@ -68,7 +69,17 @@ const MENU = [
   {no:"M3",  nama:"Es Teh Tawar / Hangat",         harga:2000, ket:"Teh tawar, dingin atau hangat", foto:"foto/M3.jpg"},
   {no:"M4",  nama:"Es Jeruk",                      harga:7000, ket:"Jeruk dingin", foto:"foto/M4.jpg"},
   {no:"M5",  nama:"Le Mineral",                    harga:5000, ket:"Air mineral botol", foto:"foto/M5.jpg"},
-  {no:"M6",  nama:"Teh Pucuk",                     harga:5000, ket:"Teh botol", foto:"foto/M6.jpg"}
+  {no:"M6",  nama:"Teh Pucuk",                     harga:5000, ket:"Teh botol", foto:"foto/M6.jpg"},
+
+  // Produk kemasan (Dapur Azka): pre-order lewat WA, tidak masuk keranjang dan tidak tampil di kasir & pemilik. Harga diubah di sini saja.
+  // pilih = pembeli wajib pilih satu (level, rasa, isi). Harga: Shopee dibulatkan ke atas (Topan, 28 Des 2026).
+  {no:"K1",  nama:"Sambal Hitam Sachet 30 gr",      harga:5000, ket:"Sambal hitam khas Madura, sekali pakai", foto:"foto/K1.jpg"},
+  {no:"K2",  nama:"Sambal Hitam Toples 130 gr",     harga:25000, ket:"Sambal hitam khas Madura, cocok buat dibawa pergi", foto:"foto/K2.jpg"},
+  {no:"K3",  nama:"Bumbu Hitam Botol 200 gr",       harga:34000, ket:"Bumbu hitam khas Madura, bisa pilih level pedas", foto:"foto/K3.jpg", pilih:{apa:"level", isi:["Tidak pedas", "Sedang", "Pedas"]}},
+  {no:"K4",  nama:"Bumbu Hitam Jeriken 500 gr",     harga:65000, ket:"Bumbu hitam khas Madura, isi banyak", foto:"foto/K4.jpg", pilih:{apa:"level", isi:["Tidak pedas", "Sedang", "Pedas"]}},
+  {no:"K5",  nama:"Kremesan Bu Siti 200 gr",        harga:31000, ket:"Kremesan renyah dalam toples", foto:"foto/K5.jpg", pilih:{apa:"rasa", isi:["Original", "Pedas Original", "Daun Jeruk", "Pedas Daun Jeruk"]}},
+  {no:"K6",  nama:"Sambal Dapoer Azka 200 gr",      harga:34000, ket:"Sambal botol, tinggal pilih isinya", foto:"foto/K6.jpg", pilih:{apa:"rasa", isi:["Cumi", "Teri", "Cakalang Asap", "Ayam Suwir", "Rebon"]}},
+  {no:"K7",  nama:"Ungkep Bebek / Ayam 1 Ekor",      harga:72000, ket:"Dipotong 4, tinggal digoreng, sudah dengan bumbu hitam", foto:"foto/K7.jpg", pilih:{apa:"isi", isi:["Bebek", "Ayam"]}}
 ];
 // Pilihan di dalam menu (muncul saat tekan + di menu makanan)
 const OPSI = {
@@ -82,6 +93,11 @@ const OPSI = {
   tanpaPilihan: ["S12","S13","S14","S15","S16","S17","S18"]  // langsung masuk tanpa pilihan (semua minuman juga)
 };
 /* ========================= */
+/* Produk kemasan (kode K) cuma ada di halaman pembeli */
+if (/(kasir|pemilik)(\.html)?$/.test(location.pathname) || new URLSearchParams(location.search).get("mode") === "kasir"){
+  KATEGORI.splice(KATEGORI.findIndex(k => k.kode === "K"), 1);
+  for (let i = MENU.length - 1; i >= 0; i--) if (MENU[i].no[0] === "K") MENU.splice(i, 1);
+}
 /* Menu bertanda hanyaKasir dibuang dari halaman pembeli; kasir & pemilik tetap melihatnya */
 if (!/(kasir|pemilik)(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get("mode") !== "kasir")
   for (let i = MENU.length - 1; i >= 0; i--) if (MENU[i].hanyaKasir) MENU.splice(i, 1);

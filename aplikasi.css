@@ -241,3 +241,11 @@ body>.tanda-meja{display:none!important}
 }
 .slide.gelap .isi-s{width:54%}
 .titik-s:has(i:only-child){visibility:hidden}
+
+/* Kemasan: pre-order lewat WA */
+.cap-m.po{background:var(--hijau)}
+.info-po{margin:0 16px 16px;padding:12px 16px;border-radius:14px;background:var(--lembut);color:var(--tinta);line-height:1.45}
+.info-po b{display:block;font-weight:600}
+.lembar .info-po{margin:12px 0 0}
+.ket-po{margin:-4px 16px 12px;color:var(--abu);line-height:1.45}
+.lembar a.tombol-besar.po{display:flex;align-items:center;justify-content:center;text-decoration:none}
