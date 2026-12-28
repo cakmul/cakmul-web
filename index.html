@@ -581,7 +581,7 @@
     .mudah .lembar{max-width:620px}
   }
 </style>
-<link rel="stylesheet" href="aplikasi.css?v=1798423929" id="gaya-app">
+<link rel="stylesheet" href="aplikasi.css?v=1798425260" id="gaya-app">
 </head>
 <body>
 <div id="sambut" hidden>
@@ -719,7 +719,7 @@ window.segarIntro=isi;
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798423929;
+window.VERSI_WEB = 1798425260;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -730,9 +730,9 @@ window.VERSI_WEB = 1798423929;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798423929"></script>
-<script src="menu.js?v=1798423929"></script>
-<script src="struk.js?v=1798423929"></script>
+<script src="cloud.js?v=1798425260"></script>
+<script src="menu.js?v=1798425260"></script>
+<script src="struk.js?v=1798425260"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -803,12 +803,19 @@ async function cekLaris(){
 const urutMenu = (x,y) => (menuHabis(x.no) - menuHabis(y.no)) || bedaLaris(x,y) || (!!y.laris - !!x.laris) || (jenisMenu(x) - jenisMenu(y));   // menu habis paling bawah
 const pesanan = [];        // {kunci, no, bagian, pisah, extra:[nama], n}
 const menuDari = no => MENU.find(m => m.no===no);
-const jumlahMenu = no => pesanan.filter(p => p.no===no).reduce((a,p) => a+p.n, 0);
+const po = [];             // keranjang pre-order kemasan: {no, bagian, n}; dikirim lewat WA, terpisah dari pesanan warung
+const jumlahMenu = no => [...pesanan, ...po].filter(p => p.no===no).reduce((a,p) => a+p.n, 0);
 const kemasan = m => m.no.startsWith("K");
 const adaPilihan = m => kemasan(m) || !m.no.startsWith("M") && !OPSI.tanpaPilihan.includes(m.no);
 const daftarBagian = m => m.pilih ? m.pilih.isi : OPSI.bagian, namaBagian = m => m.pilih ? m.pilih.apa : "bagian";   // kemasan: level / rasa / isi
 const pilihBagian = m => !!m.pilih || (OPSI.bagian.length > 0 && /^(Nasi )?(Bebek|Ayam)/.test(m.nama));
 const bumbuHitam = m => OPSI.pisahBumbu && !kemasan(m) && adaPilihan(m) && m.nama.includes("Bumbu Hitam");
+/* Info kemasan dari Topan, 28 Des 2026. instan:true di menu.js = daging, cuma lewat kurir instan */
+const infoKirim = m => m.instan ? `<b>Pre-order, khusus kurir instan</b>Dikirim dari Depok 3 hari setelah lunas, cuma untuk daerah yang terjangkau kurir instan. Bayar pakai QRIS, ongkir dikabari lewat WA.`
+  : `<b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Dikirim dari Depok 3 hari setelah lunas. Bayar pakai QRIS, ongkir dikabari lewat WA.`;
+const infoSimpan = m => m.instan ? "Simpan di kulkas, tahan 1 bulan. Di freezer tahan 3 bulan." : "Tahan 1 minggu di suhu ruang selama segel belum dibuka, 1 bulan di kulkas, atau 3 bulan di freezer.";
+const hargaK = (m, bagian) => m.pilih?.harga?.[bagian] ?? m.harga;             // kemasan: harga bisa beda per pilihan
+const teksHarga = m => (m.pilih?.harga ? "Mulai " : "") + rp(m.harga);
 const hargaSatu = p => menuDari(p.no).harga + p.extra.reduce((a,e) => a + OPSI.extra.find(x => x.nama===e).harga, 0);
 const keteranganPilihan = p => [p.bagian || "", bumbuHitam(menuDari(p.no)) ? (p.pisah ? "Bumbu dipisah" : "Bumbu digabung") : "", ...p.extra].filter(Boolean).join(", ");
 function tambahKePesanan(no, bagian, pisah, extra, n){
@@ -1221,23 +1228,22 @@ function pesanWA(t){
 let opsiNo = null, opsiBagian = "", opsiPisah = false, opsiExtra = new Set(), opsiN = 1;
 let lembarJenis = "", langkah = 2;   // isi jendela: pilihan / keranjang / terkirim; langkah pembeli 2 = cek, 3 = bayar
 function bukaPilihan(no){ opsiNo = no; opsiBagian = ""; opsiPisah = false; opsiExtra = new Set(); opsiN = 1; bukaTambahan = false; gambarPilihan(); buka(); }
-const linkPO = m => linkWA(`Halo ${WARUNG.nama}, saya mau pre-order:\n${m.nama}${opsiBagian ? ` (${opsiBagian})` : ""}, ${opsiN} pcs, ${rp(m.harga*opsiN)}\nDikirim ke kota: \nMohon info ongkir dan lama kirimnya.`);
 function gambarPilihan(){
   lembarJenis = "pilihan";
   if (mudah()) return gambarPilihanMudah();
   const m = menuDari(opsiNo), k = katDari(m);
-  const satu = m.harga + [...opsiExtra].reduce((a,e) => a + OPSI.extra.find(x => x.nama===e).harga, 0);
+  const satu = hargaK(m, opsiBagian) + [...opsiExtra].reduce((a,e) => a + OPSI.extra.find(x => x.nama===e).harga, 0);
   $("lembar").innerHTML = `
     <button class="tutup-x" data-aksi="tutup" aria-label="Tutup">${ikonSiluet("silang", 0.62)}</button>
     <div class="gbr" style='background:${gambarDari(m)};--warna-ikon:${k.warna[0]}'>${m.foto ? "" : svg(ikonDari(m))}${tandaLaris(m) ? LARIS : ""}</div>
     <h2>${m.nama}</h2>
     <p class="sub">${ketMenu(m)}</p>
-    <p class="harga-besar">${rp(m.harga)}</p>
-    ${kemasan(m) ? `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Ongkir dan lama kirim dikabari lewat WA.</p>` : ""}
+    <p class="harga-besar">${opsiBagian ? rp(hargaK(m, opsiBagian)) : teksHarga(m)}</p>
+    ${kemasan(m) ? `<p class="info-po">${infoKirim(m)}</p>` : ""}
     ${pilihBagian(m) ? `
     <div class="opsi-grup" id="grup-bagian"><h4>Pilih ${namaBagian(m)} <small>(wajib)</small></h4>
       <div class="pilih-dua" ${daftarBagian(m).length > 3 ? `style="grid-auto-flow:row;grid-template-columns:1fr 1fr"` : ""}>
-        ${daftarBagian(m).map(b => `<button class="${opsiBagian===b?"aktif":""}" data-bagian="${b}" aria-pressed="${opsiBagian===b}">${b}</button>`).join("")}
+        ${daftarBagian(m).map(b => `<button class="${opsiBagian===b?"aktif":""}" data-bagian="${b}" aria-pressed="${opsiBagian===b}">${b}${m.pilih?.harga ? `<small class="hrg-p">${rp(hargaK(m, b))}</small>` : ""}</button>`).join("")}
       </div></div>` : ""}
     ${bumbuHitam(m) ? `
     <div class="opsi-grup"><h4>Bumbu hitam</h4>
@@ -1251,13 +1257,14 @@ function gambarPilihan(){
         <span class="kotak-c">${on ? ikonSiluet("centang", 1.15) : ""}</span><span class="nm-e">${e.nama}</span><span class="hrg-e">+${rp(e.harga)}</span>
       </button>`; }).join("")}
     </div>`}
+    ${kemasan(m) ? `<div class="opsi-grup simpan-po"><h4>Cara simpan</h4><p>${infoSimpan(m)}</p></div>` : ""}
     <div class="kaki">
       <div class="atur">
         <button data-aksi="kurang" aria-label="Kurangi">−</button>
         <span>${opsiN}</span>
         <button class="tambah" data-aksi="tambah" aria-label="Tambah">+</button>
       </div>
-      ${pilihBagian(m) && !opsiBagian ? `<button class="tombol-besar mati-lunak" data-aksi="simpan" aria-disabled="true">Pilih ${namaBagian(m)} dulu ↑</button>` : kemasan(m) ? `<a class="tombol-besar po" href="${linkPO(m)}" target="_blank" rel="noopener">Pesan lewat WA</a>` : `<button class="tombol-besar" data-aksi="simpan">Masukkan · ${rp(satu*opsiN)}</button>`}
+      ${pilihBagian(m) && !opsiBagian ? `<button class="tombol-besar mati-lunak" data-aksi="simpan" aria-disabled="true">Pilih ${namaBagian(m)} dulu ↑</button>` : `<button class="tombol-besar" data-aksi="simpan">Masukkan · ${rp(satu*opsiN)}</button>`}
     </div>
     <button class="tombol-tipis" data-aksi="tutup">Batal</button>`;
 }
@@ -1887,6 +1894,6 @@ if (MODE_KASIR){
   aturMudah(); segarkan();
 }
 </script>
-<script src="aplikasi.js?v=1798423929"></script>
+<script src="aplikasi.js?v=1798425260"></script>
 </body>
 </html>

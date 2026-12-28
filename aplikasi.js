@@ -70,8 +70,8 @@ function isiAksi(m){
 }
 function petak(m){
   const habis = menuHabis(m.no);
-  return `<div class="petak ${habis?"habis":""}"><button class="buka-menu" data-buka="${m.no}">${foto(m.no)}<span class="nm">${m.nama}</span><span class="hg">${rp(m.harga)}</span></button>
-    ${habis ? `<span class="cap-m abu">Habis</span>` : `${kemasan(m) ? `<span class="cap-m po">Pre-order</span>` : ""}${m.laris ? `<span class="cap-m">Paling laris</span>` : ""}<div class="aksi ${jumlahMenu(m.no)?"ada":""}" data-no="${m.no}" data-n="${jumlahMenu(m.no)}">${isiAksi(m)}</div>`}</div>`;
+  return `<div class="petak ${habis?"habis":""}"><button class="buka-menu" data-buka="${m.no}">${foto(m.no)}<span class="nm">${m.nama}</span><span class="hg">${teksHarga(m)}</span></button>
+    ${habis ? `<span class="cap-m abu">Habis</span>` : `${kemasan(m) ? `<span class="cap-m po">${m.instan ? "Kurir instan" : "Pre-order"}</span>` : ""}${m.laris ? `<span class="cap-m">Paling laris</span>` : ""}<div class="aksi ${jumlahMenu(m.no)?"ada":""}" data-no="${m.no}" data-n="${jumlahMenu(m.no)}">${isiAksi(m)}</div>`}</div>`;
 }
 const urut = d => d.slice().sort((a,b) => (menuHabis(a.no) - menuHabis(b.no)) || (!!b.laris - !!a.laris));
 const TAHAP = {baru:0, proses:1, siap:2, selesai:3};
@@ -105,13 +105,13 @@ function beranda(){
     <div class="dua">${pilih.slice(0,6).map(petak).join("")}</div>
     <div class="lihat-semua"><button data-kat="semua">Lihat semua menu</button></div></section>
   <section class="bagian"><div class="kepala-b"><h2>Minumnya sekalian</h2><button data-kat="minum">Semua</button></div><div class="geser">${MENU.filter(minuman).map(petak).join("")}</div></section>
-  <section class="bagian"><div class="kepala-b"><h2>Kirim ke seluruh Indonesia</h2><button data-kat="kemasan">Semua</button></div><p class="ket-po">Sambal, bumbu, dan bebek ungkep kemasan. Pre-order lewat WA.</p><div class="geser">${MENU.filter(kemasan).map(petak).join("")}</div></section>`;
+  <section class="bagian"><div class="kepala-b"><h2>Kirim ke seluruh Indonesia</h2><button data-kat="kemasan">Semua</button></div><p class="ket-po">Sambal, bumbu, kremesan, dan kentang kemasan. Pre-order lewat WA.</p><div class="geser">${MENU.filter(kemasan).map(petak).join("")}</div></section>`;
 }
 function layarMenu(){
   const k = KAT.find(x => x.k === kat), chip = [KAT.at(-1), ...KAT.slice(0,-1)];
   const kelompok = kat === "semua" ? [["Pakai nasi",SARING[0].s],["Tanpa nasi",SARING[1].s],["Lauk tambahan",lauk],["Minum",minuman],["Kemasan, kirim ke seluruh Indonesia",kemasan]] : [["",k.s]];
   return `${pitaTutup()}<div class="saring" id="chip">${chip.map(x => `<button data-kat="${x.k}" class="${x.k===kat?"on":""}" aria-pressed="${x.k===kat}">${x.n}</button>`).join("")}</div>
-  ${kat === "kemasan" ? `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Pilih produknya, lalu pesan lewat WA. Ongkir dan lama kirim dikabari di sana.</p>` : ""}${kelompok.map(([n,s],i) => `<section ${i ? 'class="bagian"' : ""}>${n ? `<div class="kepala-b"><h2>${n}</h2></div>` : ""}<div class="dua">${urut(MENU.filter(s)).map(petak).join("")}</div></section>`).join("")}`;
+  ${kat === "kemasan" ? `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Masukkan ke keranjang, lalu kirim lewat WA. Dikirim 3 hari setelah lunas. Khusus ungkep cuma bisa pakai kurir instan dari Depok.</p>` : ""}${kelompok.map(([n,s],i) => `<section ${i ? 'class="bagian"' : ""}>${n ? `<div class="kepala-b"><h2>${n}</h2></div>` : ""}<div class="dua">${urut(MENU.filter(s)).map(petak).join("")}</div></section>`).join("")}`;
 }
 function layarPesanan(){
   const r = simpan.baca();
@@ -155,8 +155,9 @@ gambarMenu = () => {   // dipanggil tiap keranjang / setelan / kata cari berubah
     a.dataset.n = n; a.className = "aksi baru" + (n ? " ada" : ""); a.innerHTML = isiAksi(menuDari(a.dataset.no)); });
 };
 const hitungAsli = hitung;
-hitung = () => { const h = hitungAsli(), p = $("pil"); p.classList.toggle("hilang", !h.jml);
-  if (h.jml) p.innerHTML = `${foto(pesanan[pesanan.length-1].no)}<span>Lihat keranjang<small>${h.jml} item</small></span><strong>${rp(h.total)}</strong>`;
+const jumlahPO = () => po.reduce((a,p) => a + p.n, 0), totalPO = () => po.reduce((a,p) => a + p.n * hargaK(menuDari(p.no), p.bagian), 0);
+hitung = () => { const h = hitungAsli(), p = $("pil"), q = jumlahPO(); p.classList.toggle("hilang", !h.jml && !q);
+  if (h.jml || q) p.innerHTML = `${foto((q && !h.jml ? po : pesanan).at(-1).no)}<span>Lihat keranjang<small>${[h.jml ? `${h.jml} item` : "", q ? `${q} pre-order` : ""].filter(Boolean).join(", ")}</small></span><strong>${rp(h.total + totalPO())}</strong>`;
   return h; };
 gambarAntre = () => { if (layar === "beranda" || layar === "pesanan") { const y = scrollY; gambarLayar(false); scrollTo(0, y); } };
 gambarStatus = (asli => () => { asli(); gambarKepala(); })(gambarStatus);
@@ -166,7 +167,7 @@ gambarPilihan = (asli => () => { asli(); kelas("l-rincian"); const m = menuDari(
   if (!adaPilihan(m)) [...$("lembar").querySelectorAll(".opsi-grup")].pop()?.remove(); })(gambarPilihan);
 areaLanjut = h => { const a = cekData(h); return `<div class="kaki-k">${a ? `<p class="alasan-kirim">${a}</p>` : ""}<button class="tombol-besar" data-aksi="lanjut"><span>Lanjut bayar</span><span>${rp(h.total)}</span></button></div>`; };
 gambarCek = h => { kelas("l-penuh");
-  $("lembar").innerHTML = `<div class="k-kepala"><button data-aksi="tutup" aria-label="Kembali">${G.kembali}</button><div><h2>Keranjang</h2><p>${h.jml} item dari Cak Mul</p></div><button class="teks-m" data-kosongkan>Kosongkan</button></div>
+  $("lembar").innerHTML = `<div class="k-kepala"><button data-aksi="tutup" aria-label="Kembali">${G.kembali}</button><div><h2>Keranjang</h2><p>${h.jml} item dari Cak Mul</p></div><button class="teks-m" data-kosongkan>Kosongkan</button></div>${tabKeranjang("makan")}
     ${pemberitahuan ? `<p class="pemberitahuan">${esc(pemberitahuan)}</p>` : ""}${tokoTutup() ? `<p class="pemberitahuan">${esc(teksTutup())}. Pesanan belum bisa dikirim.</p>` : ""}
     <div class="kotak">${pesanan.map(p => { const m = menuDari(p.no), ket = keteranganPilihan(p); return `<div class="baris"><div class="mini foto" style='background-image:${FOTO_CSS(p.no)}'></div><div class="nm">${m.nama}${ket ? `<em>${ket}</em>` : ""}<small>${rp(hargaSatu(p)*p.n)}</small></div>
       <div class="kecil"><button data-k-kurang="${p.kunci}" aria-label="${p.n === 1 ? "Hapus" : "Kurangi"} ${m.nama}">${p.n === 1 ? G.sampah : G.kurang}</button><span>${p.n}</span><button class="tambah" data-k-tambah="${p.kunci}" aria-label="Tambah ${m.nama}">${G.tambah}</button></div></div>`; }).join("")}
@@ -182,6 +183,26 @@ gambarTerkirim = (asli => () => { const t = terakhir, d = simpan.baca();
   if (!d.some(x => x.id === t.id)){ d.unshift({id:t.id, total:t.total, hari:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short"}), isi:t.isi}); simpan.tulis(d.slice(0,10)); }
   asli(); kelas("l-penuh"); $("lembar").querySelector(".terkirim").insertAdjacentHTML("beforeend", `<div class="lacak-l">${tahap(t)}</div>`); })(gambarTerkirim);
 
+/* Keranjang pre-order kemasan: dikumpulkan dulu, lalu jadi satu pesan WA */
+const tabKeranjang = kini => !pesanan.length || !po.length ? "" : `<div class="tab-k">${[["makan","Dari warung",pesanan.reduce((a,p) => a + p.n, 0)],["po","Pre-order",jumlahPO()]]
+  .map(([k,n,j]) => `<button data-tab-k="${k}" class="${k===kini?"on":""}" aria-pressed="${k===kini}">${n} (${j})</button>`).join("")}</div>`;
+const penerima = {nama:"", kota:""};
+const teksPO = () => `Halo ${WARUNG.nama}, saya mau pre-order:\n${po.map(p => { const m = menuDari(p.no); return `- ${m.nama}${p.bagian ? ` (${p.bagian})` : ""}${m.instan ? ", kurir instan" : ""}, ${p.n} pcs, ${rp(hargaK(m,p.bagian)*p.n)}`; }).join("\n")}\nTotal ${rp(totalPO())}, belum ongkir\n\nNama: ${penerima.nama || pembeli.nama || ""}\nDikirim ke: ${penerima.kota}\nMohon info ongkir dan QRIS-nya.`;
+function gambarPO(){
+  lembarJenis = "po"; kelas("l-penuh");
+  $("lembar").innerHTML = `<div class="k-kepala"><button data-aksi="tutup" aria-label="Kembali">${G.kembali}</button><div><h2>Keranjang</h2><p>${jumlahPO()} kemasan pre-order</p></div><button class="teks-m" data-kosong-po>Kosongkan</button></div>${tabKeranjang("po")}
+    <div class="kotak">${po.map((p,i) => { const m = menuDari(p.no); return `<div class="baris"><div class="mini foto" style='background-image:${FOTO_CSS(p.no)}'></div><div class="nm">${m.nama}${p.bagian ? `<em>${p.bagian}</em>` : ""}<small>${rp(hargaK(m,p.bagian)*p.n)}</small></div>
+      <div class="kecil"><button data-po-kurang="${i}" aria-label="${p.n === 1 ? "Hapus" : "Kurangi"} ${m.nama}">${p.n === 1 ? G.sampah : G.kurang}</button><span>${p.n}</span><button class="tambah" data-po-tambah="${i}" aria-label="Tambah ${m.nama}">${G.tambah}</button></div></div>`; }).join("")}
+      <button class="baris-tambah" data-po-lain>${G.tambah} Tambah kemasan lain</button></div>
+    <div class="opsi-grup"><h4>Dikirim ke mana?</h4><label class="label" for="po-nama">Nama kamu</label><input class="isian" id="po-nama" value="${esc(penerima.nama || pembeli.nama || "")}" placeholder="mis. Bu Sri" maxlength="40" autocomplete="name">
+      <label class="label" for="po-kota">Kota dan kecamatan</label><input class="isian" id="po-kota" value="${esc(penerima.kota)}" placeholder="mis. Coblong, Bandung" maxlength="60"></div>
+    ${po.some(p => menuDari(p.no).instan) ? `<p class="info-po"><b>Ungkep khusus kurir instan</b>Cuma untuk daerah yang terjangkau kurir instan dari Depok.${po.some(p => !menuDari(p.no).instan) ? " Produk lain tetap bisa dikirim ke seluruh Indonesia." : ""}</p>` : ""}
+    ${po.every(p => menuDari(p.no).instan) ? `<p class="info-po">Dikirim 3 hari setelah lunas. Bayar pakai QRIS. Harga belum termasuk ongkir, nanti dikabari lewat WA.</p>` : `<p class="info-po"><b>Pre-order, bisa dikirim ke seluruh Indonesia</b>Dikirim dari Depok 3 hari setelah lunas. Bayar pakai QRIS. Harga belum termasuk ongkir, nanti dikabari lewat WA.</p>`}
+    <div class="kaki-k"><a class="tombol-besar" id="kirim-po" href="${linkWA(teksPO())}" target="_blank" rel="noopener"><span>Pesan lewat WA</span><span>${rp(totalPO())}</span></a></div>`;
+}
+function bukaPO(){ gambarPO(); buka(); }
+$("lembar").addEventListener("input", e => { const k = {"po-nama":"nama","po-kota":"kota"}[e.target.id]; if (!k) return; penerima[k] = e.target.value.trim(); $("kirim-po").href = linkWA(teksPO()); });
+
 function bukaCara(){
   lembarJenis = "cara"; kelas("l-cara"); const lewat = ambilLewat();
   const b = (k, i, j, s, mati) => `<button class="p-cara" data-cara="${k}" ${mati ? "disabled" : ""} aria-pressed="${pembeli.ambil===k}">${i}<span><b>${j}</b><small>${s}</small></span><i class="cara-titik ${pembeli.ambil===k?"on":""}"></i></button>`;
@@ -189,6 +210,7 @@ function bukaCara(){
     ${b("ambil",G.toko,"Ambil di warung","Pilih jam, lalu ambil",lewat)}${!ANTAR.aktif ? "" : b("antar",G.motor,"Diantar ke rumah",antarBuka ? `Gratis sampai ${ANTAR.maksKm} km, minimal ${rp(ANTAR.minimal)}` : "Sedang tutup karena ramai",!antarBuka)}${b("toko",G.menu,"Sudah di warung","Makan di sini atau dibungkus")}`;
   buka();
 }
+const kurangPO = i => { if (--po[i].n < 1) po.splice(i, 1); };
 function terbang(no, dari){   // foto kecil meluncur ke keranjang
   if (matchMedia("(prefers-reduced-motion:reduce)").matches || !dari) return;
   const a = dari.getBoundingClientRect(), b = $("pil").getBoundingClientRect(), e = document.createElement("div");
@@ -199,7 +221,7 @@ function terbang(no, dari){   // foto kecil meluncur ke keranjang
 $("app").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (b.id === "cara") return bukaCara();
-  if (b.id === "pil") return bukaKeranjang();
+  if (b.id === "pil") return pesanan.length ? bukaKeranjang() : bukaPO();
   if (d.ke) return pindah(d.ke, d.ke === "menu" ? "semua" : null);
   if (d.kat) return pindah("menu", d.kat);
   if (d.saring){ saring = +d.saring; const y = scrollY, g = b.parentElement.scrollLeft; gambarLayar(false); scrollTo(0, y); document.querySelector("#layar .saring").scrollLeft = g; return; }
@@ -212,10 +234,17 @@ $("app").addEventListener("click", e => {
   if (no){ if (menuHabis(no)) return kabar("Maaf, menu ini sedang habis.");
     if (d.buka || adaPilihan(menuDari(no))) return bukaPilihan(no);
     tambahKePesanan(no, "", false, [], 1); terbang(no, b.closest(".petak").querySelector(".foto")); return segarkan(); }
-  if (d.kurang){ kurangiMenu(d.kurang); segarkan(); }
+  if (d.kurang){ if (kemasan(menuDari(d.kurang))) kurangPO(po.findLastIndex(p => p.no === d.kurang)); else kurangiMenu(d.kurang); segarkan(); }
 });
 $("tirai").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset, i = +(d.poTambah ?? d.poKurang);
+  if (d.tabK){ e.stopPropagation(); return d.tabK === "po" ? bukaPO() : bukaKeranjang(); }
+  if (d.poTambah || d.poKurang){ e.stopPropagation(); if (d.poTambah) po[i].n++; else kurangPO(i); segarkan(); return po.length ? gambarPO() : tutup(); }
+  if ("poLain" in d){ e.stopPropagation(); tutup(); return pindah("menu","kemasan"); }
+  if ("kosongPo" in d){ e.stopPropagation(); po.length = 0; segarkan(); return tutup(); }
+  if (d.aksi === "simpan" && kemasan(menuDari(opsiNo)) && (opsiBagian || !menuDari(opsiNo).pilih)){ e.stopPropagation();
+    const ada = po.find(p => p.no === opsiNo && p.bagian === opsiBagian); if (ada) ada.n += opsiN; else po.push({no:opsiNo, bagian:opsiBagian, n:opsiN});
+    terbang(opsiNo, $("lembar").querySelector(".gbr")); segarkan(); return tutup(); }
   if (b.dataset.aksi === "simpan"){ if (!(pilihBagian(menuDari(opsiNo)) && !opsiBagian)) terbang(opsiNo, $("lembar").querySelector(".gbr")); return; }
   if (b.dataset.cara){ pembeli.ambil = b.dataset.cara; gambarKepala(); return tutup(); }
   if ("kosongkan" in b.dataset){ pesanan.length = 0; segarkan(); return tutup(); }

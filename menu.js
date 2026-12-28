@@ -76,10 +76,12 @@ const MENU = [
   {no:"K1",  nama:"Sambal Hitam Sachet 30 gr",      harga:5000, ket:"Sambal hitam khas Madura, sekali pakai", foto:"foto/K1.jpg"},
   {no:"K2",  nama:"Sambal Hitam Toples 130 gr",     harga:25000, ket:"Sambal hitam khas Madura, cocok buat dibawa pergi", foto:"foto/K2.jpg"},
   {no:"K3",  nama:"Bumbu Hitam Botol 200 gr",       harga:34000, ket:"Bumbu hitam khas Madura, bisa pilih level pedas", foto:"foto/K3.jpg", pilih:{apa:"level", isi:["Tidak pedas", "Sedang", "Pedas"]}},
-  {no:"K4",  nama:"Bumbu Hitam Jeriken 500 gr",     harga:65000, ket:"Bumbu hitam khas Madura, isi banyak", foto:"foto/K4.jpg", pilih:{apa:"level", isi:["Tidak pedas", "Sedang", "Pedas"]}},
+  {no:"K4",  nama:"Bumbu Hitam Jeriken 500 gr",     harga:60000, ket:"Bumbu hitam khas Madura, isi banyak", foto:"foto/K4.jpg", pilih:{apa:"level", isi:["Tidak pedas", "Sedang", "Pedas"]}},
+  {no:"K9",  nama:"Bumbu Hitam Jeriken 1 kg",     harga:110000, ket:"Bumbu hitam khas Madura, jeriken lebih besar dari yang 500 gr", foto:"foto/K9.jpg", pilih:{apa:"level", isi:["Tidak pedas", "Sedang", "Pedas"]}},
   {no:"K5",  nama:"Kremesan Bu Siti 200 gr",        harga:31000, ket:"Kremesan renyah dalam toples", foto:"foto/K5.jpg", pilih:{apa:"rasa", isi:["Original", "Pedas Original", "Daun Jeruk", "Pedas Daun Jeruk"]}},
   {no:"K6",  nama:"Sambal Dapoer Azka 200 gr",      harga:34000, ket:"Sambal botol, tinggal pilih isinya", foto:"foto/K6.jpg", pilih:{apa:"rasa", isi:["Cumi", "Teri", "Cakalang Asap", "Ayam Suwir", "Rebon"]}},
-  {no:"K7",  nama:"Ungkep Bebek / Ayam 1 Ekor",      harga:72000, ket:"Dipotong 4, tinggal digoreng, sudah dengan bumbu hitam", foto:"foto/K7.jpg", pilih:{apa:"isi", isi:["Bebek", "Ayam"]}}
+  {no:"K7",  nama:"Ungkep Ayam / Bebek 1 Ekor",      harga:60000, ket:"Dipotong 4, tinggal digoreng, sudah dengan bumbu hitam", foto:"foto/K7.jpg", instan:true, pilih:{apa:"isi", isi:["Ayam", "Bebek"], harga:{"Ayam":60000, "Bebek":105000}}},
+  {no:"K8",  nama:"Kerintang Kering Kentang 250 gr", harga:55000, ket:"Kentang kering renyah dan gurih dalam toples", foto:"foto/K8.jpg", pilih:{apa:"rasa", isi:["Original", "Pedas", "Pedas Daun Jeruk"]}},
 ];
 // Pilihan di dalam menu (muncul saat tekan + di menu makanan)
 const OPSI = {

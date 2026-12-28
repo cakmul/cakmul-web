@@ -248,4 +248,10 @@ body>.tanda-meja{display:none!important}
 .info-po b{display:block;font-weight:600}
 .lembar .info-po{margin:12px 0 0}
 .ket-po{margin:-4px 16px 12px;color:var(--abu);line-height:1.45}
-.lembar a.tombol-besar.po{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.l-penuh .info-po{margin:12px 0 0;background:#FFE9A8}
+.kaki-k a.tombol-besar{text-decoration:none}
+.tab-k{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;padding:4px;border-radius:16px;background:var(--lembut)}
+.tab-k button{min-height:44px;border:0;border-radius:12px;background:none;color:var(--tinta);font-weight:600;font-size:16px}
+.tab-k button.on{background:var(--hijau);color:#fff}
+.hrg-p{display:block;font-size:15px;font-weight:400;margin-top:2px}
+.lembar .simpan-po p{margin:4px 0 0;line-height:1.45}
