@@ -242,10 +242,10 @@ $("tirai").addEventListener("click", e => {
   if (d.poTambah || d.poKurang){ e.stopPropagation(); if (d.poTambah) po[i].n++; else kurangPO(i); segarkan(); return po.length ? gambarPO() : tutup(); }
   if ("poLain" in d){ e.stopPropagation(); tutup(); return pindah("menu","kemasan"); }
   if ("kosongPo" in d){ e.stopPropagation(); po.length = 0; segarkan(); return tutup(); }
-  if (d.aksi === "simpan" && kemasan(menuDari(opsiNo)) && (opsiBagian || !menuDari(opsiNo).pilih)){ e.stopPropagation();
-    const ada = po.find(p => p.no === opsiNo && p.bagian === opsiBagian); if (ada) ada.n += opsiN; else po.push({no:opsiNo, bagian:opsiBagian, n:opsiN});
+  if (d.aksi === "simpan" && kemasan(menuDari(opsiNo)) && !kurangPilih(menuDari(opsiNo))){ e.stopPropagation(); const isi = pilihanLengkap();
+    const ada = po.find(p => p.no === opsiNo && p.bagian === isi); if (ada) ada.n += opsiN; else po.push({no:opsiNo, bagian:isi, n:opsiN});
     terbang(opsiNo, $("lembar").querySelector(".gbr")); segarkan(); return tutup(); }
-  if (b.dataset.aksi === "simpan"){ if (!(pilihBagian(menuDari(opsiNo)) && !opsiBagian)) terbang(opsiNo, $("lembar").querySelector(".gbr")); return; }
+  if (b.dataset.aksi === "simpan"){ if (!kurangPilih(menuDari(opsiNo))) terbang(opsiNo, $("lembar").querySelector(".gbr")); return; }
   if (b.dataset.cara){ pembeli.ambil = b.dataset.cara; gambarKepala(); return tutup(); }
   if ("kosongkan" in b.dataset){ pesanan.length = 0; segarkan(); return tutup(); }
 }, true);
