@@ -34,27 +34,33 @@ const KATEGORI = [
 const MENU = [
   {no:"P1",  nama:"Nasi Bebek Bumbu Hitam Sedang", harga:23000, ket:"Nasi putih + bebek bumbu hitam + sambel merah, porsi sedang", foto:"foto/P1.jpg"},
   {no:"P2",  nama:"Nasi Bebek Bumbu Hitam Besar",  harga:38000, ket:"Nasi putih + bebek bumbu hitam + sambel merah, porsi besar", laris:true, foto:"foto/P2.jpg"},
+  {no:"P13", nama:"Nasi Bebek Bumbu Hitam Super Jumbo", harga:40000, ket:"Nasi putih + bebek bumbu hitam + sambel merah, porsi super jumbo", foto:"foto/P2.jpg"},   // foto sementara: pakai foto ukuran Besar
   {no:"P3",  nama:"Nasi Ayam Bakar",               harga:22000, ket:"Nasi putih + ayam bakar + sambel merah", foto:"foto/P3.jpg"},
   {no:"P4",  nama:"Nasi Ayam Kremes",              harga:22000, ket:"Nasi putih + ayam kremes + sambel merah", foto:"foto/P4.jpg"},
   {no:"P5",  nama:"Nasi Ayam Bumbu Hitam",         harga:22000, ket:"Nasi putih + ayam bumbu hitam + sambel merah", foto:"foto/P5.jpg"},
   {no:"P6",  nama:"Nasi Ayam Penyet Cabe Ijo",     harga:22000, ket:"Nasi putih + ayam penyet cabe ijo + sambel merah", foto:"foto/P6.jpg"},
   {no:"P7",  nama:"Nasi Bebek Bakar Sedang",       harga:23000, ket:"Nasi putih + bebek bakar + sambel merah, porsi sedang", foto:"foto/P7.jpg"},
   {no:"P8",  nama:"Nasi Bebek Bakar Besar",        harga:38000, ket:"Nasi putih + bebek bakar + sambel merah, porsi besar", foto:"foto/P8.jpg"},
+  {no:"P14", nama:"Nasi Bebek Bakar Super Jumbo", harga:40000, ket:"Nasi putih + bebek bakar + sambel merah, porsi super jumbo", foto:"foto/P8.jpg"},   // foto sementara: pakai foto ukuran Besar
   {no:"P9",  nama:"Nasi Bebek Kremes Sedang",      harga:23000, ket:"Nasi putih + bebek kremes + sambel merah, porsi sedang", foto:"foto/P9.jpg"},
   {no:"P10", nama:"Nasi Bebek Kremes Besar",       harga:38000, ket:"Nasi putih + bebek kremes + sambel merah, porsi besar", laris:true, foto:"foto/P10.jpg"},
+  {no:"P15", nama:"Nasi Bebek Kremes Super Jumbo", harga:40000, ket:"Nasi putih + bebek kremes + sambel merah, porsi super jumbo", foto:"foto/P10.jpg"},   // foto sementara: pakai foto ukuran Besar
   {no:"P11", nama:"Nasi Ayam Ketumbar",            harga:15000, ket:"Nasi putih + ayam ketumbar + sambel merah", foto:"foto/P11.jpg"},
   {no:"P12", nama:"Nasi Ayam Kresjo",              harga:22000, ket:"Nasi putih + ayam kresjo (kremes ijo) + sambel merah", foto:"foto/P12.jpg"},
 
   {no:"S1",  nama:"Bebek Bumbu Hitam Sedang",      harga:18000, ket:"Bebek bumbu hitam + sambel merah, tanpa nasi, porsi sedang", foto:"foto/S1.jpg"},
   {no:"S2",  nama:"Bebek Bumbu Hitam Besar",       harga:33000, ket:"Bebek bumbu hitam + sambel merah, tanpa nasi, porsi besar", foto:"foto/S2.jpg"},
+  {no:"S19", nama:"Bebek Bumbu Hitam Super Jumbo", harga:36000, ket:"Bebek bumbu hitam + sambel merah, tanpa nasi, porsi super jumbo", foto:"foto/S2.jpg"},   // foto sementara: pakai foto ukuran Besar
   {no:"S3",  nama:"Ayam Bakar",                    harga:17000, ket:"Ayam bakar + sambel merah, tanpa nasi", foto:"foto/S3.jpg"},
   {no:"S4",  nama:"Ayam Kremes",                   harga:17000, ket:"Ayam kremes + sambel merah, tanpa nasi", foto:"foto/S4.jpg"},
   {no:"S5",  nama:"Ayam Bumbu Hitam",              harga:17000, ket:"Ayam bumbu hitam + sambel merah, tanpa nasi", foto:"foto/S5.jpg"},
   {no:"S6",  nama:"Ayam Penyet Cabe Ijo",          harga:17000, ket:"Ayam penyet cabe ijo + sambel merah, tanpa nasi", foto:"foto/S6.jpg"},
   {no:"S7",  nama:"Bebek Bakar Sedang",            harga:18000, ket:"Bebek bakar + sambel merah, tanpa nasi, porsi sedang", foto:"foto/S7.jpg"},
   {no:"S8",  nama:"Bebek Bakar Besar",             harga:33000, ket:"Bebek bakar + sambel merah, tanpa nasi, porsi besar", foto:"foto/S8.jpg"},
+  {no:"S20", nama:"Bebek Bakar Super Jumbo", harga:36000, ket:"Bebek bakar + sambel merah, tanpa nasi, porsi super jumbo", foto:"foto/S8.jpg"},   // foto sementara: pakai foto ukuran Besar
   {no:"S9",  nama:"Bebek Kremes Sedang",           harga:18000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi sedang", foto:"foto/S9.jpg"},
   {no:"S10", nama:"Bebek Kremes Besar",            harga:33000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi besar", foto:"foto/S10.jpg"},
+  {no:"S21", nama:"Bebek Kremes Super Jumbo", harga:36000, ket:"Bebek kremes + sambel merah, tanpa nasi, porsi super jumbo", foto:"foto/S10.jpg"},   // foto sementara: pakai foto ukuran Besar
   {no:"S11", nama:"Ayam Kresjo",                   harga:17000, ket:"Ayam kresjo (kremes ijo) + sambel merah, tanpa nasi", foto:"foto/S11.jpg"},
   {no:"S12", nama:"Tempe",                         harga:2000, ket:"Lauk tambahan", foto:"foto/S12.jpg"},
   {no:"S15", nama:"Tahu",                          harga:2000, ket:"Lauk tambahan", foto:"foto/S15.jpg"},
@@ -105,11 +111,11 @@ if (!/(kasir|pemilik)(\.html)?$/.test(location.pathname) && new URLSearchParams(
 
 /* Stok daging dihitung per POTONG (kasir), belanjanya tetap per EKOR (pemilik, untuk modal).
    Kalau bahan potongan sudah ada, baris ekor tidak ditampilkan di daftar stok. Lihat supabase/stok potong.sql. */
-const STOK_POTONG = ["Ayam Potong", "Ayam Ketumbar", "Bebek Jumbo", "Bebek Sedang", "Tempe Potong", "Tahu Potong", "Ati Ampela", "Kepala Bebek"], STOK_EKOR = ["Bebek", "Ayam", "Tempe", "Tahu"];
+const STOK_POTONG = ["Ayam Potong", "Ayam Ketumbar", "Bebek Super Jumbo", "Bebek Jumbo", "Bebek Sedang", "Tempe Potong", "Tahu Potong", "Ati Ampela", "Kepala Bebek"], STOK_EKOR = ["Bebek", "Ayam", "Tempe", "Tahu"];
 const adaNama = (daftar, b) => daftar.some(n => n.toLowerCase() === String(b.nama).trim().toLowerCase());
 const stokPotong = b => adaNama(STOK_POTONG, b);
 const stokTampil = daftar => daftar.some(stokPotong) ? daftar.filter(b => !adaNama(STOK_EKOR, b)) : daftar;
 const namaStok = nama => stokPotong({nama}) ? String(nama).replace(/ potong$/i, "") : nama;   // "Ayam Potong" tampil "Ayam"
-/* Kasir: cuma 8 stok ini, urutannya dari Topan. Beras dan bahan lain dilihat di halaman pemilik. */
+/* Kasir: cuma stok ini, urutannya dari Topan. Beras dan bahan lain dilihat di halaman pemilik. */
 const urutStok = b => STOK_POTONG.findIndex(n => n.toLowerCase() === b.nama.trim().toLowerCase());
 const stokKasir = daftar => daftar.some(stokPotong) ? daftar.filter(stokPotong).sort((a, b) => urutStok(a) - urutStok(b)).map(b => ({...b, nama: namaStok(b.nama)})) : daftar;
