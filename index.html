@@ -581,6 +581,7 @@
     .mudah .lembar{max-width:620px}
   }
 </style>
+<link rel="stylesheet" href="aplikasi.css?v=1798418277" id="gaya-app">
 </head>
 <body>
 <div id="sambut" hidden>
@@ -598,7 +599,7 @@
   var el = document.getElementById("sambut"), sudah = false, q = new URLSearchParams(location.search);
   /* QR di stiker meja: cakmul.com/?meja=1 sampai 4. Langsung ke menu, tanpa layar sambutan. Nomor lain = halaman biasa. */
   window.MEJA_QR = q.get("mode") !== "kasir" && /^[1-4]$/.test(q.get("meja") || "") ? q.get("meja") : "";
-  if (q.get("mode") !== "kasir") document.documentElement.classList.add("pembeli");
+  if (q.get("mode") !== "kasir") document.documentElement.classList.add("pembeli"); else document.getElementById("gaya-app").remove();   // tampilan aplikasi cuma buat pembeli
   if (window.MEJA_QR) document.documentElement.classList.add("mode-meja");
   try { sudah = sessionStorage.getItem("cakmul_sambut") === "1"; } catch(e){}
   if (q.get("mode") === "kasir" || window.MEJA_QR || sudah){ el.remove(); return; }
@@ -718,7 +719,7 @@ window.segarIntro=isi;
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798417634;
+window.VERSI_WEB = 1798418277;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -729,9 +730,9 @@ window.VERSI_WEB = 1798417634;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798417634"></script>
-<script src="menu.js?v=1798417634"></script>
-<script src="struk.js?v=1798417634"></script>
+<script src="cloud.js?v=1798418277"></script>
+<script src="menu.js?v=1798418277"></script>
+<script src="struk.js?v=1798418277"></script>
 <script>
 /* Data menu (WARUNG, KATEGORI, MENU, OPSI) ada di menu.js */
 
@@ -1882,5 +1883,6 @@ if (MODE_KASIR){
   aturMudah(); segarkan();
 }
 </script>
+<script src="aplikasi.js?v=1798418277"></script>
 </body>
 </html>
