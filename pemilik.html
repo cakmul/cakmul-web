@@ -754,7 +754,7 @@
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798438483;
+window.VERSI_WEB = 1798439418;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -765,9 +765,9 @@ window.VERSI_WEB = 1798438483;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798438483"></script>
-<script src="menu.js?v=1798438483"></script>
-<script src="struk.js?v=1798438483"></script>
+<script src="cloud.js?v=1798439418"></script>
+<script src="menu.js?v=1798439418"></script>
+<script src="struk.js?v=1798439418"></script>
 <script>
 const rp = n => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1024,7 +1024,7 @@ function gambarRingkasan(){
   const tipis = stokTampil(BAHAN).filter(b => b.stok <= b.minimum && (b.minimum > 0 || b.stok < 0));
   const habis = tipis.filter(b => b.stok <= 0).length;
   $("peringatan-stok").innerHTML = tipis.length ? `<div class="peringatan"><div><b>${ik("peringatan")} ${tipis.length} bahan ${habis === tipis.length ? "habis" : habis ? `menipis / habis` : "menipis"}</b>
-    <small>${tipis.slice(0, 4).map(b => esc(b.nama)).join(", ")}${tipis.length > 4 ? ` +${tipis.length - 4} lagi` : ""}</small></div>
+    <small>${tipis.slice(0, 4).map(b => esc(namaStok(b.nama))).join(", ")}${tipis.length > 4 ? ` +${tipis.length - 4} lagi` : ""}</small></div>
     <button class="kecil-btn" data-ke-tab="stok">Lihat stok</button></div>` : "";
 }
 
@@ -1033,7 +1033,7 @@ const bagianDari = x => x.bagian || OPSI.bagian.find(b => String(x.ket || "").sp
 /* Modal 1 porsi = resep menu + resep bagian (paha/dada/sayap) + resep extra, dikali harga bahan rata-rata.
    Hasil null kalau resep menu belum ada (sebab "resep") atau ada bahan yang belum pernah dibelanjakan (sebab "harga"). */
 function modalSatu(x){
-  const utama = RESEP.filter(r => r.kode === x.no && BAHAN.some(b => b.id === r.bahan_id));
+  const utama = RESEP.filter(r => r.kode === x.no && BAHAN.some(b => b.id === r.bahan_id && !stokPotong(b)));
   if (!utama.length) return {modal: null, sebab: "resep"};
   const bag = bagianDari(x);
   const kode = [x.no, ...(x.extra || []).map(e => "X:" + e)];
@@ -1378,7 +1378,7 @@ function gambarStok(){
   $("daftar-bahan").hidden = !BAHAN.length;
   $("daftar-bahan").innerHTML = BAHAN.length ? `<div class="daftar-bahan">${
     perKelompok(stokTampil(BAHAN)).map(([j, isi]) => `<h4 class="kel-bahan">${esc(j)}</h4>` + isi.map(b => { const st = b.stok <= 0 ? ["Habis","l-merah"] : b.stok <= b.minimum ? ["Menipis","l-kuning"] : ["Aman","l-hijau"];
-      return `<div class="bahan"><div class="bahan-info"><b>${esc(b.nama)}</b><small>min. ${angkaTampil(b.minimum)} ${esc(b.satuan)}</small></div>
+      return `<div class="bahan"><div class="bahan-info"><b>${esc(namaStok(b.nama))}</b><small>min. ${angkaTampil(b.minimum)} ${esc(b.satuan)}</small></div>
         <div class="bahan-stok"><b>${angkaTampil(b.stok)}</b> ${esc(b.satuan)}<span class="label ${st[1]}">${st[0]}</span></div>
         <div class="bahan-tombol"><button class="kecil-btn" data-hitung="${b.id}">Hitung ulang</button><button class="kecil-btn" data-ubah-bahan="${b.id}">Ubah</button></div></div>`; }).join("")).join("")}</div>
     <p class="sub" style="margin:10px 0 0">“Hitung ulang” = isi jumlah yang benar-benar ada di dapur (stok opname).</p>` : `<div class="kosong">Belum ada bahan</div>`;
@@ -1881,7 +1881,7 @@ const GBR_BAHAN = {
   "es batu": '<path d="M24 5l16 8v18l-16 9-16-9V13z" fill="#BFE3F5"/><path d="M8 13l16 8v19L8 31z" fill="#8CC8E8"/><path d="M8 13l16-8 16 8-16 8z" fill="#EAF7FD"/><path d="M29 25l6-3M29 31l4-2M12 20v7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   gas: '<rect x="10" y="15" width="28" height="26" rx="9" fill="#5FAF3E"/><path d="M16 15V7h16v8" fill="none" stroke="#3E7D28" stroke-width="3.5"/><rect x="21" y="9" width="6" height="7" rx="1.5" fill="#777"/><rect x="14" y="40" width="20" height="4" rx="1.5" fill="#3E7D28"/><path d="M24 21c4 5 5 6 5 9a5 5 0 0 1-10 0c0-3 3-4 5-9z" fill="#fff"/>',
 };
-const gbrBahan = nama => { const n = String(nama).trim().toLowerCase(), g = GBR_BAHAN[stokPotong({nama}) ? n.split(" ")[0] : n];
+const gbrBahan = nama => { const n = String(nama).trim().toLowerCase(), g = GBR_BAHAN[stokPotong({nama}) ? n.replace(/^(ati|kepala).*/, "bebek").split(" ")[0] : n];
   return g ? `<svg class="b" viewBox="0 0 48 48" aria-hidden="true">${g}</svg>` : ik("kotak"); };
 const BIAYA = [["Gaji","orang"], ["Listrik & air","api"], ["Sewa","toko"], ["Lainnya","uang"]];
 let modeMudah = localStorage.getItem("cakmul_pemilik_mudah") !== "0", layarM = "depan", pilihM = null, beresM = "", uangTermuat = "";
@@ -2025,14 +2025,14 @@ const LAYAR = {
       <button type="button" class="tombol hijau" data-m="beli">Catat belanja lagi</button><button type="button" class="tombol tipis" data-m="pulang">Selesai</button></div>`; },
   stok(){
     const baris = b => { const s = statusM(b);
-      return `<div class="m-baris">${gbrBahan(b.nama)}<div><b>${esc(b.nama)}</b><small>${b.stok > 0 ? `${angkaTampil(b.stok)} ${esc(b.satuan)} ` : ""}<span class="label ${s[1]}">${s[0]}</span></small></div>
+      return `<div class="m-baris">${gbrBahan(b.nama)}<div><b>${esc(namaStok(b.nama))}</b><small>${b.stok > 0 ? `${angkaTampil(b.stok)} ${esc(b.satuan)} ` : ""}<span class="label ${s[1]}">${s[0]}</span></small></div>
           <button type="button" class="kecil-btn" data-m-sisa="${b.id}">Hitung</button></div>`; };
     return kepalaM("Sisa bahan") + (BAHAN.length ? `<p>Tekan <b>Hitung</b> kalau angkanya beda dengan yang ada di dapur.</p>${perKelompok(stokTampil(BAHAN)).map(([j, isi]) => `<p class="m-sub">${esc(j)}</p><div class="m-daftar">${isi.map(baris).join("")}</div>`).join("")}`
       : `<div class="m-isi"><p style="margin-top:0">Belum ada bahan. Sisa bahan muncul sendiri sesudah belanja dicatat.</p><button type="button" class="tombol hijau m-simpan" data-m="beli">Catat belanja</button></div>`);
   },
   sisa(){
     const b = BAHAN.find(x => x.id === pilihM.id); if (!b) return LAYAR.stok();
-    return kepalaM("Hitung sisa") + `<form class="m-isi" id="m-form-sisa" novalidate><div class="m-gbr">${gbrBahan(b.nama)}<span>${esc(b.nama)}</span></div>
+    return kepalaM("Hitung sisa") + `<form class="m-isi" id="m-form-sisa" novalidate><div class="m-gbr">${gbrBahan(b.nama)}<span>${esc(namaStok(b.nama))}</span></div>
       <label>Di dapur sekarang ada berapa ${esc(b.satuan)}?<span class="m-atur"><button type="button" data-m-tambah="-1" aria-label="Kurangi">−</button><input id="m-jumlah" inputmode="decimal" autocomplete="off" value="${b.stok > 0 ? angkaTampil(b.stok) : 0}"><button type="button" data-m-tambah="1" aria-label="Tambah">+</button></span></label>
       <button class="tombol hijau m-simpan">Simpan</button></form>`;
   },

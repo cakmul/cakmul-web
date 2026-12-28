@@ -105,7 +105,11 @@ if (!/(kasir|pemilik)(\.html)?$/.test(location.pathname) && new URLSearchParams(
 
 /* Stok daging dihitung per POTONG (kasir), belanjanya tetap per EKOR (pemilik, untuk modal).
    Kalau bahan potongan sudah ada, baris ekor tidak ditampilkan di daftar stok. Lihat supabase/stok potong.sql. */
-const STOK_POTONG = ["Bebek Jumbo", "Bebek Sedang", "Ayam Potong", "Ayam Ketumbar"], STOK_EKOR = ["Bebek", "Ayam"];
+const STOK_POTONG = ["Ayam Potong", "Ayam Ketumbar", "Bebek Jumbo", "Bebek Sedang", "Tempe Potong", "Tahu Potong", "Ati Ampela", "Kepala Bebek"], STOK_EKOR = ["Bebek", "Ayam", "Tempe", "Tahu"];
 const adaNama = (daftar, b) => daftar.some(n => n.toLowerCase() === String(b.nama).trim().toLowerCase());
 const stokPotong = b => adaNama(STOK_POTONG, b);
 const stokTampil = daftar => daftar.some(stokPotong) ? daftar.filter(b => !adaNama(STOK_EKOR, b)) : daftar;
+const namaStok = nama => stokPotong({nama}) ? String(nama).replace(/ potong$/i, "") : nama;   // "Ayam Potong" tampil "Ayam"
+/* Kasir: cuma 8 stok ini, urutannya dari Topan. Beras dan bahan lain dilihat di halaman pemilik. */
+const urutStok = b => STOK_POTONG.findIndex(n => n.toLowerCase() === b.nama.trim().toLowerCase());
+const stokKasir = daftar => daftar.some(stokPotong) ? daftar.filter(stokPotong).sort((a, b) => urutStok(a) - urutStok(b)).map(b => ({...b, nama: namaStok(b.nama)})) : daftar;

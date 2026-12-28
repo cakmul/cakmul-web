@@ -581,7 +581,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798438483;
+window.VERSI_WEB = 1798439418;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -592,11 +592,11 @@ window.VERSI_WEB = 1798438483;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798438483"></script>
-<script src="menu.js?v=1798438483"></script>
+<script src="cloud.js?v=1798439418"></script>
+<script src="menu.js?v=1798439418"></script>
 <script>window.HALAMAN_KASIR = true;</script>
-<script src="struk.js?v=1798438483"></script>
-<script src="qris.js?v=1798438483"></script>
+<script src="struk.js?v=1798439418"></script>
+<script src="qris.js?v=1798439418"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1124,7 +1124,7 @@ async function bukaStok(){
     const r = await fetch("api/kasir/stok", {cache:"no-store", headers: kepalaPin()});
     if (r.status === 401){ tutupSheet(); return mintaPin(); }
     if (!r.ok) throw new Error();
-    STOK = stokTampil(await r.json());
+    STOK = stokKasir(await r.json());
   } catch(e){ return bukaSheet(`<h2>${ik("kotak")} Stok bahan</h2><p class="sub">Stok belum bisa dibuka. Cek internet, lalu coba lagi.</p><button class="tombol-penuh putih" data-buka="stok">Coba lagi</button>`, "stok"); }
   gambarStok();
 }
