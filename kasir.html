@@ -217,9 +217,13 @@
   .uang-hari{padding-bottom:0}
   .uang-hari summary{--lubang-ikon:var(--krem)}
   .uang-hari .ringkasan{margin:0 0 6px}
-  .per-kasir > div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;margin:0 0 6px;border:2px solid var(--garis);border-radius:12px;background:#fff}
-  .per-kasir strong{font-size:var(--f-nama);overflow-wrap:anywhere}
-  .per-kasir small{grid-column:1/-1;font-size:var(--f-kecil);color:var(--abu)}
+  .uang-hari [data-kemarin]{margin:4px 0 12px}
+  #sheet .ringkasan{margin:10px 0 0}
+  .daftar-kemarin .batal strong{text-decoration:line-through;color:var(--abu)}
+  .per-kasir > div,.daftar-kemarin > div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;margin:0 0 6px;border:2px solid var(--garis);border-radius:12px;background:#fff}
+  .per-kasir strong,.daftar-kemarin strong{font-size:var(--f-nama);overflow-wrap:anywhere}
+  .per-kasir small,.daftar-kemarin small{grid-column:1/-1;font-size:var(--f-kecil);color:var(--abu)}
+  .daftar-kemarin p{grid-column:1/-1;margin:2px 0 0;font-size:var(--f-kecil)}
   .per-kasir p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin:2px 0 0;font-size:var(--f-kecil)}
   .riwayat summary{min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 0}
   .riwayat summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:rotate(45deg);transition:transform .15s}
@@ -541,7 +545,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 
 <div class="lipatan">
 <button class="tombol-penuh putih" data-buka="qris"><i data-ikon="kodeqr"></i> Kirim QRIS kemasan</button>
-<details class="riwayat uang-hari" id="uang-hari"><summary><i data-ikon="uang"></i> Uang masuk hari ini</summary><div class="ringkasan" id="ringkasan"></div><div class="per-kasir" id="per-kasir"></div></details>
+<details class="riwayat uang-hari" id="uang-hari"><summary><i data-ikon="uang"></i> Uang masuk hari ini</summary><div class="ringkasan" id="ringkasan"></div><div class="per-kasir" id="per-kasir"></div><button class="tombol-penuh putih" data-kemarin><i data-ikon="uang"></i> Lihat kemarin</button></details>
 <details class="riwayat" id="riwayat"><summary>Selesai & batal hari ini</summary><div id="k-riwayat"></div></details>
 </div>
 
@@ -585,7 +589,7 @@ html.pilih-menu-buka, html.pilih-menu-buka body{overflow:hidden}
 <script>
 /* Versi web: kalau di internet sudah ada versi lebih baru, buka ulang halaman dengan versi itu
    supaya HP tidak memakai simpanan lama. Angka diisi otomatis oleh naikkan-versi.py. */
-window.VERSI_WEB = 1798452413;
+window.VERSI_WEB = 1798519379;
 (function(){
   var u = new URL(location.href), q = u.searchParams.get("v");
   var online = /(^|\.)cakmul\.com$|github\.io$/.test(location.hostname) || localStorage.getItem("cakmul_cloud") === "1";
@@ -596,11 +600,11 @@ window.VERSI_WEB = 1798452413;
   }).catch(function(){});
 })();
 </script>
-<script src="cloud.js?v=1798452413"></script>
-<script src="menu.js?v=1798452413"></script>
+<script src="cloud.js?v=1798519379"></script>
+<script src="menu.js?v=1798519379"></script>
 <script>window.HALAMAN_KASIR = true;</script>
-<script src="struk.js?v=1798452413"></script>
-<script src="qris.js?v=1798452413"></script>
+<script src="struk.js?v=1798519379"></script>
+<script src="qris.js?v=1798519379"></script>
 <script>
 const rp = n => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const $ = id => document.getElementById(id);
@@ -1011,7 +1015,6 @@ async function batalAmbil(id){
 
 /* ===== Utang: orang dekat warung yang bayar belakangan. Dicatat per nama, uangnya masuk hitungan di hari dibayar. ===== */
 let UTANG = null, formUtang = null;   // formUtang: {aksi:"catat", pesanan, nama} | {aksi:"bayar", nama, cara} | {aksi:"lihat", nama}
-const uangUtang = cara => ((UTANG || {}).bayar || []).filter(r => !cara || r.cara === cara).reduce((a, r) => a + r.uang, 0);
 const kunciNama = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
 function orangUtang(){   // [{nama, sisa, baris}], utang paling besar di atas
   const m = new Map();
@@ -1378,19 +1381,47 @@ function gambar(){
   isiKalauBeda($("k-riwayat"), lewat.length ? `<table><tr><th>#</th><th>Jam</th><th>Nama</th><th>Bayar</th><th>Total</th><th>Status</th></tr>${
     lewat.slice().reverse().map(p => `<tr${p.status === "selesai" ? ` class="ada-aksi"` : ""}><td>${p.nomor}</td><td>${jamDari(p.waktu)}</td><td>${esc(p.nama) || "Tanpa nama"}</td><td>${teksBayar(p)}${p.lunas || diutang(p) ? "" : " (belum bayar)"}</td><td>${rp(p.total)}</td><td>${p.status === "batal" ? "Batal" : "Selesai"}</td></tr>${p.status === "selesai" ? `<tr><td class="aksi" colspan="6"><div class="aksi-baris"><button data-struk-lagi="${p.id}">${ik("struk")} Struk</button><button class="mundur-kecil" data-mundur="${p.id}">${ik("balik", 1)} Salah tekan? Kembalikan</button></div></td></tr>` : ""}`).join("")}</table>`
     : `<div class="kosong">Belum ada</div>`);
-  const sah = data.filter(p => p.status !== "batal");
-  const lunas = sah.filter(p => p.lunas);
-  const jumlah = arr => arr.reduce((a,p) => a + p.total, 0);
-  const ojol = lunas.filter(p => ojolStruk(p));
-  isiKalauBeda($("ringkasan"), `
-    <div>Pesanan hari ini<b>${sah.length}</b></div>
-    <div>Uang masuk<b>${rp(jumlah(lunas) + uangUtang())}</b></div>
-    <div>Tunai<b>${rp(jumlah(lunas.filter(p => p.bayar === "tunai")) + uangUtang("tunai"))}</b></div>
-    <div>QRIS<b>${rp(jumlah(lunas.filter(p => p.bayar === "qris")) + uangUtang("qris"))}</b></div>
-    ${uangUtang() ? `<div>Dari bayar utang<b>${rp(uangUtang())}</b></div>` : ""}
-    ${ojol.length ? `<div>Ojol<b>${rp(jumlah(ojol))}</b></div>` : ""}`);
-  isiKalauBeda($("per-kasir"), uangPerKasir(lunas, (UTANG || {}).bayar).map(k => `<div><strong>${esc(k.nama)}</strong><strong>${rp(k.uang)}</strong><small>${k.n} pesanan${k.utang ? `, bayar utang ${rp(k.utang)}` : ""}</small><p>${rinciKasir(k, rp)}</p></div>`).join(""));
+  const u = uangSehari(data, (UTANG || {}).bayar, "Pesanan hari ini");
+  isiKalauBeda($("ringkasan"), u.ringkas);
+  isiKalauBeda($("per-kasir"), u.kasir);
 }
+
+/* Hitungan uang satu hari: dipakai untuk hari ini dan kemarin, supaya angkanya selalu dihitung dengan cara yang sama */
+function uangSehari(pesanan, bayarUtang, judul){
+  const sah = pesanan.filter(p => p.status !== "batal"), lunas = sah.filter(p => p.lunas);
+  const jumlah = arr => arr.reduce((a, p) => a + p.total, 0);
+  const utang = cara => (bayarUtang || []).filter(r => !cara || r.cara === cara).reduce((a, r) => a + r.uang, 0);
+  const cara = c => jumlah(lunas.filter(p => p.bayar === c)) + utang(c), ojol = lunas.filter(p => ojolStruk(p));
+  return {
+    ringkas: `
+    <div>${judul}<b>${sah.length}</b></div>
+    <div>Uang masuk<b>${rp(jumlah(lunas) + utang())}</b></div>
+    <div>Tunai<b>${rp(cara("tunai"))}</b></div>
+    <div>QRIS<b>${rp(cara("qris"))}</b></div>
+    ${utang() ? `<div>Dari bayar utang<b>${rp(utang())}</b></div>` : ""}
+    ${ojol.length ? `<div>Ojol<b>${rp(jumlah(ojol))}</b></div>` : ""}`,
+    kasir: uangPerKasir(lunas, bayarUtang).map(k => `<div><strong>${esc(k.nama)}</strong><strong>${rp(k.uang)}</strong><small>${k.n} pesanan${k.utang ? `, bayar utang ${rp(k.utang)}` : ""}</small><p>${rinciKasir(k, rp)}</p></div>`).join("")
+  };
+}
+
+/* ===== Penjualan kemarin: cuma untuk dilihat, tidak ada tombol yang mengubah pesanan ===== */
+async function bukaKemarin(){
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  const tgl = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const kepala = `<h2>${ik("uang")} Penjualan kemarin</h2><p class="sub">${d.toLocaleDateString("id-ID", {weekday: "long", day: "numeric", month: "long"})}. Cuma untuk dilihat.</p>`;
+  bukaSheet(kepala + `<div class="kosong">Sebentar...</div>`, "kemarin");
+  const ambil = async p => { const r = await fetch(`api/${p}?dari=${tgl}&sampai=${tgl}`, {cache: "no-store", headers: kepalaPin()}); if (!r.ok) throw new Error(); return r.json(); };
+  let isi;
+  try {
+    const [pesanan, utang] = await Promise.all([ambil("pesanan"), ambil("utang")]);
+    const u = uangSehari(pesanan, utang.bayar, "Pesanan kemarin");
+    isi = !pesanan.length && !utang.bayar.length ? `<div class="kosong">Kemarin tidak ada penjualan</div>`
+      : `<div class="ringkasan">${u.ringkas}</div>${u.kasir ? `<h3>Uang masuk per kasir</h3><div class="per-kasir">${u.kasir}</div>` : ""}`
+      + (pesanan.length ? `<h3>Daftar pesanan</h3><div class="daftar-kemarin">${pesanan.slice().reverse().map(p => `<div${p.status === "batal" ? ` class="batal"` : ""}><strong>#${p.nomor} ${esc(p.nama) || "Tanpa nama"}</strong><strong>${rp(p.total)}</strong><small>${jamDari(p.waktu)} · ${p.status === "batal" ? "Batal" : teksBayar(p) + (p.lunas || diutang(p) ? "" : " (belum bayar)")}</small><p>${p.isi.map(x => `${x.n}x ${esc(x.nama)}`).join(", ")}</p></div>`).join("")}</div>` : "");
+  } catch(e){ isi = `<div class="kosong">Belum bisa dibuka. Cek internet, lalu coba lagi.</div><button class="tombol-penuh putih" data-kemarin>Coba lagi</button>`; }
+  if (sheetAktif === "kemarin" && $("sheet").classList.contains("tampil")) bukaSheet(kepala + isi, "kemarin");
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-kemarin]")) bukaKemarin(); });
 
 let pertama = true;
 async function muat(){
